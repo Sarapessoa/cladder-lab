@@ -18,7 +18,7 @@
   "optimizer_steps_logged": 13,
   "optimizer_steps_planned": 571,
   "paid_api_calls_this_phase": 0,
-  "reason": "User requested stopping local training to run on Thiago machine",
+  "reason": "Local training stopped at user request for transfer to another machine",
   "restart_required": true,
   "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
   "run_directory": "runs/student-original-full",
