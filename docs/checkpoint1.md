@@ -19,7 +19,7 @@ O teste contém 300 questões por degrau, com 100 de cada tipo de história em c
 
 **Qualidade.** Explicações estão disponíveis em 4.568 itens de treino, 168 de validação e 843 de teste. Ausências foram preservadas. A deduplicação modifica a distribuição original e será declarada nas comparações. Presença de explicação não certifica correção matemática. As entradas para os modelos foram exportadas separadamente dos gabaritos e grafos de referência.
 
-**Modelos e recursos.** APIs pagas e GPU disponíveis; piloto com teto total de US$ 10. Candidatos: GPT-5.4 (`gpt-5.4-2026-03-05`, reasoning `none`) e DeepSeek-V4-Pro (`deepseek-v4-pro`, thinking desativado), ambos com temperatura zero. Aluno: Qwen2.5-7B-Instruct, 7,61B, com QLoRA. O professor será escolhido na etapa 2. [Versões e justificativas](modelos-e-recursos.md). VRAM e orçamento das etapas seguintes a detalhar.
+**Modelos e recursos.** Piloto com teto total de US$ 10. Candidatos: GPT-5.4 (`gpt-5.4-2026-03-05`, reasoning `none`) e DeepSeek-V4-Pro (`deepseek-v4-pro`, thinking desativado), ambos com temperatura zero. Aluno local: Qwen2.5-1.5B-Instruct, com QLoRA na RTX 3050 Laptop de 6 GB confirmada pelo usuário. O professor será escolhido na etapa 2. [Versões e justificativas](modelos-e-recursos.md). Novas chamadas pagas dependem de orçamento específico.
 
 **Prompts.** Planejadas as duas condições enumeradas na especificação: pergunta direta e CausalCoT original de seis passos. A referência a quatro condições aguarda esclarecimento. O Mapping Rulebook foi arquivado, com divergências de papéis V1–V3 documentadas.
 
@@ -27,4 +27,4 @@ O teste contém 300 questões por degrau, com 100 de cada tipo de história em c
 
 **Piloto.** 36 questões de validação, 144 avaliações e custo estimado de US$ 0,553. Com CausalCoT: GPT-5.4 acertou 31/36 respostas e 36/36 grafos; DeepSeek-V4-Pro, 29/36 respostas e 35/36 grafos. Os 18 casos de alinhamento foram revisados, sem novas chamadas. Resultados exploratórios, sem avaliação do teste. [Relatório estrutural](../runs/pilot/review-v3/report.md).
 
-**Reprodutibilidade.** Implementação em Python sem dependências externas, com fontes fixadas, listas de IDs, manifesto de hashes e verificações automáticas. Detalhes em [metodologia](metodologia-etapa1.md) e [relatório dos dados](../reports/dataset_report.md).
+**Reprodutibilidade.** Preparação e avaliação via API em Python sem dependências externas; treino em ambiente isolado com bibliotecas fixadas. Fontes, revisões, IDs e hashes preservados. Dados da linha de base e filtros das três variantes preparados; ainda não são resultados de destilação. Detalhes em [metodologia](metodologia-etapa1.md) e [protocolo local](destilacao-etapa3.md).

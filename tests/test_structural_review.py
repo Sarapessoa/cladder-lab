@@ -26,7 +26,8 @@ class ApplicabilityTests(unittest.TestCase):
         self.assertEqual(score["ged_fixed_labels_unit_cost"], 3)
 
 
-@unittest.skipUnless((ROOT / "runs/pilot/review-v2/scores.jsonl").exists(), "Piloto local não disponível")
+@unittest.skipUnless((ROOT / "runs/pilot/review-v2/scores.jsonl").exists() and
+                    (ROOT / "data/processed/validation.jsonl").exists(), "Executar bootstrap; dados/piloto não disponíveis")
 class StructuralReviewIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

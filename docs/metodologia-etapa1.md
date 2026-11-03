@@ -60,7 +60,9 @@ As fórmulas e cálculos de todas as explicações não foram revalidados matema
 
 A ausência de explicação não exclui questões do teste nem do futuro treino com professor. Ela limita a linha de base que usa explicações originais. Para comparar variantes de destilação, registrar IDs e tamanhos efetivos e considerar uma comparação adicional em suporte comum, sem remover casos do teste por falta de reasoning.
 
-## Pendências do checkpoint
+## Pendências do checkpoint (registro inicial)
+
+Esta lista documenta o planejamento inicial. Recursos e execução avançaram desde então; consultar [estado atual do projeto](estado-do-projeto.md) e [primeiros passos](primeiros-passos.md). Para instalar o experimento em outro clone, usar `python -m cladder_lab.bootstrap`, preservando o manifesto histórico.
 
 - Integrantes, teto de orçamento e modelo/VRAM da GPU. O usuário confirmou disponibilidade de APIs pagas e GPU.
 - Candidatos definidos: GPT-5.4, DeepSeek-V4-Pro e aluno Qwen2.5-7B-Instruct. O piloto tem teto total de US$ 10; o professor definitivo será escolhido somente após a etapa 2. Ver [modelos e recursos](modelos-e-recursos.md).

@@ -1,0 +1,65 @@
+{
+  "captured_at_utc": "2026-11-03T20:51:11.854144+00:00",
+  "checkpoints_available": [],
+  "completion_report": "runs/student-original-full/report.json",
+  "latest_training_log": {
+    "epoch": 0.02276707530647986,
+    "grad_norm": 1.0196127891540527,
+    "learning_rate": 0.0002,
+    "loss": 0.2228
+  },
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "notes": [
+    "Status snapshot, not live monitoring. Read the run report or process/logs for current state.",
+    "Training is not completed at this snapshot and no student accuracy is reported.",
+    "One non-fatal Windows subprocess text-decoding traceback occurred during startup; training then logged finite loss and gradient.",
+    "Large-model test evaluation and teacher rationales still require a separately authorized API budget."
+  ],
+  "optimizer_steps_logged": 13,
+  "optimizer_steps_planned": 571,
+  "paid_api_calls_this_phase": 0,
+  "reason": "User requested stopping local training to run on Thiago machine",
+  "restart_required": true,
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "run_directory": "runs/student-original-full",
+  "smoke": {
+    "api_calls": 0,
+    "finished_at_utc": "2026-11-03T20:41:19.161984+00:00",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "gpu_training_hours": 0.006992222222227913,
+    "is_scientific_result": false,
+    "max_adapter_parameter_change": 0.0016133406898006797,
+    "max_observed_tokens": 1121,
+    "metrics": {
+      "epoch": 1.0,
+      "train_loss": 1.0596341770142317,
+      "train_runtime": 24.6489,
+      "train_samples_per_second": 0.325,
+      "train_steps_per_second": 0.325
+    },
+    "mode": "smoke",
+    "note": "Smoke validates execution only; full training still requires held-out evaluation for scientific conclusions.",
+    "optimizer_steps": 8,
+    "peak_allocated_mib": 4362.44970703125,
+    "peak_reserved_mib": 5042.0,
+    "rough_full_epoch_hours": 5.255254333337611,
+    "selected_rows": 8,
+    "started_at_utc": "2026-11-03T20:40:23.235286+00:00",
+    "status": "completed",
+    "time_estimate_limit": "Rough token scaling from eight long examples; batch accumulation, thermal limits and optimizer overhead differ.",
+    "trainable_parameters": 18464768,
+    "training_seconds": 25.17200000002049
+  },
+  "status": "stopped_by_user",
+  "stdout": "runs/student-original-full.stdout.log",
+  "stopped_at_utc": "2026-11-03T20:51:11.854144+00:00",
+  "training_completed": false,
+  "training_pid": 34844,
+  "training_questions": 4568,
+  "training_rows": 9136,
+  "validation": {
+    "current_unique_tests_passed": 87,
+    "full_suite_passed": 85,
+    "latest_training_tests_passed": 6
+  }
+}

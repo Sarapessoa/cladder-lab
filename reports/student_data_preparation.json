@@ -1,0 +1,126 @@
+{
+  "arithmetic_audit": {
+    "literal_equalities_checked": 3765,
+    "literal_mismatches": 2608,
+    "policy": "Candidates for review only; no target changed or excluded",
+    "questions_flagged": 2608,
+    "questions_with_empty_fields": 74,
+    "unsupported_equalities": 28204
+  },
+  "config": {
+    "baseline_policy": "Preserve original reasoning text and answers; reorder original fields into six CausalCoT steps, add query label from metadata; do not silently repair or exclude arithmetic flags",
+    "documentation_sources": [
+      "https://huggingface.co/docs/trl/dataset_formats",
+      "https://huggingface.co/docs/trl/sft_trainer",
+      "https://huggingface.co/docs/peft/v0.18.0/developer_guides/quantization"
+    ],
+    "graph_filter": "Answer correct, equal node sets, DAG, directed SHD=0; SID=0 alone is insufficient",
+    "loss": "completion_only",
+    "proposed_qlora": {
+      "alpha": 32,
+      "double_quant": true,
+      "dropout": 0.05,
+      "gradient_accumulation_steps": 16,
+      "gradient_checkpointing": true,
+      "learning_rate": 0.0002,
+      "load_in_4bit": true,
+      "max_length_candidate": 4096,
+      "num_train_epochs": 1,
+      "packing": false,
+      "per_device_train_batch_size": 1,
+      "quant_type": "nf4",
+      "rank": 16,
+      "target_modules": "all-linear",
+      "truncation_policy": "Reject overlength examples in preflight and report IDs; never silently truncate rationale or final answer"
+    },
+    "runtime_status": "Not installed or validated for GPU training; pin library versions after selecting and testing the actual environment",
+    "seed": 42,
+    "serialization": "two_prompt_completion_rows_per_question",
+    "status": "preparation_only_not_trained",
+    "student_candidate": "Qwen/Qwen2.5-7B-Instruct",
+    "student_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "teacher": null,
+    "teacher_eligibility": "Training IDs only, complete nonempty rationale and complete valid binary final answer; no semantic quality filter in unfiltered",
+    "teacher_variants": [
+      "unfiltered",
+      "answer_correct",
+      "answer_and_graph_correct"
+    ]
+  },
+  "missing_original_count": 211,
+  "original": {
+    "answer": {
+      "no": 2280,
+      "yes": 2288
+    },
+    "graph_id": {
+      "IV": 286,
+      "arrowhead": 731,
+      "chain": 576,
+      "collision": 240,
+      "confounding": 289,
+      "diamond": 430,
+      "diamondcut": 311,
+      "fork": 383,
+      "frontdoor": 642,
+      "mediation": 680
+    },
+    "groups": 73,
+    "query_type": {
+      "ate": 753,
+      "collider_bias": 74,
+      "correlation": 720,
+      "det-counterfactual": 726,
+      "ett": 691,
+      "exp_away": 82,
+      "marginal": 841,
+      "nde": 193,
+      "nie": 488
+    },
+    "questions": 4568,
+    "rung": {
+      "1": 1643,
+      "2": 827,
+      "3": 2098
+    },
+    "story_type": {
+      "anticommonsense": 1397,
+      "commonsense": 1380,
+      "nonsense": 1791
+    },
+    "training_rows": 9136
+  },
+  "outputs": {
+    "original/arithmetic-audit.jsonl": "24a585288abe52fedc9da7e6de79e4dfa915103f59457a101e6a7eafb467037d",
+    "original/ids.json": "67f96334cbc460dd363b2e3e0e6c4176db0ea6fd3a4dd244bd0beabb73d85478",
+    "original/missing-explanation-ids.json": "603f3bd06e119932a17132342f9c1589d9a6ef27a4e06364757ef47de728e784",
+    "original/train.jsonl": "04a6c75d8f32f046b7d543245d0e981120b30b22c8f15fbe75e18ea473f24486",
+    "teacher-inputs.jsonl": "07f8794e5339040c06d2c3e05dedbde932017db9145332f0a9f19672aa1f4285"
+  },
+  "paid_api_calls": 0,
+  "phase": "student_data_preparation",
+  "schema_version": 1,
+  "source_sha256": {
+    "cladder_lab/arithmetic_audit.py": "e15ec037c2b9bde3f944a761c8354ce6c04c3b60d5d1f396f80f064c69364dc4",
+    "cladder_lab/dataset.py": "3b6372249ae452da7211e2bfcd40eca6807d84f54a7c08aa5e0b6a9451b01734",
+    "cladder_lab/distillation.py": "616029caea3ec45b334f3a74bded24a63bbffff76801b9ceaa5152cc53fc752b",
+    "cladder_lab/evaluation.py": "dda4138153a30958a9bf25a72afb665aeb24ae0c517a4176a4a785e8837ebd1c",
+    "cladder_lab/experiment.py": "678acb73d019295b95ee3bd2047d89dcb16bed10ff6bac7c41998c3506bb3d17",
+    "cladder_lab/graph_parser.py": "dadde39befea8f3b3aca5f2a287c1035eb9f3e6beda9cf86317ecc779f8860e3",
+    "cladder_lab/metrics.py": "fc8dd02f341ee0cd7f04e7cd6eafcdc1bb309e2ae507643593048b610fabbca9",
+    "cladder_lab/review_structural.py": "dde89694df9949f565254cd96ee4fed5866d8d49b78b360a73ae9703361187c3",
+    "cladder_lab/structural_metrics.py": "73e1eeb6bc67fd6ba32c4c212fb1711072ea7d69407641b39dd59e86e46c6e64",
+    "config/experiment-plan.json": "a65929567cac39021d6318e10f034e7b96377faa6698729c2a2fee8e65e85a4d",
+    "config/node-aliases-v3.json": "cda72dd8ff1de45726ed871e938825338920f4b9f0b42e0f7d93fa98ccb627ad",
+    "config/student-training.json": "84a3f91c25093f58678f1c5e5a6c9f0bb10fee1d382c189cadbfc387a4d00503",
+    "data/processed/manifest.json": "6f5d2f27529fea3fd6e95cb282818b5877b609ee7fea92e537b3451c7ba87adc",
+    "prompts/causal_cot_final.txt": "c0c74d037bad16137427f08ec04551eafb48a0ab357061cb5cea0730544d9bde",
+    "prompts/causal_cot_original.txt": "81076d8ae17554cfad3b8fef8a8863aa909372a1c5dc54c4a3018b2efc207f8a"
+  },
+  "teacher_bundle_manifest_sha256": null,
+  "teacher_provenance": null,
+  "teacher_status": "pending_stage2_selection_and_training_rationales",
+  "teacher_variants": {},
+  "trained": false,
+  "training_questions_available": 4779
+}

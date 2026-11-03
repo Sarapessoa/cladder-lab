@@ -1,0 +1,39 @@
+{
+  "budget_authorized_usd": null,
+  "cost_projection": {
+    "basis": "Linear scaling of completed validation pilot usage; not a quote or budget authorization",
+    "by_provider_usd": {
+      "deepseek": "3.243450",
+      "openai": "10.576025"
+    },
+    "estimated_total_usd": "13.819475",
+    "pilot_cost_usd": "0.552779",
+    "pilot_items": 36,
+    "source_sha256": {
+      "calls.jsonl": "c1356262d1400d56cabb86b65524200cbb68f11f30d1295383ebb5467240917a",
+      "plan.json": "e880ff3140ea7d6672d7c1ff9fbb59cc2e40d57564d1c394a031c905cf8e1001",
+      "results.jsonl": "6c66e95400185c6c92a33c804f03dbea5372fd8bab2a503d36817e6c903d3b13"
+    },
+    "test_items": 900
+  },
+  "evaluations_planned": 3600,
+  "maximum_api_calls": 5400,
+  "paid_calls_made": 0,
+  "plan_sha256": "a0c4d14e18bc8153a420c01b07d2a8cfcc68cbd0f4f72a93c550b2618369a768",
+  "process_annotation_questions": 100,
+  "protocol": "docs/avaliacao-etapa2.md",
+  "remaining": [
+    "Explicit budget authorization before paid execution",
+    "Two additional prompt conditions unspecified",
+    "Independent manual annotations after execution"
+  ],
+  "run_directory": "runs/test",
+  "status": "prepared_not_executed",
+  "test_items": 900,
+  "tests": {
+    "command": "python -X utf8 -m unittest discover -s tests -v",
+    "failed": 0,
+    "passed": 70
+  },
+  "user_instruction": "Prepare only; no paid API calls authorized"
+}

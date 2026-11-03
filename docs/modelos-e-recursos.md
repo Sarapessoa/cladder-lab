@@ -1,6 +1,6 @@
 # Modelos e recursos para o checkpoint
 
-O usuário confirmou disponibilidade de APIs pagas e GPU para treinar o aluno e autorizou até US$ 10 no piloto. O orçamento das demais etapas e o modelo/VRAM da GPU ainda não foram informados. A seleção abaixo é o plano experimental, não um resultado de execução. Configuração correspondente: [experiment-plan.json](../config/experiment-plan.json). Documentação consultada em 03/11/2026.
+O usuário autorizou até US$ 10 no piloto, já concluído, e confirmou a GPU local RTX 3050 Laptop com 6 GB para treinar o aluno. Novas chamadas pagas continuam sem teto autorizado. A configuração histórica dos modelos grandes está em [experiment-plan.json](../config/experiment-plan.json); a configuração efetiva do aluno local está em [student-local.json](../config/student-local.json). Documentação consultada em 03/11/2026.
 
 ## Candidatos a professor
 
@@ -16,9 +16,9 @@ Antes da execução, verificar acesso efetivo nas contas e registrar modelo soli
 
 ## Aluno
 
-**Qwen/Qwen2.5-7B-Instruct**, revisão `a09a35458c702b33eeacc393d103063234e8bc28`. O cartão oficial informa 7,61 bilhões de parâmetros, abaixo do limite de 8B, arquitetura Transformer e licença Apache 2.0. O acesso aos pesos e às representações permite fine-tuning e probing. Fonte: [cartão do modelo](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct).
+**Qwen/Qwen2.5-1.5B-Instruct**, revisão `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, com 1.543.714.304 parâmetros. Escolhido para o ambiente local de 6 GB, dentro do limite de até 8B; pesos e representações disponíveis para fine-tuning e probing. Fonte: [cartão do modelo](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct). Substitui o candidato inicial de 7B nas novas execuções locais; o snapshot antigo foi preservado para manter os hashes do piloto e da etapa 2.
 
-Planejar fine-tuning supervisionado com QLoRA. Batch, comprimento máximo, precisão e memória deverão ser definidos a partir da GPU e de um piloto. Não há garantia de caber em uma GPU cujo modelo e VRAM ainda são desconhecidos. Na avaliação local, usar decodificação gulosa (`do_sample=False`) e registrar a configuração efetiva, em vez de presumir que `temperature=0` seja um valor válido de amostragem em qualquer biblioteca.
+O treinador local usa QLoRA, lote unitário e checkpointing de gradientes; um teste curto verifica memória e atualização de pesos antes dos treinos completos. Ver [protocolo local](destilacao-etapa3.md). Na avaliação local, usar decodificação gulosa (`do_sample=False`) e registrar a configuração efetiva, em vez de presumir que `temperature=0` seja um valor válido de amostragem em qualquer biblioteca.
 
 As cinco variantes previstas pela especificação são: aluno sem treino, aluno com explicações CLadder, e três variantes de racionais do professor (sem filtro, resposta correta, resposta e grafo corretos). O conjunto de treino possui 4.779 itens; 4.568 têm explicação original presente. Esse desnível deverá ser relatado e controlado ao comparar as variantes.
 

@@ -1,0 +1,36 @@
+{
+  "status": "preparation_only_not_trained",
+  "student_candidate": "Qwen/Qwen2.5-7B-Instruct",
+  "student_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "teacher": null,
+  "seed": 42,
+  "serialization": "two_prompt_completion_rows_per_question",
+  "loss": "completion_only",
+  "baseline_policy": "Preserve original reasoning text and answers; reorder original fields into six CausalCoT steps, add query label from metadata; do not silently repair or exclude arithmetic flags",
+  "teacher_variants": ["unfiltered", "answer_correct", "answer_and_graph_correct"],
+  "teacher_eligibility": "Training IDs only, complete nonempty rationale and complete valid binary final answer; no semantic quality filter in unfiltered",
+  "graph_filter": "Answer correct, equal node sets, DAG, directed SHD=0; SID=0 alone is insufficient",
+  "proposed_qlora": {
+    "load_in_4bit": true,
+    "quant_type": "nf4",
+    "double_quant": true,
+    "target_modules": "all-linear",
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 16,
+    "gradient_checkpointing": true,
+    "learning_rate": 0.0002,
+    "num_train_epochs": 1,
+    "max_length_candidate": 4096,
+    "truncation_policy": "Reject overlength examples in preflight and report IDs; never silently truncate rationale or final answer",
+    "packing": false
+  },
+  "runtime_status": "Not installed or validated for GPU training; pin library versions after selecting and testing the actual environment",
+  "documentation_sources": [
+    "https://huggingface.co/docs/trl/dataset_formats",
+    "https://huggingface.co/docs/trl/sft_trainer",
+    "https://huggingface.co/docs/peft/v0.18.0/developer_guides/quantization"
+  ]
+}

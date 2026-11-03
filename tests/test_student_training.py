@@ -1,0 +1,84 @@
+import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from cladder_lab.train_student import encode_example, run, smoke_indices, validate_resume
+
+
+class FakeTokenizer:
+    def apply_chat_template(self, messages, tokenize, add_generation_prompt):
+        output = []
+        for message in messages:
+            output += [1 if message["role"] == "user" else 2]
+            output += [ord(c) for c in message["content"]] + [3]
+        if add_generation_prompt:
+            output += [2]
+        return output
+
+
+class StudentMaskTests(unittest.TestCase):
+    def test_only_completion_is_supervised_and_eos_is_retained(self):
+        row = {"question_id": 1, "stage": "reasoning", "prompt": [{"role": "user", "content": "Q"}],
+               "completion": [{"role": "assistant", "content": "Yes"}]}
+        encoded = encode_example(row, FakeTokenizer(), 100)
+        self.assertEqual(encoded["labels"], [-100] * 4 + [ord(c) for c in "Yes"] + [3])
+        self.assertEqual(encoded["attention_mask"], [1] * len(encoded["input_ids"]))
+
+    def test_previous_rationale_in_final_prompt_is_not_supervised_twice(self):
+        row = {"question_id": 1, "stage": "final", "prompt": [
+                {"role": "user", "content": "Question"}, {"role": "assistant", "content": "Rationale"},
+                {"role": "user", "content": "Yes or No?"}], "completion": [{"role": "assistant", "content": "No"}]}
+        encoded = encode_example(row, FakeTokenizer(), 100)
+        self.assertEqual([v for v in encoded["labels"] if v != -100], [ord("N"), ord("o"), 3])
+
+    def test_overlength_or_changed_chat_prefix_is_rejected_without_truncation(self):
+        row = {"question_id": 1, "stage": "reasoning", "prompt": [{"role": "user", "content": "Long question"}],
+               "completion": [{"role": "assistant", "content": "Long rationale"}]}
+        with self.assertRaisesRegex(ValueError, "excede max_length"):
+            encode_example(row, FakeTokenizer(), 10)
+        class BadTokenizer(FakeTokenizer):
+            def apply_chat_template(self, messages, tokenize, add_generation_prompt):
+                values = super().apply_chat_template(messages, tokenize, add_generation_prompt)
+                return values + [999] if add_generation_prompt else values
+        with self.assertRaisesRegex(ValueError, "prefixo"):
+            encode_example(row, BadTokenizer(), 100)
+
+    def test_smoke_tests_longest_examples_of_both_stages(self):
+        rows = [{"question_id": 1, "stage": "reasoning"}, {"question_id": 1, "stage": "final"},
+                {"question_id": 2, "stage": "reasoning"}, {"question_id": 2, "stage": "final"}]
+        encoded = [{"input_ids": list(range(length))} for length in (20, 30, 10, 40)]
+        self.assertEqual(smoke_indices(rows, encoded, 1), [0, 3])
+
+    def test_resume_rejects_different_protocol_or_external_checkpoint(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "run"
+            checkpoint = directory / "checkpoints/checkpoint-50"
+            checkpoint.mkdir(parents=True)
+            (checkpoint / "trainer_state.json").write_text("{}")
+            keys = ("mode", "variant", "student", "training_data_manifest_sha256", "training_file_sha256",
+                    "code_sha256", "tokenizer_chat_template_sha256", "selected_examples")
+            plan = {key: key for key in keys}
+            validate_resume(checkpoint, directory, plan, plan)
+            with self.assertRaisesRegex(ValueError, "Retomada incompatível"):
+                validate_resume(checkpoint, directory, plan, {**plan, "code_sha256": "changed"})
+            with self.assertRaisesRegex(ValueError, "pertencer"):
+                validate_resume(checkpoint, directory / "other-run", plan, plan)
+
+    def test_training_lock_prevents_second_writer_and_is_released(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "run"
+            lock = directory.with_name("run.run.lock")
+            lock.write_text("other-process")
+            with patch("cladder_lab.train_student.train_once", return_value={"fixture": True}) as train:
+                with self.assertRaises(FileExistsError):
+                    run(Path(temporary), Path(temporary), "original", directory, "full")
+                train.assert_not_called()
+                self.assertEqual(lock.read_text(), "other-process")
+                lock.unlink()
+                self.assertEqual(run(Path(temporary), Path(temporary), "original", directory, "full"), {"fixture": True})
+                self.assertFalse(lock.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

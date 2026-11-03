@@ -10,6 +10,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .ipynb_checkpoints/
+.cache/
 
 # Sistema operacional
 .DS_Store

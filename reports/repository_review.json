@@ -1,0 +1,76 @@
+{
+  "checked_on": "2026-11-03",
+  "python": "3.11.15",
+  "platform": "Windows",
+  "method": "Clean export of git-tracked and unignored working-tree files; not a checkout of unpublished GitHub content",
+  "files_exported": 98,
+  "offline_sources": false,
+  "passed": true,
+  "changed_versioned_or_publishable_files": [],
+  "commands": [
+    {
+      "command": "python -m cladder_lab.bootstrap",
+      "exit_code": 0,
+      "seconds": 5.532,
+      "output_tail": "{\n  \"status\": \"restored\",\n  \"python_used\": \"3.11.15\",\n  \"reference_python_version\": \"3.14.5\",\n  \"reference_manifest_sha256\": \"6f5d2f27529fea3fd6e95cb282818b5877b609ee7fea92e537b3451c7ba87adc\",\n  \"restored_files\": [\n    \"all.jsonl\",\n    \"duplicate_aliases.json\",\n    \"inputs/test.jsonl\",\n    \"inputs/train.jsonl\",\n    \"inputs/validation.jsonl\",\n    \"reserved.jsonl\",\n    \"test.jsonl\",\n    \"train.jsonl\",\n    \"validation.jsonl\"\n  ],\n  \"validation\": {\n    \"passed\": true,\n    \"test_items\": 900,\n    \"validation_items\": 180,\n    \"train_items\": 4779,\n    \"reserved_items\": 3058,\n    \"group_overlap\": 0,\n    \"input_overlap\": 0,\n    \"id_overlap\": 0\n  },\n  \"paid_api_calls\": 0,\n  \"training_started\": false\n}\n"
+    },
+    {
+      "command": "python -m cladder_lab verify",
+      "exit_code": 0,
+      "seconds": 0.781,
+      "output_tail": "{'passed': True, 'test_items': 900, 'validation_items': 180, 'train_items': 4779, 'reserved_items': 3058, 'group_overlap': 0, 'input_overlap': 0, 'id_overlap': 0}\n"
+    },
+    {
+      "command": "python -m cladder_lab.experiment report",
+      "exit_code": 0,
+      "seconds": 0.828,
+      "output_tail": "Avaliações concluídas: 144/144; custo US$ 0.552779\n"
+    },
+    {
+      "command": "python -m cladder_lab.review_graphs",
+      "exit_code": 0,
+      "seconds": 0.859,
+      "output_tail": "Reanálise concluída: 22 casos alterados, nenhuma chamada de API\n"
+    },
+    {
+      "command": "python -m cladder_lab.review_structural",
+      "exit_code": 0,
+      "seconds": 0.938,
+      "output_tail": "Revisão v3 concluída: 18 casos, 0 pendências, zero chamadas de API\n"
+    },
+    {
+      "command": "python -m cladder_lab.evaluation plan",
+      "exit_code": 0,
+      "seconds": 1.594,
+      "output_tail": "{\n  \"plan_sha256\": \"a0c4d14e18bc8153a420c01b07d2a8cfcc68cbd0f4f72a93c550b2618369a768\",\n  \"items\": 900,\n  \"evaluations\": 3600,\n  \"max_api_calls\": 5400,\n  \"cost_projection\": {\n    \"basis\": \"Linear scaling of completed validation pilot usage; not a quote or budget authorization\",\n    \"pilot_items\": 36,\n    \"test_items\": 900,\n    \"pilot_cost_usd\": \"0.552779\",\n    \"estimated_total_usd\": \"13.819475\",\n    \"by_provider_usd\": {\n      \"openai\": \"10.576025\",\n      \"deepseek\": \"3.243450\"\n    },\n    \"source_sha256\": {\n      \"plan.json\": \"e880ff3140ea7d6672d7c1ff9fbb59cc2e40d57564d1c394a031c905cf8e1001\",\n      \"calls.jsonl\": \"c1356262d1400d56cabb86b65524200cbb68f11f30d1295383ebb5467240917a\",\n      \"results.jsonl\": \"6c66e95400185c6c92a33c804f03dbea5372fd8bab2a503d36817e6c903d3b13\"\n    }\n  }\n}\n"
+    },
+    {
+      "command": "python -m cladder_lab.evaluation report",
+      "exit_code": 0,
+      "seconds": 0.953,
+      "output_tail": "h_type\": {}\n    },\n    \"deepseek/causal_cot_original_six_steps\": {\n      \"planned\": 900,\n      \"evaluated\": 0,\n      \"pending\": 900,\n      \"correct\": 0,\n      \"accuracy\": null,\n      \"invalid_answers\": 0,\n      \"incomplete_responses\": 0,\n      \"by_rung\": {},\n      \"by_story_type\": {},\n      \"by_query_type\": {},\n      \"graph_status\": {},\n      \"graph_scored\": 0,\n      \"graph_coverage\": null,\n      \"mean_shd_reversal_cost_1\": null,\n      \"mean_node_f1\": null,\n      \"mean_edge_f1\": null,\n      \"graph_answer\": {},\n      \"query_macro_f1_10_classes\": null,\n      \"query_parse_coverage\": null,\n      \"by_graph_type\": {},\n      \"graph_correct_count\": 0,\n      \"sid_computed_count\": 0,\n      \"mean_sid\": null,\n      \"mean_ged_fixed_labels_unit_cost\": null,\n      \"mean_cladder_public_edge_edit_distance_canonical\": null,\n      \"mean_cladder_public_edge_f1_percent\": null\n    }\n  },\n  \"manual_metrics_status\": \"pending_independent_annotation\",\n  \"limitations\": [\n    \"Only two explicitly specified prompt conditions; full four-condition scope unresolved.\",\n    \"Graph metrics conditional on parsing coverage; SID requires equal node sets and DAGs.\",\n    \"Frozen aliases developed on validation; no corrections based on test answers.\",\n    \"Partial reports are descriptive only; no teacher selection until completion.\",\n    \"Generated annotations are blank templates, not completed human analysis.\"\n  ]\n}\n"
+    },
+    {
+      "command": "python -m cladder_lab.distillation prepare",
+      "exit_code": 0,
+      "seconds": 2.953,
+      "output_tail": "al_equalities_checked\": 3765,\n    \"literal_mismatches\": 2608,\n    \"policy\": \"Candidates for review only; no target changed or excluded\",\n    \"questions_flagged\": 2608,\n    \"questions_with_empty_fields\": 74,\n    \"unsupported_equalities\": 28204\n  },\n  \"missing_original_count\": 211,\n  \"original\": {\n    \"answer\": {\n      \"no\": 2280,\n      \"yes\": 2288\n    },\n    \"graph_id\": {\n      \"IV\": 286,\n      \"arrowhead\": 731,\n      \"chain\": 576,\n      \"collision\": 240,\n      \"confounding\": 289,\n      \"diamond\": 430,\n      \"diamondcut\": 311,\n      \"fork\": 383,\n      \"frontdoor\": 642,\n      \"mediation\": 680\n    },\n    \"groups\": 73,\n    \"query_type\": {\n      \"ate\": 753,\n      \"collider_bias\": 74,\n      \"correlation\": 720,\n      \"det-counterfactual\": 726,\n      \"ett\": 691,\n      \"exp_away\": 82,\n      \"marginal\": 841,\n      \"nde\": 193,\n      \"nie\": 488\n    },\n    \"questions\": 4568,\n    \"rung\": {\n      \"1\": 1643,\n      \"2\": 827,\n      \"3\": 2098\n    },\n    \"story_type\": {\n      \"anticommonsense\": 1397,\n      \"commonsense\": 1380,\n      \"nonsense\": 1791\n    },\n    \"training_rows\": 9136\n  },\n  \"paid_api_calls\": 0,\n  \"phase\": \"student_data_preparation\",\n  \"schema_version\": 1,\n  \"teacher_bundle_manifest_sha256\": null,\n  \"teacher_provenance\": null,\n  \"teacher_status\": \"pending_stage2_selection_and_training_rationales\",\n  \"teacher_variants\": {},\n  \"trained\": false,\n  \"training_questions_available\": 4779\n}\n"
+    },
+    {
+      "command": "python -m cladder_lab.distillation verify",
+      "exit_code": 0,
+      "seconds": 1.094,
+      "output_tail": "al_equalities_checked\": 3765,\n    \"literal_mismatches\": 2608,\n    \"policy\": \"Candidates for review only; no target changed or excluded\",\n    \"questions_flagged\": 2608,\n    \"questions_with_empty_fields\": 74,\n    \"unsupported_equalities\": 28204\n  },\n  \"missing_original_count\": 211,\n  \"original\": {\n    \"answer\": {\n      \"no\": 2280,\n      \"yes\": 2288\n    },\n    \"graph_id\": {\n      \"IV\": 286,\n      \"arrowhead\": 731,\n      \"chain\": 576,\n      \"collision\": 240,\n      \"confounding\": 289,\n      \"diamond\": 430,\n      \"diamondcut\": 311,\n      \"fork\": 383,\n      \"frontdoor\": 642,\n      \"mediation\": 680\n    },\n    \"groups\": 73,\n    \"query_type\": {\n      \"ate\": 753,\n      \"collider_bias\": 74,\n      \"correlation\": 720,\n      \"det-counterfactual\": 726,\n      \"ett\": 691,\n      \"exp_away\": 82,\n      \"marginal\": 841,\n      \"nde\": 193,\n      \"nie\": 488\n    },\n    \"questions\": 4568,\n    \"rung\": {\n      \"1\": 1643,\n      \"2\": 827,\n      \"3\": 2098\n    },\n    \"story_type\": {\n      \"anticommonsense\": 1397,\n      \"commonsense\": 1380,\n      \"nonsense\": 1791\n    },\n    \"training_rows\": 9136\n  },\n  \"paid_api_calls\": 0,\n  \"phase\": \"student_data_preparation\",\n  \"schema_version\": 1,\n  \"teacher_bundle_manifest_sha256\": null,\n  \"teacher_provenance\": null,\n  \"teacher_status\": \"pending_stage2_selection_and_training_rationales\",\n  \"teacher_variants\": {},\n  \"trained\": false,\n  \"training_questions_available\": 4779\n}\n"
+    },
+    {
+      "command": "python -m unittest discover -v",
+      "exit_code": 0,
+      "seconds": 89.187,
+      "output_tail": "ral_review.StructuralReviewIntegrationTests.test_old_artifacts_answers_and_costs_are_preserved) ... ok\ntest_reanalysis_is_byte_reproducible (tests.test_structural_review.StructuralReviewIntegrationTests.test_reanalysis_is_byte_reproducible) ... ok\ntest_only_completion_is_supervised_and_eos_is_retained (tests.test_student_training.StudentMaskTests.test_only_completion_is_supervised_and_eos_is_retained) ... ok\ntest_overlength_or_changed_chat_prefix_is_rejected_without_truncation (tests.test_student_training.StudentMaskTests.test_overlength_or_changed_chat_prefix_is_rejected_without_truncation) ... ok\ntest_previous_rationale_in_final_prompt_is_not_supervised_twice (tests.test_student_training.StudentMaskTests.test_previous_rationale_in_final_prompt_is_not_supervised_twice) ... ok\ntest_resume_rejects_different_protocol_or_external_checkpoint (tests.test_student_training.StudentMaskTests.test_resume_rejects_different_protocol_or_external_checkpoint) ... ok\ntest_smoke_tests_longest_examples_of_both_stages (tests.test_student_training.StudentMaskTests.test_smoke_tests_longest_examples_of_both_stages) ... ok\ntest_training_lock_prevents_second_writer_and_is_released (tests.test_student_training.StudentMaskTests.test_training_lock_prevents_second_writer_and_is_released) ... ok\n\n----------------------------------------------------------------------\nRan 91 tests in 88.872s\n\nOK (skipped=1)\n"
+    }
+  ],
+  "test_api_calls": 0,
+  "test_budget_authorization_created": false,
+  "gpu_training_started": false,
+  "expected_skip": "Private XLSX attachment absent in a normal clone"
+}
