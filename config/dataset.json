@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "test_per_stratum": 100,
+  "validation_per_stratum": 20,
+  "test_group_fraction": 0.25,
+  "validation_group_fraction": 0.15,
+  "max_split_attempts": 1000,
+  "sources": {
+    "csv": {
+      "filename": "full_v1.5_default.csv",
+      "revision": "18d684e444ed07cc57ae0f3a91ee983a79b8119a",
+      "url": "https://huggingface.co/datasets/causalnlp/CLadder/resolve/18d684e444ed07cc57ae0f3a91ee983a79b8119a/data/full_v1.5_default.csv",
+      "sha256": "d9f74e43dcd7a3a98eae35d5ec462b434162d3625402a9f595163c7d2a030676"
+    },
+    "archive": {
+      "filename": "cladder-v1.zip",
+      "revision": "3d2d1169b4b939a09048a6a75956c8972a93cc38",
+      "url": "https://raw.githubusercontent.com/causalNLP/cladder/3d2d1169b4b939a09048a6a75956c8972a93cc38/data/cladder-v1.zip",
+      "sha256": "9fdae052b1ebe4ee6a19fdfb3e1eb88a381c7345df394cea524bcce97e2349b3",
+      "questions_member": "cladder-v1-q-balanced.json",
+      "models_member": "cladder-v1-meta-models.json"
+    }
+  }
+}

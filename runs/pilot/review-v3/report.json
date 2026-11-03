@@ -1,0 +1,460 @@
+{
+  "additional_cost_usd": "0.000000",
+  "analysis_version": "structural_v3",
+  "groups": {
+    "deepseek/causal_cot_original_six_steps": {
+      "accuracy": 0.8055555555555556,
+      "by_query_type": {
+        "ate": {
+          "accuracy": 0.8333333333333334,
+          "correct": 5,
+          "n": 6
+        },
+        "backadj": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        },
+        "collider_bias": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        },
+        "correlation": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        },
+        "det-counterfactual": {
+          "accuracy": 0.75,
+          "correct": 3,
+          "n": 4
+        },
+        "ett": {
+          "accuracy": 0.5,
+          "correct": 2,
+          "n": 4
+        },
+        "exp_away": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        },
+        "marginal": {
+          "accuracy": 1.0,
+          "correct": 6,
+          "n": 6
+        },
+        "nde": {
+          "accuracy": 1.0,
+          "correct": 1,
+          "n": 1
+        },
+        "nie": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        }
+      },
+      "by_rung": {
+        "1": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "n": 12
+        },
+        "2": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        },
+        "3": {
+          "accuracy": 0.6666666666666666,
+          "correct": 8,
+          "n": 12
+        }
+      },
+      "by_story_type": {
+        "anticommonsense": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        },
+        "commonsense": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        },
+        "nonsense": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        }
+      },
+      "correct": 29,
+      "evaluated": 36,
+      "graph_answer": {
+        "graph_correct_answer_correct": 28,
+        "graph_correct_answer_incorrect": 7,
+        "graph_incorrect_answer_correct": 1
+      },
+      "graph_correct_count": 35,
+      "graph_coverage": 1.0,
+      "graph_scored": 36,
+      "graph_status": {
+        "scored": 36
+      },
+      "incomplete_responses": 0,
+      "invalid_answers": 0,
+      "mean_cladder_public_edge_edit_distance_canonical": 0.3333333333333333,
+      "mean_cladder_public_edge_f1_percent": 99.44444444444444,
+      "mean_edge_f1": 0.9944444444444444,
+      "mean_ged_fixed_labels_unit_cost": 0.027777777777777776,
+      "mean_node_f1": 1.0,
+      "mean_shd_reversal_cost_1": 0.027777777777777776,
+      "mean_sid": 0.0,
+      "pending": 0,
+      "planned": 36,
+      "query_macro_f1_10_classes": 0.7723809523809524,
+      "query_parse_coverage": 1.0,
+      "sid_computed_count": 36
+    },
+    "deepseek/direct": {
+      "accuracy": 0.6666666666666666,
+      "by_query_type": {
+        "ate": {
+          "accuracy": 0.8333333333333334,
+          "correct": 5,
+          "n": 6
+        },
+        "backadj": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        },
+        "collider_bias": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        },
+        "correlation": {
+          "accuracy": 0.3333333333333333,
+          "correct": 1,
+          "n": 3
+        },
+        "det-counterfactual": {
+          "accuracy": 0.75,
+          "correct": 3,
+          "n": 4
+        },
+        "ett": {
+          "accuracy": 0.75,
+          "correct": 3,
+          "n": 4
+        },
+        "exp_away": {
+          "accuracy": 0.3333333333333333,
+          "correct": 1,
+          "n": 3
+        },
+        "marginal": {
+          "accuracy": 0.5,
+          "correct": 3,
+          "n": 6
+        },
+        "nde": {
+          "accuracy": 1.0,
+          "correct": 1,
+          "n": 1
+        },
+        "nie": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        }
+      },
+      "by_rung": {
+        "1": {
+          "accuracy": 0.4166666666666667,
+          "correct": 5,
+          "n": 12
+        },
+        "2": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        },
+        "3": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        }
+      },
+      "by_story_type": {
+        "anticommonsense": {
+          "accuracy": 0.6666666666666666,
+          "correct": 8,
+          "n": 12
+        },
+        "commonsense": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        },
+        "nonsense": {
+          "accuracy": 0.5833333333333334,
+          "correct": 7,
+          "n": 12
+        }
+      },
+      "correct": 24,
+      "evaluated": 36,
+      "incomplete_responses": 0,
+      "invalid_answers": 0,
+      "pending": 0,
+      "planned": 36
+    },
+    "openai/causal_cot_original_six_steps": {
+      "accuracy": 0.8611111111111112,
+      "by_query_type": {
+        "ate": {
+          "accuracy": 0.8333333333333334,
+          "correct": 5,
+          "n": 6
+        },
+        "backadj": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        },
+        "collider_bias": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        },
+        "correlation": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        },
+        "det-counterfactual": {
+          "accuracy": 0.75,
+          "correct": 3,
+          "n": 4
+        },
+        "ett": {
+          "accuracy": 0.75,
+          "correct": 3,
+          "n": 4
+        },
+        "exp_away": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        },
+        "marginal": {
+          "accuracy": 1.0,
+          "correct": 6,
+          "n": 6
+        },
+        "nde": {
+          "accuracy": 1.0,
+          "correct": 1,
+          "n": 1
+        },
+        "nie": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        }
+      },
+      "by_rung": {
+        "1": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "n": 12
+        },
+        "2": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        },
+        "3": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        }
+      },
+      "by_story_type": {
+        "anticommonsense": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        },
+        "commonsense": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        },
+        "nonsense": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "n": 12
+        }
+      },
+      "correct": 31,
+      "evaluated": 36,
+      "graph_answer": {
+        "graph_correct_answer_correct": 31,
+        "graph_correct_answer_incorrect": 5
+      },
+      "graph_correct_count": 36,
+      "graph_coverage": 1.0,
+      "graph_scored": 36,
+      "graph_status": {
+        "scored": 36
+      },
+      "incomplete_responses": 0,
+      "invalid_answers": 0,
+      "mean_cladder_public_edge_edit_distance_canonical": 0.0,
+      "mean_cladder_public_edge_f1_percent": 100.0,
+      "mean_edge_f1": 1.0,
+      "mean_ged_fixed_labels_unit_cost": 0.0,
+      "mean_node_f1": 1.0,
+      "mean_shd_reversal_cost_1": 0.0,
+      "mean_sid": 0.0,
+      "pending": 0,
+      "planned": 36,
+      "query_macro_f1_10_classes": 0.7273809523809524,
+      "query_parse_coverage": 1.0,
+      "sid_computed_count": 36
+    },
+    "openai/direct": {
+      "accuracy": 0.7777777777777778,
+      "by_query_type": {
+        "ate": {
+          "accuracy": 0.8333333333333334,
+          "correct": 5,
+          "n": 6
+        },
+        "backadj": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        },
+        "collider_bias": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        },
+        "correlation": {
+          "accuracy": 0.3333333333333333,
+          "correct": 1,
+          "n": 3
+        },
+        "det-counterfactual": {
+          "accuracy": 0.75,
+          "correct": 3,
+          "n": 4
+        },
+        "ett": {
+          "accuracy": 0.75,
+          "correct": 3,
+          "n": 4
+        },
+        "exp_away": {
+          "accuracy": 1.0,
+          "correct": 3,
+          "n": 3
+        },
+        "marginal": {
+          "accuracy": 0.8333333333333334,
+          "correct": 5,
+          "n": 6
+        },
+        "nde": {
+          "accuracy": 1.0,
+          "correct": 1,
+          "n": 1
+        },
+        "nie": {
+          "accuracy": 0.6666666666666666,
+          "correct": 2,
+          "n": 3
+        }
+      },
+      "by_rung": {
+        "1": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        },
+        "2": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        },
+        "3": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        }
+      },
+      "by_story_type": {
+        "anticommonsense": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        },
+        "commonsense": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "n": 12
+        },
+        "nonsense": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "n": 12
+        }
+      },
+      "correct": 28,
+      "evaluated": 36,
+      "incomplete_responses": 0,
+      "invalid_answers": 0,
+      "pending": 0,
+      "planned": 36
+    }
+  },
+  "implementation_sha256": {
+    "graph_parser.py": "dadde39befea8f3b3aca5f2a287c1035eb9f3e6beda9cf86317ecc779f8860e3",
+    "node-aliases-v3.json": "cda72dd8ff1de45726ed871e938825338920f4b9f0b42e0f7d93fa98ccb627ad",
+    "review_structural.py": "dde89694df9949f565254cd96ee4fed5866d8d49b78b360a73ae9703361187c3",
+    "structural_metrics.py": "73e1eeb6bc67fd6ba32c4c212fb1711072ea7d69407641b39dd59e86e46c6e64"
+  },
+  "is_complete": true,
+  "metric_contract": {
+    "cladder_public_distance": "Unnormalized character Levenshtein of sorted undirected edge-tuple strings after canonical alignment; not standard GED",
+    "ged": "Fixed semantic labels, unit node/edge insertion and deletion; reversal costs two",
+    "graph_correct": "Equal node sets and directed edges, DAG; never defined by SID==0",
+    "latent_nodes": "Full DAG includes explicitly named latent variables; not an observed-data identification guarantee",
+    "sid": "SID(true DAG, estimated DAG), same named nodes, parent adjustment, raw ordered-pair count"
+  },
+  "new_api_calls": 0,
+  "phase": "validation_pilot",
+  "pilot_estimated_cost_usd": "0.552779",
+  "plan_sha256": "83dcf3723370a2e79e388f90ed0817d6e28bb1923f34618342dcf96298630e26",
+  "previous_unresolved_count": 18,
+  "protected_input_sha256": {
+    "calls.jsonl": "c1356262d1400d56cabb86b65524200cbb68f11f30d1295383ebb5467240917a",
+    "report.json": "8e358dffcfdf295a8ae0a102194b948e0a803e2a80f15aa9f4ab212366d51eb4",
+    "results.jsonl": "6c66e95400185c6c92a33c804f03dbea5372fd8bab2a503d36817e6c903d3b13",
+    "review-v2/report.json": "28fde1ed5c8a70e54388766efeb45b6d37538e9b4d7e0c2d631490d26067ccaf",
+    "review-v2/scores.jsonl": "e974b871ccfc54035bf46221691fbf807fe4c15bd61b8f761271b3a993b05a95"
+  },
+  "remaining_unresolved_count": 0,
+  "review_notes": [
+    "Aliases reviewed by the assistant from narrative and output, not an independent human annotation.",
+    "All v3 rules developed on validation. No test questions or additional API calls used.",
+    "Original, v2 and raw outputs are retained. Source code references are pinned in config/structural-sources.json."
+  ],
+  "reviewed_cases": 18
+}

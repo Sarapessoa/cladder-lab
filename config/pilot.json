@@ -1,0 +1,21 @@
+{
+  "split": "validation",
+  "providers": ["openai", "deepseek"],
+  "seed": 20261103,
+  "items_per_stratum": 4,
+  "budget_usd": "10.00",
+  "budget_authorization": "User approved up to USD 10 total and subsequently replaced Claude with DeepSeek",
+  "conditions": ["direct", "causal_cot_original_six_steps"],
+  "max_output_tokens": {"direct": 32, "reasoning": 4096, "final": 32},
+  "http_timeout_seconds": 180,
+  "pricing_checked_on": "2026-11-03",
+  "pricing_usd_per_million": {
+    "openai": {"input": "2.50", "output": "15.00", "cached_input": "0.25"},
+    "deepseek": {"input": "1.32", "output": "3.96", "cached_input": "0.044"}
+  },
+  "deepseek_pricing_basis": "Peak rates used conservatively for all requests; actual off-peak charges may be half",
+  "pricing_sources": [
+    "https://developers.openai.com/api/docs/pricing",
+    "https://api-docs.deepseek.com/quick_start/pricing/"
+  ]
+}

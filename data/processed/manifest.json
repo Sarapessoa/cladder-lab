@@ -1,0 +1,61 @@
+{
+  "config": {
+    "max_split_attempts": 1000,
+    "seed": 42,
+    "sources": {
+      "archive": {
+        "filename": "cladder-v1.zip",
+        "models_member": "cladder-v1-meta-models.json",
+        "questions_member": "cladder-v1-q-balanced.json",
+        "revision": "3d2d1169b4b939a09048a6a75956c8972a93cc38",
+        "sha256": "9fdae052b1ebe4ee6a19fdfb3e1eb88a381c7345df394cea524bcce97e2349b3",
+        "url": "https://raw.githubusercontent.com/causalNLP/cladder/3d2d1169b4b939a09048a6a75956c8972a93cc38/data/cladder-v1.zip"
+      },
+      "csv": {
+        "filename": "full_v1.5_default.csv",
+        "revision": "18d684e444ed07cc57ae0f3a91ee983a79b8119a",
+        "sha256": "d9f74e43dcd7a3a98eae35d5ec462b434162d3625402a9f595163c7d2a030676",
+        "url": "https://huggingface.co/datasets/causalnlp/CLadder/resolve/18d684e444ed07cc57ae0f3a91ee983a79b8119a/data/full_v1.5_default.csv"
+      }
+    },
+    "test_group_fraction": 0.25,
+    "test_per_stratum": 100,
+    "validation_group_fraction": 0.15,
+    "validation_per_stratum": 20
+  },
+  "config_sha256": "6961f50f3da9b7804f9342d27228138af94af21dd25add7882a2b3129aaebb2e",
+  "implementation_sha256": {
+    "__init__.py": "20c7178b95fc5075dc80ee7a2ddba6a957fdaccbc5b69389911447004c93d14a",
+    "__main__.py": "95f1df94f6f08cfdc61e90c975279c27af340b312baa48bcc2838b6101d7e963",
+    "audit.py": "bbad5ccb4f30100fb4e804c8688d8599a1737439ab9d385d4ca7b4ea0a5b370f",
+    "dataset.py": "3b6372249ae452da7211e2bfcd40eca6807d84f54a7c08aa5e0b6a9451b01734"
+  },
+  "outputs": {
+    "all.jsonl": "bb38500ed23438e3564578804fab00c2b0cdd595f746af0173007b50b6a6fdc7",
+    "duplicate_aliases.json": "9e6e85c08fc292e23631d8b54b7a135a3536e44a701fd7ada7f6aadea2f206fd",
+    "group_assignments.json": "8ec5249f2969dd632162c42116dea851f06fc8ff3119c491e8a6e3f94f93bdbc",
+    "ids/test.json": "9912746d87e2fbb980d2c63a2f67d9314cdff3135c6dda757b0592be6bdd7df2",
+    "ids/train.json": "b3d319bcddc03d1c03f3143734a3c0c9a06422ba8ecbf1a76faaf05ef7d31ba1",
+    "ids/validation.json": "682cd72176b4bf20f60a77b719b7b851d3114474e222f31127cce891732430a3",
+    "inputs/test.jsonl": "76b6d6b79bb349b687bb61cb2967b2e82e7014b8a60bc94a1b41f298ccbd09f6",
+    "inputs/train.jsonl": "07f8794e5339040c06d2c3e05dedbde932017db9145332f0a9f19672aa1f4285",
+    "inputs/validation.jsonl": "a02b27ab484facc29143df67762c51f89cb81cfe067dc98ce0f8bb6cd4db8ec7",
+    "reserved.jsonl": "8624bb4fcd91118517b8963f0a7e80e48cf8a8fa56cda1c65c6de22bdb92855e",
+    "test.jsonl": "28548d6ceefde652f7ce3b9c6c91953d5c4fcde45e797a854e608faef60168a4",
+    "train.jsonl": "4c92212322d69776619e2c005f6aa7c4544501960b036d91bbec230cb2ac4253",
+    "validation.jsonl": "07b333937c3e073f50e3434809413156adf0393d78b3f7e19795a75ac2a2e03b"
+  },
+  "python_version": "3.14.5",
+  "schema_version": 1,
+  "split_attempt": 1,
+  "validation": {
+    "group_overlap": 0,
+    "id_overlap": 0,
+    "input_overlap": 0,
+    "passed": true,
+    "reserved_items": 3058,
+    "test_items": 900,
+    "train_items": 4779,
+    "validation_items": 180
+  }
+}

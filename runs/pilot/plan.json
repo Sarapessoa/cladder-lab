@@ -1,0 +1,1063 @@
+{
+  "graph_counts": {
+    "IV": 5,
+    "arrowhead": 1,
+    "chain": 1,
+    "collision": 7,
+    "confounding": 5,
+    "diamond": 6,
+    "diamondcut": 1,
+    "fork": 7,
+    "frontdoor": 2,
+    "mediation": 1
+  },
+  "hashes": {
+    "cladder_lab/dataset.py": "3b6372249ae452da7211e2bfcd40eca6807d84f54a7c08aa5e0b6a9451b01734",
+    "cladder_lab/experiment.py": "678acb73d019295b95ee3bd2047d89dcb16bed10ff6bac7c41998c3506bb3d17",
+    "cladder_lab/metrics.py": "fc8dd02f341ee0cd7f04e7cd6eafcdc1bb309e2ae507643593048b610fabbca9",
+    "cladder_lab/providers.py": "cfc2b42cc3c83c52055a20e3f41af2fafb58bba276a870a37a7da41d707fd175",
+    "config/experiment-plan.json": "a65929567cac39021d6318e10f034e7b96377faa6698729c2a2fee8e65e85a4d",
+    "config/pilot.json": "e7c99d5efe896a51cdeff9bfa90967fd77b3a8a26ddf964a7daffd3c618fd124",
+    "data/processed/manifest.json": "6f5d2f27529fea3fd6e95cb282818b5877b609ee7fea92e537b3451c7ba87adc",
+    "prompts/causal_cot_final.txt": "c0c74d037bad16137427f08ec04551eafb48a0ab357061cb5cea0730544d9bde",
+    "prompts/causal_cot_original.txt": "81076d8ae17554cfad3b8fef8a8863aa909372a1c5dc54c4a3018b2efc207f8a",
+    "prompts/direct.txt": "3b47abd5712a2bb0925562be578d9d9ad25306776ac4402e3f38cf42bb94ace5"
+  },
+  "jobs": [
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/2746",
+      "provider": "openai",
+      "question_id": 2746
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/2746",
+      "provider": "deepseek",
+      "question_id": 2746
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/2746",
+      "provider": "openai",
+      "question_id": 2746
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/2746",
+      "provider": "deepseek",
+      "question_id": 2746
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/2761",
+      "provider": "openai",
+      "question_id": 2761
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/2761",
+      "provider": "deepseek",
+      "question_id": 2761
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/2761",
+      "provider": "openai",
+      "question_id": 2761
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/2761",
+      "provider": "deepseek",
+      "question_id": 2761
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/2800",
+      "provider": "openai",
+      "question_id": 2800
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/2800",
+      "provider": "deepseek",
+      "question_id": 2800
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/2800",
+      "provider": "openai",
+      "question_id": 2800
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/2800",
+      "provider": "deepseek",
+      "question_id": 2800
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/3452",
+      "provider": "openai",
+      "question_id": 3452
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/3452",
+      "provider": "deepseek",
+      "question_id": 3452
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/3452",
+      "provider": "openai",
+      "question_id": 3452
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/3452",
+      "provider": "deepseek",
+      "question_id": 3452
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/3483",
+      "provider": "openai",
+      "question_id": 3483
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/3483",
+      "provider": "deepseek",
+      "question_id": 3483
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/3483",
+      "provider": "openai",
+      "question_id": 3483
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/3483",
+      "provider": "deepseek",
+      "question_id": 3483
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/5552",
+      "provider": "openai",
+      "question_id": 5552
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/5552",
+      "provider": "deepseek",
+      "question_id": 5552
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/5552",
+      "provider": "openai",
+      "question_id": 5552
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/5552",
+      "provider": "deepseek",
+      "question_id": 5552
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/5581",
+      "provider": "openai",
+      "question_id": 5581
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/5581",
+      "provider": "deepseek",
+      "question_id": 5581
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/5581",
+      "provider": "openai",
+      "question_id": 5581
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/5581",
+      "provider": "deepseek",
+      "question_id": 5581
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/5646",
+      "provider": "openai",
+      "question_id": 5646
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/5646",
+      "provider": "deepseek",
+      "question_id": 5646
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/5646",
+      "provider": "openai",
+      "question_id": 5646
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/5646",
+      "provider": "deepseek",
+      "question_id": 5646
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/6084",
+      "provider": "openai",
+      "question_id": 6084
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/6084",
+      "provider": "deepseek",
+      "question_id": 6084
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/6084",
+      "provider": "openai",
+      "question_id": 6084
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/6084",
+      "provider": "deepseek",
+      "question_id": 6084
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/8229",
+      "provider": "openai",
+      "question_id": 8229
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/8229",
+      "provider": "deepseek",
+      "question_id": 8229
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/8229",
+      "provider": "openai",
+      "question_id": 8229
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/8229",
+      "provider": "deepseek",
+      "question_id": 8229
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/9636",
+      "provider": "openai",
+      "question_id": 9636
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/9636",
+      "provider": "deepseek",
+      "question_id": 9636
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/9636",
+      "provider": "openai",
+      "question_id": 9636
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/9636",
+      "provider": "deepseek",
+      "question_id": 9636
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/10094",
+      "provider": "openai",
+      "question_id": 10094
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/10094",
+      "provider": "deepseek",
+      "question_id": 10094
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/10094",
+      "provider": "openai",
+      "question_id": 10094
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/10094",
+      "provider": "deepseek",
+      "question_id": 10094
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/11169",
+      "provider": "openai",
+      "question_id": 11169
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/11169",
+      "provider": "deepseek",
+      "question_id": 11169
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/11169",
+      "provider": "openai",
+      "question_id": 11169
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/11169",
+      "provider": "deepseek",
+      "question_id": 11169
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/11652",
+      "provider": "openai",
+      "question_id": 11652
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/11652",
+      "provider": "deepseek",
+      "question_id": 11652
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/11652",
+      "provider": "openai",
+      "question_id": 11652
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/11652",
+      "provider": "deepseek",
+      "question_id": 11652
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/13184",
+      "provider": "openai",
+      "question_id": 13184
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/13184",
+      "provider": "deepseek",
+      "question_id": 13184
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/13184",
+      "provider": "openai",
+      "question_id": 13184
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/13184",
+      "provider": "deepseek",
+      "question_id": 13184
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/14135",
+      "provider": "openai",
+      "question_id": 14135
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/14135",
+      "provider": "deepseek",
+      "question_id": 14135
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/14135",
+      "provider": "openai",
+      "question_id": 14135
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/14135",
+      "provider": "deepseek",
+      "question_id": 14135
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/15889",
+      "provider": "openai",
+      "question_id": 15889
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/15889",
+      "provider": "deepseek",
+      "question_id": 15889
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/15889",
+      "provider": "openai",
+      "question_id": 15889
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/15889",
+      "provider": "deepseek",
+      "question_id": 15889
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/16040",
+      "provider": "openai",
+      "question_id": 16040
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/16040",
+      "provider": "deepseek",
+      "question_id": 16040
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/16040",
+      "provider": "openai",
+      "question_id": 16040
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/16040",
+      "provider": "deepseek",
+      "question_id": 16040
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/16364",
+      "provider": "openai",
+      "question_id": 16364
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/16364",
+      "provider": "deepseek",
+      "question_id": 16364
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/16364",
+      "provider": "openai",
+      "question_id": 16364
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/16364",
+      "provider": "deepseek",
+      "question_id": 16364
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/16435",
+      "provider": "openai",
+      "question_id": 16435
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/16435",
+      "provider": "deepseek",
+      "question_id": 16435
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/16435",
+      "provider": "openai",
+      "question_id": 16435
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/16435",
+      "provider": "deepseek",
+      "question_id": 16435
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/16444",
+      "provider": "openai",
+      "question_id": 16444
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/16444",
+      "provider": "deepseek",
+      "question_id": 16444
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/16444",
+      "provider": "openai",
+      "question_id": 16444
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/16444",
+      "provider": "deepseek",
+      "question_id": 16444
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/17949",
+      "provider": "openai",
+      "question_id": 17949
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/17949",
+      "provider": "deepseek",
+      "question_id": 17949
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/17949",
+      "provider": "openai",
+      "question_id": 17949
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/17949",
+      "provider": "deepseek",
+      "question_id": 17949
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/18641",
+      "provider": "openai",
+      "question_id": 18641
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/18641",
+      "provider": "deepseek",
+      "question_id": 18641
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/18641",
+      "provider": "openai",
+      "question_id": 18641
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/18641",
+      "provider": "deepseek",
+      "question_id": 18641
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/20451",
+      "provider": "openai",
+      "question_id": 20451
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/20451",
+      "provider": "deepseek",
+      "question_id": 20451
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/20451",
+      "provider": "openai",
+      "question_id": 20451
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/20451",
+      "provider": "deepseek",
+      "question_id": 20451
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/22924",
+      "provider": "openai",
+      "question_id": 22924
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/22924",
+      "provider": "deepseek",
+      "question_id": 22924
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/22924",
+      "provider": "openai",
+      "question_id": 22924
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/22924",
+      "provider": "deepseek",
+      "question_id": 22924
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/23185",
+      "provider": "openai",
+      "question_id": 23185
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/23185",
+      "provider": "deepseek",
+      "question_id": 23185
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/23185",
+      "provider": "openai",
+      "question_id": 23185
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/23185",
+      "provider": "deepseek",
+      "question_id": 23185
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/23470",
+      "provider": "openai",
+      "question_id": 23470
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/23470",
+      "provider": "deepseek",
+      "question_id": 23470
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/23470",
+      "provider": "openai",
+      "question_id": 23470
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/23470",
+      "provider": "deepseek",
+      "question_id": 23470
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/24926",
+      "provider": "openai",
+      "question_id": 24926
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/24926",
+      "provider": "deepseek",
+      "question_id": 24926
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/24926",
+      "provider": "openai",
+      "question_id": 24926
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/24926",
+      "provider": "deepseek",
+      "question_id": 24926
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/24959",
+      "provider": "openai",
+      "question_id": 24959
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/24959",
+      "provider": "deepseek",
+      "question_id": 24959
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/24959",
+      "provider": "openai",
+      "question_id": 24959
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/24959",
+      "provider": "deepseek",
+      "question_id": 24959
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/25254",
+      "provider": "openai",
+      "question_id": 25254
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/25254",
+      "provider": "deepseek",
+      "question_id": 25254
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/25254",
+      "provider": "openai",
+      "question_id": 25254
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/25254",
+      "provider": "deepseek",
+      "question_id": 25254
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/26747",
+      "provider": "openai",
+      "question_id": 26747
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/26747",
+      "provider": "deepseek",
+      "question_id": 26747
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/26747",
+      "provider": "openai",
+      "question_id": 26747
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/26747",
+      "provider": "deepseek",
+      "question_id": 26747
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/26990",
+      "provider": "openai",
+      "question_id": 26990
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/26990",
+      "provider": "deepseek",
+      "question_id": 26990
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/26990",
+      "provider": "openai",
+      "question_id": 26990
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/26990",
+      "provider": "deepseek",
+      "question_id": 26990
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/27847",
+      "provider": "openai",
+      "question_id": 27847
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/27847",
+      "provider": "deepseek",
+      "question_id": 27847
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/27847",
+      "provider": "openai",
+      "question_id": 27847
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/27847",
+      "provider": "deepseek",
+      "question_id": 27847
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/28318",
+      "provider": "openai",
+      "question_id": 28318
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/28318",
+      "provider": "deepseek",
+      "question_id": 28318
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/28318",
+      "provider": "openai",
+      "question_id": 28318
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/28318",
+      "provider": "deepseek",
+      "question_id": 28318
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/29494",
+      "provider": "openai",
+      "question_id": 29494
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/29494",
+      "provider": "deepseek",
+      "question_id": 29494
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/29494",
+      "provider": "openai",
+      "question_id": 29494
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/29494",
+      "provider": "deepseek",
+      "question_id": 29494
+    },
+    {
+      "condition": "direct",
+      "job_id": "openai/direct/29604",
+      "provider": "openai",
+      "question_id": 29604
+    },
+    {
+      "condition": "direct",
+      "job_id": "deepseek/direct/29604",
+      "provider": "deepseek",
+      "question_id": 29604
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "openai/causal_cot_original_six_steps/29604",
+      "provider": "openai",
+      "question_id": 29604
+    },
+    {
+      "condition": "causal_cot_original_six_steps",
+      "job_id": "deepseek/causal_cot_original_six_steps/29604",
+      "provider": "deepseek",
+      "question_id": 29604
+    }
+  ],
+  "max_api_calls": 216,
+  "models": [
+    {
+      "compatibility_source": "https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.4",
+      "endpoint": "responses",
+      "model": "gpt-5.4-2026-03-05",
+      "provider": "openai",
+      "reasoning": {
+        "effort": "none"
+      },
+      "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+      "temperature": 0
+    },
+    {
+      "compatibility_source": "https://api-docs.deepseek.com/api/create-chat-completion/",
+      "endpoint": "chat_completions",
+      "model": "deepseek-v4-pro",
+      "model_version_documented": "DeepSeek-V4-Pro-0813",
+      "provider": "deepseek",
+      "reasoning_effort": "none",
+      "response_model_ids": [
+        "deepseek-v4-pro",
+        "deepseek-v4-pro-0813"
+      ],
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "temperature": 0,
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  ],
+  "phase": "validation_pilot",
+  "pilot": {
+    "budget_authorization": "User approved up to USD 10 total and subsequently replaced Claude with DeepSeek",
+    "budget_usd": "10.00",
+    "conditions": [
+      "direct",
+      "causal_cot_original_six_steps"
+    ],
+    "deepseek_pricing_basis": "Peak rates used conservatively for all requests; actual off-peak charges may be half",
+    "http_timeout_seconds": 180,
+    "items_per_stratum": 4,
+    "max_output_tokens": {
+      "direct": 32,
+      "final": 32,
+      "reasoning": 4096
+    },
+    "pricing_checked_on": "2026-11-03",
+    "pricing_sources": [
+      "https://developers.openai.com/api/docs/pricing",
+      "https://api-docs.deepseek.com/quick_start/pricing/"
+    ],
+    "pricing_usd_per_million": {
+      "deepseek": {
+        "cached_input": "0.044",
+        "input": "1.32",
+        "output": "3.96"
+      },
+      "openai": {
+        "cached_input": "0.25",
+        "input": "2.50",
+        "output": "15.00"
+      }
+    },
+    "providers": [
+      "openai",
+      "deepseek"
+    ],
+    "seed": 20261103,
+    "split": "validation"
+  },
+  "plan_sha256": "83dcf3723370a2e79e388f90ed0817d6e28bb1923f34618342dcf96298630e26",
+  "query_counts": {
+    "ate": 6,
+    "backadj": 3,
+    "collider_bias": 3,
+    "correlation": 3,
+    "det-counterfactual": 4,
+    "ett": 4,
+    "exp_away": 3,
+    "marginal": 6,
+    "nde": 1,
+    "nie": 3
+  },
+  "question_ids": [
+    2746,
+    2761,
+    2800,
+    3452,
+    3483,
+    5552,
+    5581,
+    5646,
+    6084,
+    8229,
+    9636,
+    10094,
+    11169,
+    11652,
+    13184,
+    14135,
+    15889,
+    16040,
+    16364,
+    16435,
+    16444,
+    17949,
+    18641,
+    20451,
+    22924,
+    23185,
+    23470,
+    24926,
+    24959,
+    25254,
+    26747,
+    26990,
+    27847,
+    28318,
+    29494,
+    29604
+  ],
+  "schema_version": 1,
+  "selection_attempt": 4,
+  "strata": [
+    {
+      "count": 4,
+      "rung": 1,
+      "story_type": "commonsense"
+    },
+    {
+      "count": 4,
+      "rung": 1,
+      "story_type": "anticommonsense"
+    },
+    {
+      "count": 4,
+      "rung": 1,
+      "story_type": "nonsense"
+    },
+    {
+      "count": 4,
+      "rung": 2,
+      "story_type": "commonsense"
+    },
+    {
+      "count": 4,
+      "rung": 2,
+      "story_type": "anticommonsense"
+    },
+    {
+      "count": 4,
+      "rung": 2,
+      "story_type": "nonsense"
+    },
+    {
+      "count": 4,
+      "rung": 3,
+      "story_type": "commonsense"
+    },
+    {
+      "count": 4,
+      "rung": 3,
+      "story_type": "anticommonsense"
+    },
+    {
+      "count": 4,
+      "rung": 3,
+      "story_type": "nonsense"
+    }
+  ]
+}

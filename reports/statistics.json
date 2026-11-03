@@ -1,0 +1,542 @@
+{
+  "deduplicated": {
+    "answer": {
+      "no": 4458,
+      "yes": 4459
+    },
+    "graph_id": {
+      "IV": 675,
+      "arrowhead": 1159,
+      "chain": 984,
+      "collision": 509,
+      "confounding": 831,
+      "diamond": 984,
+      "diamondcut": 816,
+      "fork": 830,
+      "frontdoor": 974,
+      "mediation": 1155
+    },
+    "groups": 137,
+    "items": 8917,
+    "query_type": {
+      "ate": 1419,
+      "backadj": 399,
+      "collider_bias": 149,
+      "correlation": 1422,
+      "det-counterfactual": 1422,
+      "ett": 1263,
+      "exp_away": 158,
+      "marginal": 1579,
+      "nde": 316,
+      "nie": 790
+    },
+    "reasoning_available": 8518,
+    "rung": {
+      "1": 3159,
+      "2": 1967,
+      "3": 3791
+    },
+    "story_type": {
+      "anticommonsense": 2771,
+      "commonsense": 2689,
+      "nonsense": 3457
+    },
+    "strata": [
+      {
+        "items": 995,
+        "rung": 1,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 1015,
+        "rung": 1,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 1149,
+        "rung": 1,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 584,
+        "rung": 2,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 637,
+        "rung": 2,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 746,
+        "rung": 2,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 1110,
+        "rung": 3,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 1119,
+        "rung": 3,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 1562,
+        "rung": 3,
+        "story_type": "nonsense"
+      }
+    ]
+  },
+  "original": {
+    "answer": {
+      "no": 5056,
+      "yes": 5056
+    },
+    "graph_id": {
+      "IV": 790,
+      "arrowhead": 1264,
+      "chain": 1106,
+      "collision": 632,
+      "confounding": 948,
+      "diamond": 1106,
+      "diamondcut": 948,
+      "fork": 948,
+      "frontdoor": 1106,
+      "mediation": 1264
+    },
+    "groups": 137,
+    "items": 10112,
+    "query_type": {
+      "ate": 1422,
+      "backadj": 1580,
+      "collider_bias": 158,
+      "correlation": 1422,
+      "det-counterfactual": 1422,
+      "ett": 1264,
+      "exp_away": 158,
+      "marginal": 1580,
+      "nde": 316,
+      "nie": 790
+    },
+    "reasoning_available": 8532,
+    "rung": {
+      "1": 3160,
+      "2": 3160,
+      "3": 3792
+    },
+    "story_type": {
+      "anticommonsense": 3129,
+      "commonsense": 3141,
+      "nonsense": 3842
+    },
+    "strata": [
+      {
+        "items": 996,
+        "rung": 1,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 1015,
+        "rung": 1,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 1149,
+        "rung": 1,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 1034,
+        "rung": 2,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 995,
+        "rung": 2,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 1131,
+        "rung": 2,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 1111,
+        "rung": 3,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 1119,
+        "rung": 3,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 1562,
+        "rung": 3,
+        "story_type": "nonsense"
+      }
+    ]
+  },
+  "reserved": {
+    "answer": {
+      "no": 1539,
+      "yes": 1519
+    },
+    "graph_id": {
+      "IV": 291,
+      "arrowhead": 284,
+      "chain": 281,
+      "collision": 176,
+      "confounding": 364,
+      "diamond": 405,
+      "diamondcut": 357,
+      "fork": 352,
+      "frontdoor": 239,
+      "mediation": 309
+    },
+    "groups": 64,
+    "items": 3058,
+    "query_type": {
+      "ate": 403,
+      "backadj": 119,
+      "collider_bias": 47,
+      "correlation": 536,
+      "det-counterfactual": 553,
+      "ett": 452,
+      "exp_away": 58,
+      "marginal": 562,
+      "nde": 94,
+      "nie": 234
+    },
+    "reasoning_available": 2939,
+    "rung": {
+      "1": 1156,
+      "2": 569,
+      "3": 1333
+    },
+    "story_type": {
+      "anticommonsense": 940,
+      "commonsense": 911,
+      "nonsense": 1207
+    },
+    "strata": [
+      {
+        "items": 393,
+        "rung": 1,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 361,
+        "rung": 1,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 402,
+        "rung": 1,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 157,
+        "rung": 2,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 197,
+        "rung": 2,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 215,
+        "rung": 2,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 361,
+        "rung": 3,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 382,
+        "rung": 3,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 590,
+        "rung": 3,
+        "story_type": "nonsense"
+      }
+    ]
+  },
+  "test": {
+    "answer": {
+      "no": 438,
+      "yes": 462
+    },
+    "graph_id": {
+      "IV": 44,
+      "arrowhead": 106,
+      "chain": 96,
+      "collision": 54,
+      "confounding": 132,
+      "diamond": 103,
+      "diamondcut": 129,
+      "fork": 41,
+      "frontdoor": 69,
+      "mediation": 126
+    },
+    "groups": 38,
+    "items": 900,
+    "query_type": {
+      "ate": 221,
+      "backadj": 57,
+      "collider_bias": 22,
+      "correlation": 139,
+      "det-counterfactual": 115,
+      "ett": 97,
+      "exp_away": 14,
+      "marginal": 147,
+      "nde": 27,
+      "nie": 61
+    },
+    "reasoning_available": 843,
+    "rung": {
+      "1": 300,
+      "2": 300,
+      "3": 300
+    },
+    "story_type": {
+      "anticommonsense": 300,
+      "commonsense": 300,
+      "nonsense": 300
+    },
+    "strata": [
+      {
+        "items": 100,
+        "rung": 1,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 100,
+        "rung": 1,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 100,
+        "rung": 1,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 100,
+        "rung": 2,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 100,
+        "rung": 2,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 100,
+        "rung": 2,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 100,
+        "rung": 3,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 100,
+        "rung": 3,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 100,
+        "rung": 3,
+        "story_type": "nonsense"
+      }
+    ]
+  },
+  "train": {
+    "answer": {
+      "no": 2386,
+      "yes": 2393
+    },
+    "graph_id": {
+      "IV": 306,
+      "arrowhead": 763,
+      "chain": 598,
+      "collision": 262,
+      "confounding": 306,
+      "diamond": 448,
+      "diamondcut": 323,
+      "fork": 404,
+      "frontdoor": 658,
+      "mediation": 711
+    },
+    "groups": 73,
+    "items": 4779,
+    "query_type": {
+      "ate": 753,
+      "backadj": 211,
+      "collider_bias": 74,
+      "correlation": 720,
+      "det-counterfactual": 726,
+      "ett": 691,
+      "exp_away": 82,
+      "marginal": 841,
+      "nde": 193,
+      "nie": 488
+    },
+    "reasoning_available": 4568,
+    "rung": {
+      "1": 1643,
+      "2": 1038,
+      "3": 2098
+    },
+    "story_type": {
+      "anticommonsense": 1471,
+      "commonsense": 1418,
+      "nonsense": 1890
+    },
+    "strata": [
+      {
+        "items": 482,
+        "rung": 1,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 534,
+        "rung": 1,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 627,
+        "rung": 1,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 307,
+        "rung": 2,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 320,
+        "rung": 2,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 411,
+        "rung": 2,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 629,
+        "rung": 3,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 617,
+        "rung": 3,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 852,
+        "rung": 3,
+        "story_type": "nonsense"
+      }
+    ]
+  },
+  "validation": {
+    "answer": {
+      "no": 95,
+      "yes": 85
+    },
+    "graph_id": {
+      "IV": 34,
+      "arrowhead": 6,
+      "chain": 9,
+      "collision": 17,
+      "confounding": 29,
+      "diamond": 28,
+      "diamondcut": 7,
+      "fork": 33,
+      "frontdoor": 8,
+      "mediation": 9
+    },
+    "groups": 26,
+    "items": 180,
+    "query_type": {
+      "ate": 42,
+      "backadj": 12,
+      "collider_bias": 6,
+      "correlation": 27,
+      "det-counterfactual": 28,
+      "ett": 23,
+      "exp_away": 4,
+      "marginal": 29,
+      "nde": 2,
+      "nie": 7
+    },
+    "reasoning_available": 168,
+    "rung": {
+      "1": 60,
+      "2": 60,
+      "3": 60
+    },
+    "story_type": {
+      "anticommonsense": 60,
+      "commonsense": 60,
+      "nonsense": 60
+    },
+    "strata": [
+      {
+        "items": 20,
+        "rung": 1,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 20,
+        "rung": 1,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 20,
+        "rung": 1,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 20,
+        "rung": 2,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 20,
+        "rung": 2,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 20,
+        "rung": 2,
+        "story_type": "nonsense"
+      },
+      {
+        "items": 20,
+        "rung": 3,
+        "story_type": "commonsense"
+      },
+      {
+        "items": 20,
+        "rung": 3,
+        "story_type": "anticommonsense"
+      },
+      {
+        "items": 20,
+        "rung": 3,
+        "story_type": "nonsense"
+      }
+    ]
+  }
+}

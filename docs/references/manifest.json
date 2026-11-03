@@ -1,0 +1,32 @@
+[
+  {
+    "path": "data/raw/provided/cladder_data_set.xlsx",
+    "sha256": "89780e008281092368a948f0791cfa47109fa0cf922db9d80796956d6cf18713",
+    "origin": "Anexo fornecido pelo usu?rio"
+  },
+  {
+    "path": "data/raw/provided/cladder_900.json",
+    "sha256": "b3fedd6bf050c4a4b5398942deb271f61ef05eb5124819f4896b557fb60c6013",
+    "origin": "Anexo fornecido pelo usu?rio"
+  },
+  {
+    "path": "data/raw/provided/cladder_900.csv",
+    "sha256": "3d7be6f7a873f98c5e0c0b592eb56d52a414cfad3000ac47de8a61aad2860032",
+    "origin": "Anexo fornecido pelo usu?rio"
+  },
+  {
+    "path": "docs/references/prompt_mapeamento.txt",
+    "sha256": "321c9f3ddc8c4c2736d329fd25d8a7560e847c9fb9f405f6ebe330210975f057",
+    "origin": "Anexo fornecido pelo usu?rio"
+  },
+  {
+    "path": "docs/references/Artigo_PLN_XAI.pdf",
+    "sha256": "57f8216a6933404104ed83f22ef1a7de29e2a89abe6212fac5aab5e220a438e6",
+    "origin": "Anexo fornecido pelo usu?rio"
+  },
+  {
+    "path": "docs/references/CLadder_2312.04350v3.pdf",
+    "sha256": "6020ba90c4f16fb632cae4f698e565b25f713a58f13ebbdbd330ca5943b2fc24",
+    "origin": "Anexo fornecido pelo usu?rio"
+  }
+]

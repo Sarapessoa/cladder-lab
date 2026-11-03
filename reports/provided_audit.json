@@ -1,0 +1,49 @@
+{
+  "notes": [
+    "IDs dos anexos de 900 itens não podem ser usados para conciliação direta com v1.5.",
+    "Reasoning disponível indica presença de conteúdo, não correção matemática.",
+    "Anexos de 900 itens são referência histórica; não alimentam as partições oficiais."
+  ],
+  "previous_900": {
+    "json_csv_match": true,
+    "numerically_overlapping_ids": 287,
+    "reasoning_missing": 155,
+    "records": 900,
+    "records_matched_by_text_in_official": 237,
+    "same_prompt_among_overlapping_ids": 0,
+    "unique_prompts": 808
+  },
+  "sources": {
+    "cladder_900.csv": {
+      "bytes": 1689432,
+      "sha256": "3d7be6f7a873f98c5e0c0b592eb56d52a414cfad3000ac47de8a61aad2860032"
+    },
+    "cladder_900.json": {
+      "bytes": 1811674,
+      "sha256": "b3fedd6bf050c4a4b5398942deb271f61ef05eb5124819f4896b557fb60c6013"
+    },
+    "cladder_data_set.xlsx": {
+      "bytes": 1071738,
+      "sha256": "89780e008281092368a948f0791cfa47109fa0cf922db9d80796956d6cf18713"
+    }
+  },
+  "xlsx": {
+    "duplicate_excess": 1195,
+    "exact_match_with_official_csv": true,
+    "header_row": 2,
+    "missing_reasoning_by_query": {
+      "backadj": 1580
+    },
+    "question_property": {
+      "anticommonsense": 3129,
+      "commonsense": 351,
+      "easy": 1437,
+      "hard": 1353,
+      "nonsense": 3842
+    },
+    "reasoning_missing": 1580,
+    "records": 10112,
+    "sheet": "full_v1 5_default",
+    "unique_prompts": 8917
+  }
+}

@@ -1,0 +1,11 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;color:var(--foreground);font-family:var(--font-sans)}
+.row{display:grid;grid-template-columns:195px 1fr 68px;align-items:center;gap:12px;margin-bottom:16px;font-size:13px}
+.track{height:26px;background:var(--secondary);border-radius:4px;overflow:hidden}.bar{height:26px}
+strong{text-align:right;font-variant-numeric:tabular-nums}small{display:block;font-size:11px;font-weight:400;color:var(--muted-foreground)}
+.note{font-size:13px;line-height:1.6;color:var(--muted-foreground);margin:10px 0 0}
+@media(max-width:500px){.row{grid-template-columns:125px 1fr 58px;gap:8px;font-size:12px}}
+</style></head><body><div role="img" aria-label="Acurácia no piloto de validação, nas mesmas 36 questões por modelo e condição"><div class="row"><span>GPT-5.4 · direta</span><div class="track"><div class="bar" style="width:77.778%;background:var(--chart-1)"></div></div><strong>77.8%<small>28/36</small></strong></div>
+<div class="row"><span>GPT-5.4 · CausalCoT</span><div class="track"><div class="bar" style="width:86.111%;background:var(--chart-2)"></div></div><strong>86.1%<small>31/36</small></strong></div>
+<div class="row"><span>DeepSeek-V4-Pro · direta</span><div class="track"><div class="bar" style="width:66.667%;background:var(--chart-1)"></div></div><strong>66.7%<small>24/36</small></strong></div>
+<div class="row"><span>DeepSeek-V4-Pro · CausalCoT</span><div class="track"><div class="bar" style="width:80.556%;background:var(--chart-2)"></div></div><strong>80.6%<small>29/36</small></strong></div></div><p class="note">Piloto na validação: 36 questões por condição. Os 900 itens de teste ainda não foram avaliados. A reanálise de formatação afeta somente métricas de grafo, não a acurácia das respostas.</p></body></html>

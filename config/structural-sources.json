@@ -1,0 +1,41 @@
+{
+  "checked_on": "2026-11-03",
+  "sources": [
+    {
+      "id": "peters_buhlmann_2015",
+      "url": "https://people.math.ethz.ch/~peterbu/Files/Manuscripts/SID-final.pdf",
+      "revision": null,
+      "sha256": "a2451f950cfdd18951e5b18ba6da76a659340391bb35875de8d71570fdea5927",
+      "note": "Proposition 2 and Lemma 1, pages 777-778; example SID=0 and SID=8, pages 774-775",
+      "local_copy": "docs/references/SID_Peters_Buhlmann_2015.pdf",
+      "hash_kind": "downloaded_bytes"
+    },
+    {
+      "id": "cladder_public_evaluator",
+      "url": "https://raw.githubusercontent.com/causalNLP/cladder/3d2d1169b4b939a09048a6a75956c8972a93cc38/causalbenchmark/eval/run_gpt_v1.5.py",
+      "revision": "3d2d1169b4b939a09048a6a75956c8972a93cc38",
+      "sha256": "e4345ae265b0f9293c7d76192f402b533a42ce3ac3b454717afd59b2e0cdf24f",
+      "note": "Scorer.apply_score_func: undirected endpoints and get_set_edit_distance",
+      "local_copy": null,
+      "hash_kind": "downloaded_bytes"
+    },
+    {
+      "id": "efficiency_historical",
+      "url": "https://raw.githubusercontent.com/zhijing-jin/efficiency/017f73d85c9787c12a127c54210de50368c126d5/efficiency/function.py",
+      "revision": "017f73d85c9787c12a127c54210de50368c126d5",
+      "sha256": "dc04098bd310a648fe5cfefb4f257abb5e45757b9e11f5fc542215cdf2b33128",
+      "note": "Commit dated 2023-06-06; Levenshtein on stringified sorted edge sets, no normalization",
+      "local_copy": null,
+      "hash_kind": "downloaded_bytes"
+    },
+    {
+      "id": "sid_reference_code",
+      "url": "https://raw.githubusercontent.com/cran/SID/fc83218f9cfeb25144ddd62b79ca158a2cae66fe/R/structIntervDist.R",
+      "revision": "fc83218f9cfeb25144ddd62b79ca158a2cae66fe",
+      "sha256": "60174bb38435f91cbc2eafe96eb2630a593eb464e3c72458045096de5b9cfb92",
+      "note": "Inspected for agreement with paper; not executed, imported, or translated",
+      "local_copy": null,
+      "hash_kind": "downloaded_bytes"
+    }
+  ]
+}

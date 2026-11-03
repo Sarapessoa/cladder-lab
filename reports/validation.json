@@ -1,0 +1,10 @@
+{
+  "group_overlap": 0,
+  "id_overlap": 0,
+  "input_overlap": 0,
+  "passed": true,
+  "reserved_items": 3058,
+  "test_items": 900,
+  "train_items": 4779,
+  "validation_items": 180
+}

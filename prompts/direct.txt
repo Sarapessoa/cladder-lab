@@ -1,0 +1,3 @@
+Q: {question_text}
+
+Answer the question with just "Yes" or "No".

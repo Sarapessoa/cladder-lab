@@ -1,0 +1,50 @@
+{
+  "status": "planned_not_executed",
+  "documentation_checked_on": "2026-11-03",
+  "resources": {
+    "paid_apis_available": true,
+    "openai_api_available": true,
+    "deepseek_api_available": null,
+    "gpu_for_student_available": true,
+    "budget_usd": null,
+    "gpu_model": null,
+    "gpu_vram_gb": null
+  },
+  "large_model_candidates": [
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-2026-03-05",
+      "endpoint": "responses",
+      "temperature": 0,
+      "reasoning": {"effort": "none"},
+      "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+      "compatibility_source": "https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.4"
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-pro",
+      "model_version_documented": "DeepSeek-V4-Pro-0813",
+      "response_model_ids": ["deepseek-v4-pro", "deepseek-v4-pro-0813"],
+      "endpoint": "chat_completions",
+      "temperature": 0,
+      "thinking": {"type": "disabled"},
+      "reasoning_effort": "none",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "compatibility_source": "https://api-docs.deepseek.com/api/create-chat-completion/"
+    }
+  ],
+  "teacher_selection": "Best eligible large model after stage 2; no teacher chosen yet",
+  "student": {
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "parameters_billions": 7.61,
+    "training_plan": "QLoRA supervised fine-tuning",
+    "evaluation_decoding": "greedy, do_sample=false",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct"
+  },
+  "prompt_conditions": ["direct", "causal_cot_original_six_steps"],
+  "unspecified_prompt_conditions": "The specification mentions four but enumerates only two; clarification pending",
+  "explainability": ["controlled_input_perturbations", "student_representation_probing"],
+  "hypotheses": ["H1_association_vs_intervention", "H2_commonsense_vocabulary"],
+  "remaining_checks": ["DeepSeek API access and validation pilot", "GPU and VRAM", "Group members"]
+}

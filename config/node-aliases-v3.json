@@ -1,0 +1,16 @@
+{
+  "version": "reviewed_text_aliases_v3",
+  "reviewer": "AI assistant, authorized by the user; not an independent human annotation",
+  "scope": "Aliases apply only when the named reference variable exists and the mapping is unique. They never determine edges or causal roles.",
+  "entries": [
+    {"canonical_name": "yield per acre", "aliases": ["yield"], "evidence_question_ids": [3452, 18641], "reason": "Shortened name of the yield variable present in both narratives."},
+    {"canonical_name": "Alice waking up", "aliases": ["waking up", "Alice wakes up"], "evidence_question_ids": [5581, 5646, 16040], "reason": "Subject omission or inflection of the same waking event."},
+    {"canonical_name": "Alice arriving to school", "aliases": ["arriving to school", "Alice arrives to school", "Alice arriving at school"], "evidence_question_ids": [5581, 5646, 9636], "reason": "Subject omission, inflection or preposition variant of the same arrival event."},
+    {"canonical_name": "liking spicy food", "aliases": ["spicy food"], "evidence_question_ids": [11169], "reason": "Shortened name of the preference variable; the narrative has no separate food variable."},
+    {"canonical_name": "the forest", "aliases": ["forest on fire", "forest being on fire"], "evidence_question_ids": [11169], "reason": "The question and probabilities explicitly describe whether the forest is on fire."},
+    {"canonical_name": "having a brother", "aliases": ["brother"], "evidence_question_ids": [11652], "reason": "Shortened name of the brother-presence variable."},
+    {"canonical_name": "getting smallpox", "aliases": ["smallpox"], "evidence_question_ids": [11652, 16364, 16435, 16444], "reason": "Shortened name of the smallpox occurrence variable, distinct from reaction and survival."},
+    {"canonical_name": "smallpox survival", "aliases": ["survival"], "evidence_question_ids": [11652], "reason": "The only survival variable in this narrative."},
+    {"canonical_name": "vaccination status", "aliases": ["vaccination"], "evidence_question_ids": [16364, 16435], "reason": "Shortened name of vaccination status, distinct from vaccination reaction."}
+  ]
+}

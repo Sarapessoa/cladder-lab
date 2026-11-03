@@ -1,0 +1,34 @@
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Fontes e saídas volumosas: reproduzidas por config/dataset.json
+data/raw/
+data/processed/*
+!data/processed/manifest.json
+!data/processed/group_assignments.json
+!data/processed/ids/
+
+# Novas execuções são locais; o piloto consolidado é parte da evidência científica.
+runs/*
+!runs/pilot/
+runs/pilot/**
+!runs/pilot/**/
+!runs/pilot/**/*.json
+!runs/pilot/**/*.jsonl
+!runs/pilot/**/*.csv
+!runs/pilot/**/*.md
+!runs/pilot/**/*.html
