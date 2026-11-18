@@ -12,7 +12,7 @@ Escolher o professor após a avaliação completa da etapa 2. Preservar parâmet
 
 ## Aluno
 
-**Decisão vigente, 18/11/2026: família Gemma.** O usuário escolheu Gemma para o aluno. Versão, tamanho e variante Base/PT ou Instruct permanecem pendentes. Antes da migração, conferir o limite de parâmetros (até 8B no protocolo local; até 9B na conversa da turma) e a viabilidade na GPU disponível. Gemma 2 9B e Gemma 3 4B PT foram discutidos como alternativas, sem escolha de checkpoint.
+**Decisão vigente, 18/11/2026: Gemma 2 9B.** O usuário confirmou a versão e o tamanho do aluno. A variante Base ou Instruct e a revisão exata do checkpoint permanecem pendentes. Antes da migração, reconciliar a escolha com o limite de parâmetros (até 8B no protocolo local; até 9B na conversa da turma) e verificar a viabilidade na GPU disponível. Gemma 3 4B PT foi apenas uma alternativa discutida e não foi escolhido.
 
 **Configuração anterior, ainda presente em `config/student-local.json`: Qwen2.5-1.5B-Instruct**, revisão `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, com 1.543.714.304 parâmetros. Preservada como registro do experimento anterior; a configuração Gemma ainda precisa ser preparada e validada. [Modelo anterior](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct).
 

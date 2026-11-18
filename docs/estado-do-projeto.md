@@ -10,8 +10,8 @@ Atualizado em 18/11/2026.
 ## Decisões vigentes
 
 - Modelos grandes: GPT-5.4 e DeepSeek-V4-Pro.
-- **Aluno escolhido em 18/11/2026: família Gemma**, conforme decisão do usuário nesta sessão. A versão, o tamanho e a variante Base/PT ou Instruct ainda não foram definidos. A configuração `config/student-local.json` continua com Qwen2.5-1.5B-Instruct e representa o experimento anterior; ainda não foi migrada para Gemma. A menção ao Qwen3 8B na conversa da turma não é a configuração local.
-- **Retomada na próxima sessão:** selecionar o checkpoint Gemma, conferir o limite de até 8B registrado no projeto (a conversa da turma menciona até 9B), verificar viabilidade na GPU de 6 GB e adaptar/validar a configuração de treino. Gemma 2 9B e Gemma 3 4B PT foram alternativas discutidas, não versões aprovadas. Não iniciar treino assumindo uma delas.
+- **Aluno escolhido em 18/11/2026: Gemma 2 9B**, confirmado pelo usuário. A variante Base ou Instruct e a revisão exata do checkpoint ainda não foram definidas. A configuração `config/student-local.json` continua com Qwen2.5-1.5B-Instruct e representa o experimento anterior; ainda não foi migrada para Gemma 2 9B. A menção ao Qwen3 8B na conversa da turma não é a configuração local.
+- **Retomada na próxima sessão:** definir a variante e fixar a revisão do Gemma 2 9B, reconciliar sua escolha com o limite de até 8B registrado no protocolo local (a conversa da turma menciona até 9B), verificar viabilidade na GPU de 6 GB e adaptar/validar a configuração de treino. Gemma 3 4B PT foi apenas uma alternativa discutida e não foi escolhido.
 - A especificação anuncia quatro prompts, mas descreve apenas dois. As condições adicionais precisam de esclarecimento com a professora.
 - O orçamento de US$ 10 foi exclusivo do piloto. Novas chamadas pagas exigem um teto específico.
 - A linha de base deve começar do modelo original; não há checkpoint do treino interrompido para retomar.
