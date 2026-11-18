@@ -12,7 +12,9 @@ Escolher o professor após a avaliação completa da etapa 2. Preservar parâmet
 
 ## Aluno
 
-**Qwen2.5-1.5B-Instruct:** revisão `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, com 1.543.714.304 parâmetros, dentro do limite de até 8B. Substitui o candidato inicial de 7B nas novas execuções. [Modelo](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct).
+**Decisão vigente, 18/11/2026: família Gemma.** O usuário escolheu Gemma para o aluno. Versão, tamanho e variante Base/PT ou Instruct permanecem pendentes. Antes da migração, conferir o limite de parâmetros (até 8B no protocolo local; até 9B na conversa da turma) e a viabilidade na GPU disponível. Gemma 2 9B e Gemma 3 4B PT foram discutidos como alternativas, sem escolha de checkpoint.
+
+**Configuração anterior, ainda presente em `config/student-local.json`: Qwen2.5-1.5B-Instruct**, revisão `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, com 1.543.714.304 parâmetros. Preservada como registro do experimento anterior; a configuração Gemma ainda precisa ser preparada e validada. [Modelo anterior](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct).
 
 Treino por QLoRA; avaliação prevista com decodificação gulosa (`do_sample=False`). O ambiente foi validado em RTX 3050 Laptop de 6 GB. Outra GPU deve passar pelo teste curto descrito no [guia de instalação](primeiros-passos.md).
 
