@@ -34,6 +34,8 @@ Registro das orientações recebidas e das decisões para as etapas 3 e 4. Estad
 **Checagens já feitas do nosso lado:**
 
 - **Correção:** recontagem independente, direto do gabarito, confere com o relatório (GLM-5.3 com CausalCoT 85,56%; DeepSeek-V4-Pro com CausalCoT 84,44%). O gabarito do teste é equilibrado (462 "sim" × 438 "não").
+- **Vazamento do gabarito:** as 5.356 requisições enviadas na avaliação foram conferidas uma a uma. Todas são exatamente o template do prompt preenchido com o enunciado (contexto, dados e pergunta). Nenhuma contém resposta, grafo de referência ou mapeamento de variáveis.
+- **Gabarito:** as 900 respostas de referência do teste são idênticas às do CSV oficial do CLadder v1.5.
 - **Composição do teste:** reponderando nosso acerto pela distribuição de tipos de pergunta do CLadder completo (8.917 questões sem repetição, com mais contrafactuais), o resultado cai só 1 a 2 p.p. (GLM-5.3 com CausalCoT 83,8%; DeepSeek-V4-Pro com CausalCoT 82,8%). A composição não explica 15 p.p.
 
 **Causas prováveis, a verificar com os outros grupos:**
