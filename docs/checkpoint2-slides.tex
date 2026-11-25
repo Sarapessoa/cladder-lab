@@ -175,6 +175,30 @@ Teste pareado (McNemar), CausalCoT: GLM $\times$ DeepSeek \textbf{sem diferença
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}{Por que o DeepSeek cai no degrau 2?}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Degrau 2, CausalCoT} & \textbf{Questões} & \textbf{DeepSeek} & \textbf{GLM-5.3} \\
+\midrule
+Efeito causal médio (ATE)        & 221 & 98\% & 91\% \\
+Ajuste ``porta dos fundos'' (\emph{backdoor}) & 57 & \destaque{61\%} & 100\% \\
+Viés de colisor                  & 22  & 41\% & 59\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\raggedright
+\begin{itemize}
+\item As perguntas de \emph{backdoor} pedem para \textbf{escolher o método certo}, não para fazer uma conta
+\item O DeepSeek desenha o grafo certo (55 de 57), mas \textbf{não reconhece o tipo de pergunta} (só 4 de 57) e responde quase no chute
+\item Sem esse tipo, o DeepSeek acertaria $\sim$93\% no degrau 2
+\end{itemize}
+\nota{Poucas questões (margem de $\pm$13 p.p.): confirmar na análise manual.}
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}{Raciocinar em passos ajuda muito}
 \begin{itemize}
 \setlength{\itemsep}{0.7em}
