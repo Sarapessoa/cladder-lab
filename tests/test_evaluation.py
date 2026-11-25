@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from cladder_lab.dataset import digest, read_jsonl, write_json, write_jsonl
-from cladder_lab.evaluation import (authorize, load_plan, plan_evaluation, report_evaluation,
+from cladder_lab.evaluation import (authorize, load_plan, output_limits, plan_evaluation, report_evaluation,
                                     run_evaluation, score_v3, write_annotation_template)
 from cladder_lab.execution import CallLedger
 from cladder_lab.experiment import initial_messages, load_templates
@@ -52,7 +52,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(self.plan["jobs"]), 3600)
         self.assertEqual(self.plan["max_api_calls"], 5400)
         self.assertEqual({s["count"] for s in self.plan["strata"]}, {100})
-        self.assertEqual(self.plan["cost_projection"]["estimated_total_usd"], "8.114325")
+        self.assertEqual(self.plan["cost_projection"]["estimated_total_usd"], "19.994325")
         self.assertEqual(len(set(self.plan["process_annotation_question_ids"])), 100)
         self.assertFalse((self.directory / "authorization.json").exists())
         self.assertEqual(plan_evaluation(self.root, self.directory), self.plan)
@@ -116,7 +116,8 @@ class EvaluationTests(unittest.TestCase):
         _, inputs = load_plan(self.root, self.directory)
         ledger = CallLedger(self.directory, self.plan, budget, self.transport)
         messages = initial_messages(inputs[job["question_id"]], job["condition"], load_templates(self.root))
-        ledger.call(self.plan["models"][0], job["job_id"] + "/reasoning", messages, 4096, "fixture")
+        limit = output_limits(self.plan["settings"], job["provider"])["reasoning"]
+        ledger.call(self.plan["models"][0], job["job_id"] + "/reasoning", messages, limit, "fixture")
         self.assertEqual(len(self.calls), 1)
         run_evaluation(self.root, self.directory, self.keys, providers=["zai"], max_jobs=2, transport=self.transport)
         self.assertEqual(len(self.calls), 3)  # Direct + final only; no repeated rationale.

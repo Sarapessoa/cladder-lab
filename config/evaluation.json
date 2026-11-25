@@ -16,6 +16,14 @@
     "reasoning": 4096,
     "final": 32
   },
+  "max_output_tokens_by_provider": {
+    "zai": {
+      "direct": 4096,
+      "reasoning": 8192,
+      "final": 4096
+    }
+  },
+  "max_output_tokens_note": "GLM-5.3 always reasons; max_tokens is assumed to cover hidden reasoning plus answer (not stated by Z.ai)",
   "http_timeout_seconds": 180,
   "pricing_checked_on": {
     "zai": "2026-11-25",
@@ -37,9 +45,12 @@
     "https://docs.z.ai/guides/overview/pricing",
     "https://api-docs.deepseek.com/quick_start/pricing/"
   ],
-  "pricing_basis": "DeepSeek: same peak rates as the completed pilot. Z.ai: official GLM-5.2 rates, no context tiering stated. Recheck both before executing.",
+  "pricing_basis": "DeepSeek: same peak rates as the completed pilot. Z.ai: official GLM-5.3 rates, no context tiering stated; hidden reasoning assumed billed as output. Recheck both before executing.",
   "cost_proxy": {
     "zai": "deepseek"
+  },
+  "assumed_hidden_reasoning_tokens_per_call": {
+    "zai": 1000
   },
   "analysis_version": "structural_v3_frozen",
   "annotation_seed": 20261103,

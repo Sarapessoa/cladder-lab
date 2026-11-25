@@ -1,4 +1,4 @@
-"""Avaliação do teste (GLM-5.2 e DeepSeek-V4-Pro): protocolo congelado, custo separado do piloto e métricas v3."""
+"""Avaliação do teste (GLM-5.3 e DeepSeek-V4-Pro): protocolo congelado, custo separado do piloto e métricas v3."""
 
 import argparse
 import json
@@ -38,6 +38,10 @@ def protocol_hashes(root):
     return {name: digest((root / name).read_bytes()) for name in names}
 
 
+def output_limits(settings, provider):
+    return settings.get("max_output_tokens_by_provider", {}).get(provider, settings["max_output_tokens"])
+
+
 def pilot_cost_projection(root, count, settings):
     directory = root / "runs/pilot"
     plan, _ = load_pilot(root, directory)
@@ -61,9 +65,11 @@ def pilot_cost_projection(root, count, settings):
         prices = settings["pricing_usd_per_million"][provider]
         tokens_in = sum(f["normalized"]["input_tokens"] for f in pilot_calls[proxy])
         tokens_out = sum(f["normalized"]["output_tokens"] for f in pilot_calls[proxy])
-        # Sem piloto próprio: tokens do proxy, sem desconto de cache, às tarifas deste provedor.
-        by_provider[provider] = scale(micro_cost([(tokens_in, prices["input"]), (tokens_out, prices["output"])]))
-        basis[provider] = f"no pilot; {proxy} pilot token counts priced at {provider} rates without cache discount"
+        hidden = settings.get("assumed_hidden_reasoning_tokens_per_call", {}).get(provider, 0) * len(pilot_calls[proxy])
+        # Sem piloto próprio: tokens do proxy mais raciocínio oculto presumido, sem cache, às tarifas deste provedor.
+        by_provider[provider] = scale(micro_cost([(tokens_in, prices["input"]), (tokens_out + hidden, prices["output"])]))
+        basis[provider] = (f"no pilot; {proxy} pilot token counts plus an assumed {hidden // len(pilot_calls[proxy])} hidden "
+                           f"reasoning tokens per call, priced at {provider} rates without cache discount")
     return {"basis": "Linear scaling of the completed validation pilot; not a quote or budget authorization",
             "basis_by_provider": basis, "pilot_items": len(plan["question_ids"]), "test_items": count,
             "pilot_cost_usd": usd(known), "estimated_total_usd": usd(sum(by_provider.values())),
@@ -90,7 +96,7 @@ def plan_evaluation(root, run_dir):
     require(strata == Counter({cell: 100 for cell in STRATA}), "Estratos de teste incorretos")
     templates = load_templates(root)
     for model in models:
-        build_payload(model, initial_messages(records[0], "direct", templates), settings["max_output_tokens"]["direct"])
+        build_payload(model, initial_messages(records[0], "direct", templates), output_limits(settings, model["provider"])["direct"])
     pilot = read_json(root / "config/pilot.json")
     for field in ("conditions", "max_output_tokens"):
         require(settings[field] == pilot[field], f"Projeção do piloto incompatível com {field}")
@@ -199,13 +205,14 @@ def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport
         results = checked_results(run_dir, plan, ledger.finishes)
         completed = {r["job_id"] for r in results}
         models, templates = {m["provider"]: m for m in plan["models"]}, load_templates(root)
-        limits, added = plan["settings"]["max_output_tokens"], 0
+        added = 0
         for job in plan["jobs"]:
             provider, condition, job_id = job["provider"], job["condition"], job["job_id"]
             if provider not in selected or job_id in completed:
                 continue
             messages = initial_messages(inputs[job["question_id"]], condition, templates)
             stage = "direct" if condition == "direct" else "reasoning"
+            limits = output_limits(plan["settings"], provider)
             first = ledger.call(models[provider], job_id + "/" + stage, messages, limits[stage], keys[provider])
             result = {**job, "plan_sha256": plan["plan_sha256"], "at_utc": now(), "model": models[provider]["model"]}
             if condition == "direct":

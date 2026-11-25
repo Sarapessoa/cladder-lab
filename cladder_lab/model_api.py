@@ -1,4 +1,4 @@
-"""Provedores da avaliação do teste: Z.ai (GLM) e DeepSeek.
+"""Provedores da avaliação do teste: Z.ai (GLM-5.3) e DeepSeek.
 
 `providers.py` é parte do protocolo congelado do piloto (GPT-5.4 + DeepSeek) e
 não é alterado. Este módulo acrescenta a Z.ai e delega os demais provedores.
@@ -23,10 +23,12 @@ def build_payload(model, messages, max_tokens):
     require(model["temperature"] == 0, "O protocolo exige temperatura zero")
     require(all(set(message) == {"role", "content"} and message["role"] in {"user", "assistant"}
                 and isinstance(message["content"], str) for message in messages), "Mensagens inválidas")
-    require(model["thinking"] == {"type": "disabled"}, "Thinking deve estar desativado")
+    # GLM-5.3 não aceita thinking desativado; o protocolo usa o menor esforço aceito.
+    require(model["thinking"] == {"type": "enabled"} and model["reasoning_effort"] == "low",
+            "GLM-5.3 deve usar thinking habilitado com reasoning_effort low")
     require(model["do_sample"] is False, "GLM deve usar decodificação sem amostragem")
     return {"model": model["model"], "messages": messages, "temperature": 0, "do_sample": False,
-            "thinking": {"type": "disabled"}, "max_tokens": max_tokens, "stream": False}
+            "thinking": {"type": "enabled"}, "reasoning_effort": "low", "max_tokens": max_tokens, "stream": False}
 
 
 def normalize_response(provider, raw, prices):
@@ -48,8 +50,9 @@ def normalize_response(provider, raw, prices):
     text = message.get("content") or ""
     require(isinstance(text, str), "Resposta GLM não textual")
     require(not message.get("tool_calls"), "Chamada inesperada de ferramenta")
-    # Com thinking desativado não deve haver raciocínio oculto; se houver, o protocolo não foi respeitado.
-    require(not message.get("reasoning_content"), "GLM retornou reasoning_content; thinking não foi desativado")
+    # Raciocínio oculto é preservado para auditoria, mas não entra no parser nem na conversa seguinte.
+    hidden = message.get("reasoning_content") or ""
+    require(isinstance(hidden, str), "reasoning_content não textual")
     stop = choices[0].get("finish_reason")
     refusal = stop == "sensitive"
     complete = stop == "stop" and bool(text.strip())
@@ -57,7 +60,7 @@ def normalize_response(provider, raw, prices):
             "response_id": raw.get("id"), "model_returned": raw.get("model"),
             "system_fingerprint": raw.get("system_fingerprint"),
             "input_tokens": base, "output_tokens": output, "cached_input_tokens": cached,
-            "cache_write_tokens": 0, "estimated_cost_micro_usd": micro_cost(terms)}
+            "cache_write_tokens": 0, "hidden_reasoning": hidden, "estimated_cost_micro_usd": micro_cost(terms)}
 
 
 def http_call(model, payload, key, timeout=180):

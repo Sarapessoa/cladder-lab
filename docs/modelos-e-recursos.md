@@ -1,12 +1,14 @@
 # Modelos e recursos
 
-Escolha atual do grupo, registrada em 25/11/2026. Modelos grandes da avaliação do teste: [models.json](../config/models.json). Aluno: [student-local.json](../config/student-local.json). O snapshot [experiment-plan.json](../config/experiment-plan.json) registra os modelos do piloto de validação (GPT-5.4 e DeepSeek-V4-Pro) e não é alterado.
+Estes são os modelos do Checkpoint 1 entregue ([checkpoint1.pdf](references/checkpoint1.pdf)), registrados no repositório em 25/11/2026. Os modelos grandes da avaliação do teste estão em [models.json](../config/models.json) e o aluno em [student-local.json](../config/student-local.json). O snapshot [experiment-plan.json](../config/experiment-plan.json) registra os modelos do piloto de validação (GPT-5.4 e DeepSeek-V4-Pro) e não é alterado.
 
 ## Modelos grandes
 
-**GLM-5.2 (Z.ai):** modelo `glm-5.2`, Chat Completions em `https://api.z.ai/api/paas/v4/chat/completions`, `temperature=0`, `do_sample=false` e `thinking={"type":"disabled"}`. Os pesos são abertos (licença MIT) e o Hugging Face informa 753B parâmetros no total. A Z.ai não informa quantos ficam ativos. Escolhemos o 5.2 em vez do 5.3 porque o GLM-5.3 não aceita mais desativar o thinking, o que deixaria a comparação com o DeepSeek desigual. Tarifas: US$ 1,40 por milhão de tokens de entrada, US$ 0,26 de entrada em cache e US$ 4,40 de saída. [Modelo](https://docs.z.ai/guides/llm/glm-5.2) · [API](https://docs.z.ai/api-reference/llm/chat-completion) · [Thinking](https://docs.z.ai/guides/capabilities/thinking) · [Preços](https://docs.z.ai/guides/overview/pricing) · [Pesos](https://huggingface.co/zai-org/GLM-5.2).
+**GLM-5.3 (Z.ai):** modelo `glm-5.3`, Chat Completions em `https://api.z.ai/api/paas/v4/chat/completions`, `temperature=0`, `do_sample=false`, `thinking={"type":"enabled"}` e `reasoning_effort="low"`. Os pesos são abertos. Pelo card da NVIDIA, o modelo tem 753B parâmetros no total e cerca de 40B ativos. Tarifas: US$ 1,40 por milhão de tokens de entrada, US$ 0,26 de entrada em cache e US$ 4,40 de saída. [Modelo](https://docs.z.ai/guides/llm/glm-5.3) · [API](https://docs.z.ai/api-reference/llm/chat-completion) · [Thinking](https://docs.z.ai/guides/capabilities/thinking) · [Preços](https://docs.z.ai/guides/overview/pricing) · [Pesos](https://huggingface.co/zai-org/GLM-5.3).
 
-O GLM ainda não rodou em nenhum piloto. Antes do teste, uma execução curta na validação deve confirmar três pontos: o identificador de modelo retornado, que hoje esperamos ser `glm-5.2`; a ausência de `reasoning_content`; e a leitura dos grafos pelo parser v3. Se a resposta trouxer outro identificador ou raciocínio oculto, o executor interrompe a execução sem misturar resultados.
+**O GLM-5.3 sempre raciocina.** A API recusa `thinking: disabled`. `low` é o menor esforço aceito; as outras opções são `high` e `max`, e o padrão é `max`. Como o DeepSeek roda sem thinking, a comparação é assimétrica, e isso deve ser declarado no artigo. A Z.ai não informa se `max_tokens` inclui o raciocínio, nem como ele é cobrado. Por isso o GLM tem limites de saída maiores e a projeção de custo presume 1.000 tokens de raciocínio por chamada. Detalhes no [protocolo da etapa 2](avaliacao-etapa2.md).
+
+O GLM ainda não rodou em nenhum piloto. Antes do teste, uma execução curta na validação deve medir o raciocínio oculto e confirmar três pontos: o identificador retornado (`glm-5.3`), o comportamento quando o limite é atingido durante o raciocínio e a leitura dos grafos pelo parser v3.
 
 **DeepSeek-V4-Pro:** alias `deepseek-v4-pro`, versão documentada `DeepSeek-V4-Pro-0813`, Chat Completions, `temperature=0`, `thinking={"type":"disabled"}` e `reasoning_effort="none"`. Como o alias pode mudar, o executor registra o modelo retornado, o fingerprint e a data de cada chamada. O cartão informa 1,6 trilhão de parâmetros no total e 49 bilhões ativos; o critério de porte considera o total. [API](https://api-docs.deepseek.com/api/create-chat-completion/) · [Modelo](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro).
 
@@ -14,18 +16,16 @@ Os dois modelos registram parâmetros, respostas brutas, tokens e custos. Temper
 
 ## Professor
 
-A especificação manda usar como professor o modelo grande com melhor resultado na etapa 2. O critério é a maior acurácia com CausalCoT nos 900 itens de teste; em caso de empate técnico, vence quem tiver mais grafos corretos (SHD = 0). Só para planejamento, o candidato provisório é o DeepSeek-V4-Pro, o único com resultado de piloto: 29/36 respostas e 35/36 grafos corretos com CausalCoT.
+O professor será o modelo grande com melhor resultado na etapa 2: a maior acurácia com CausalCoT nos 900 itens de teste. Em caso de empate técnico, vence quem tiver mais grafos corretos (SHD = 0). Só para planejamento, o candidato provisório é o DeepSeek-V4-Pro, o único com resultado de piloto: 29/36 respostas e 35/36 grafos corretos com CausalCoT.
 
 ## Aluno
 
-**Gemma 4 E4B-it:** `google/gemma-4-E4B-it`, revisão `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c`. Tem 4,5B de parâmetros efetivos e 7.996.156.490 no total, contando os embeddings por camada e os codificadores de áudio e imagem. Fica dentro do limite de até 8B; o artigo deve declarar os dois números. Substitui o Qwen2.5-1.5B-Instruct. [Modelo](https://huggingface.co/google/gemma-4-E4B-it) · [Card](https://ai.google.dev/gemma/docs/core/model_card_4).
+**Gemma 3 4B Instruct:** `google/gemma-3-4b-it`, revisão `093f9f388b31de276ce2de164bdc2081324b9767`, com 4.300.079.472 parâmetros, incluindo o codificador de imagem. Fica dentro do limite de até 8B e substitui o Qwen2.5-1.5B-Instruct. O treino usa QLoRA e a avaliação, decodificação gulosa (`do_sample=False`). [Modelo](https://huggingface.co/google/gemma-3-4b-it).
 
-Se o teste curto não couber na RTX 3050 Laptop de 6 GB, a alternativa é o `google/gemma-4-E2B-it`, com 2,3B efetivos e 5B no total. O treino continua com QLoRA e a avaliação com decodificação gulosa (`do_sample=False`).
-
-**O ambiente do aluno ainda não está validado para o Gemma 4.** O Gemma 4 exige Transformers 5.5 ou superior, mas as bibliotecas fixadas em `student-local.json` (Transformers 4.57.3) são anteriores a ele. A arquitetura é `Gemma4ForConditionalGeneration`, multimodal, e o treinador carrega com `AutoModelForCausalLM`. Antes de qualquer treino é preciso atualizar as versões fixadas e o lock do Windows, confirmar como carregar o modelo só com texto e rodar o teste curto na GPU.
+O ambiente ainda não foi validado com o Gemma 3. O modelo é restrito: é preciso aceitar a licença no Hugging Face e fazer login na máquina da GPU. As bibliotecas fixadas (Transformers 4.57.3) suportam o Gemma 3, mas a arquitetura é `Gemma3ForConditionalGeneration` (texto e imagem). O teste curto na RTX 3050 Laptop de 6 GB precisa confirmar o carregamento só com texto e o uso de memória.
 
 ## Orçamento e explicabilidade
 
 O piloto de 36 questões foi concluído dentro do teto de US$ 10. Novas chamadas exigem orçamento específico. Os limites e a projeção da avaliação principal estão no [protocolo da etapa 2](avaliacao-etapa2.md).
 
-Técnicas planejadas: perturbações controladas de entrada e probing das representações do aluno, para H1 (associação versus intervenção) e H2 (dependência do vocabulário). Os procedimentos são desenvolvidos na validação. Ao alterar uma entrada, preservar a resposta ou recalcular o gabarito.
+Técnicas planejadas: perturbações controladas de entrada, alterando nomes de variáveis e a ordem das informações, e probing das representações do aluno, para verificar se o degrau causal e os papéis das variáveis são identificáveis. As hipóteses são H1 (associação versus intervenção) e H2 (dependência do vocabulário). Os procedimentos são desenvolvidos na validação. Ao alterar uma entrada, preservar a resposta ou recalcular o gabarito.

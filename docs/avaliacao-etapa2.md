@@ -2,7 +2,7 @@
 
 ## Escopo
 
-Este protocolo prepara a avaliação principal da etapa 2 com **GLM-5.2** (Z.ai) e **DeepSeek-V4-Pro**, escolhidos pelo grupo em 25/11/2026 e configurados em `config/models.json`. O DeepSeek mantém os parâmetros do piloto. O GLM-5.2 substitui o GPT-5.4, que aparece somente no piloto. Os dois prompts são os mesmos do piloto. São os **900 itens já reservados**, 300 por degrau e 100 por combinação degrau × tipo de história. As quatro combinações de dois modelos × dois prompts produzem 3.600 avaliações e até 5.400 chamadas, sem retentativas automáticas.
+Este protocolo prepara a avaliação principal da etapa 2 com **GLM-5.3** (Z.ai) e **DeepSeek-V4-Pro**, os modelos do Checkpoint 1, configurados em `config/models.json`. O DeepSeek mantém os parâmetros do piloto. O GLM-5.3 substitui o GPT-5.4, que aparece somente no piloto. Os dois prompts são os mesmos do piloto. São os **900 itens já reservados**, 300 por degrau e 100 por combinação degrau × tipo de história. As quatro combinações de dois modelos × dois prompts produzem 3.600 avaliações e até 5.400 chamadas, sem retentativas automáticas.
 
 A especificação menciona quatro condições de prompt, mas enumera apenas pergunta direta e CausalCoT original. Implementamos essas duas condições explícitas; não declaramos resolvido o escopo de quatro condições. O prompt de mapeamento fornecido pela professora continua arquivado como referência, sem ser inserido no CausalCoT original. Uma condição nova precisará de validação e protocolo próprios.
 
@@ -16,15 +16,17 @@ As solicitações contêm exclusivamente enunciado, instrução de prompt e, na 
 
 ## Custo e autorização
 
-O piloto concluído custou aproximadamente **US$ 0,552779**, conforme `usage` e tarifas registradas. A projeção para 900 itens é **US$ 8,114325**: DeepSeek US$ 3,243450, pelo custo do próprio piloto em escala, e GLM-5.2 US$ 4,870875. Como o GLM não passou por piloto, sua projeção usa os tokens do DeepSeek no piloto às tarifas da Z.ai, sem desconto de cache. A tokenização e o tamanho das respostas do GLM podem ser diferentes. É uma estimativa, não uma cotação, limite ou autorização. Os comprimentos das respostas podem mudar. A tarifa DeepSeek de pico é mantida conservadoramente; impostos e câmbio não entram na estimativa.
+O piloto concluído custou aproximadamente **US$ 0,552779**, conforme `usage` e tarifas registradas. A projeção para 900 itens é **US$ 19,994325**: DeepSeek US$ 3,243450, pelo custo do próprio piloto em escala, e GLM-5.3 US$ 16,750875. Como o GLM não passou por piloto, sua projeção usa os tokens do DeepSeek no piloto mais **1.000 tokens de raciocínio oculto por chamada, valor presumido**, às tarifas da Z.ai, sem desconto de cache. A Z.ai não informa como cobra o raciocínio; aqui ele é tratado como saída. Esse é o termo mais incerto da projeção. É uma estimativa, não uma cotação, limite ou autorização. Os comprimentos das respostas podem mudar. A tarifa DeepSeek de pico é mantida conservadoramente; impostos e câmbio não entram na estimativa.
 
 **Instrução atual do usuário: apenas preparar, sem chamadas pagas.** Os US$ 10 autorizados anteriormente eram exclusivos do piloto. Não existe teto autorizado para esta execução. `plan` e `report` são locais; `run` exige uma autorização separada vinculada ao hash do plano. Não criar `authorization.json` sem uma nova instrução explícita do usuário. Os preços do DeepSeek foram registrados em 03/11/2026 e os da Z.ai em 25/11/2026. Conferir ambos antes de executar; se mudarem antes da primeira chamada, preparar um novo plano com as tarifas atualizadas.
 
 O teto é compartilhado pelos dois provedores e todas as retomadas no mesmo diretório. Reservar custo conservador antes de cada chamada; substituir pela estimativa de `usage` depois da resposta. Uma falha ou custo indeterminado interrompe o executor e mantém a reserva, sem reenvio automático. Uma interrupção por saldo insuficiente não autoriza aumentar o teto nem abrir outra execução para contorná-lo. A estimativa não é garantia da fatura externa.
 
-## GLM-5.2 sem piloto
+## GLM-5.3: thinking obrigatório e sem piloto
 
-O GLM-5.2 é chamado com `thinking: disabled`, `temperature: 0` e `do_sample: false`. O executor recusa respostas com `reasoning_content`, trata `finish_reason: sensitive` como recusa e interrompe a execução se o modelo retornado não for `glm-5.2`. Como o parser v3 foi desenvolvido com respostas de GPT-5.4 e DeepSeek, recomenda-se uma execução curta na validação antes do teste. Essa execução precisa de autorização própria e não pode ajustar aliases com base em respostas do teste.
+O GLM-5.3 não aceita `thinking: disabled`. Ele é chamado com `thinking: enabled`, `reasoning_effort: low` (o menor esforço aceito), `temperature: 0` e `do_sample: false`. O DeepSeek continua sem thinking, como no piloto. **A assimetria deve ser declarada no artigo:** o GLM raciocina internamente antes da resposta visível, inclusive na pergunta direta.
+
+Como a Z.ai não informa se `max_tokens` inclui o raciocínio, o GLM tem limites próprios (`max_output_tokens_by_provider`): 4.096 tokens na resposta direta e na final e 8.192 no CausalCoT. O DeepSeek mantém 32/4.096/32. O raciocínio oculto (`reasoning_content`) fica registrado em `calls.jsonl` e `hidden_reasoning`, mas não é avaliado pelo parser nem enviado na segunda chamada. Uma resposta cortada durante o raciocínio, sem texto visível, conta como incompleta. `finish_reason: sensitive` é tratado como recusa, e o executor para se o modelo retornado não for `glm-5.3`. Como o parser v3 foi desenvolvido com respostas de GPT-5.4 e DeepSeek, recomenda-se uma execução curta na validação antes do teste. Essa execução precisa de autorização própria e não pode ajustar aliases com base em respostas do teste.
 
 ## Uso
 

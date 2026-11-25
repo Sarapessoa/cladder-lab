@@ -1,7 +1,7 @@
 {
   "status": "preparation_only_not_trained",
-  "student_candidate": "google/gemma-4-E4B-it",
-  "student_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+  "student_candidate": "google/gemma-3-4b-it",
+  "student_revision": "093f9f388b31de276ce2de164bdc2081324b9767",
   "teacher": null,
   "seed": 42,
   "serialization": "two_prompt_completion_rows_per_question",

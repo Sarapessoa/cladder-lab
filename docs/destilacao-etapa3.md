@@ -4,9 +4,9 @@ Instalação e comandos de execução: [primeiros-passos.md](primeiros-passos.md
 
 ## Configuração
 
-Aluno: Gemma 4 E4B-it (`google/gemma-4-E4B-it`), revisão `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c`, com 4,5B de parâmetros efetivos e 7.996.156.490 no total. A configuração efetiva está em [student-local.json](../config/student-local.json). A alternativa, se não couber na GPU de 6 GB, é o E2B-it. O Qwen2.5 (7B e 1.5B) é histórico.
+Aluno: Gemma 3 4B Instruct (`google/gemma-3-4b-it`), revisão `093f9f388b31de276ce2de164bdc2081324b9767`, com 4.300.079.472 parâmetros, incluindo o codificador de imagem. A configuração efetiva está em [student-local.json](../config/student-local.json). O Qwen2.5 (7B e 1.5B) é histórico.
 
-**Ambiente pendente:** o Gemma 4 exige Transformers 5.5 ou superior e usa a arquitetura multimodal `Gemma4ForConditionalGeneration`. As versões fixadas abaixo e o teste BF16 descrito nesta página são do Qwen2.5-1.5B. É preciso atualizar as bibliotecas e o lock, confirmar o carregamento só com texto e repetir o teste curto.
+**Ambiente pendente:** o modelo é restrito. Antes do primeiro uso, é preciso aceitar a licença Gemma no Hugging Face e fazer login na máquina da GPU (`HF_TOKEN` ou `hf auth login`). As bibliotecas fixadas (Transformers 4.57.3) suportam o Gemma 3. A arquitetura, porém, é `Gemma3ForConditionalGeneration` (texto e imagem), e o carregamento só com texto via `AutoModelForCausalLM` precisa ser confirmado no teste curto. O teste BF16 descrito nesta página foi feito com o Qwen2.5-1.5B.
 
 O treinador usa QLoRA com NF4, dupla quantização, computação BF16, LoRA nas camadas lineares, lote unitário e checkpointing de gradientes. Exige as versões de bibliotecas fixadas e suporte CUDA/BF16. O professor será escolhido após a etapa 2.
 
@@ -58,6 +58,6 @@ A comparação científica exige aluno sem treino, aluno com explicações origi
 
 ## Referências de implementação
 
-- [Gemma 4 E4B-it](https://huggingface.co/google/gemma-4-E4B-it)
+- [Gemma 3 4B Instruct](https://huggingface.co/google/gemma-3-4b-it)
 - [Templates de chat](https://huggingface.co/docs/transformers/v4.57.3/en/chat_templating) e [Trainer](https://huggingface.co/docs/transformers/v4.57.3/en/main_classes/trainer), Transformers 4.57.3
 - [Quantização e LoRA, PEFT 0.18.0](https://huggingface.co/docs/peft/v0.18.0/developer_guides/quantization)
