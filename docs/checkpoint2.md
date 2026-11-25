@@ -24,7 +24,44 @@ Reproduzir o experimento do CLadder em dois LLMs grandes, com acurácia geral e 
 
 ## Resultados
 
-*Em execução. As tabelas de acurácia geral, por degrau e por tipo de história, as métricas de grafo e consulta e a matriz grafo × resposta serão inseridas aqui, junto com a comparação com o GPT-4 do artigo (62,03% sem CausalCoT; 70,40% com CausalCoT, caindo de 83,35% no degrau 1 para 62,05% no degrau 3).*
+*Resultados parciais: DeepSeek-V4-Pro completo (900 itens nas duas condições); GLM-5.3 ainda em execução.*
+
+### Acurácia (%)
+
+| Modelo | Prompt | n | Geral | Degrau 1 | Degrau 2 | Degrau 3 | Senso comum | Sem sentido | Anti-senso comum |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| DeepSeek-V4-Pro | Direta | 900 | 55,33 | 45,67 | 68,00 | 52,33 | 59,67 | 52,67 | 53,67 |
+| DeepSeek-V4-Pro | CausalCoT | 900 | **84,44** | 96,67 | 87,00 | 69,67 | 83,67 | 83,67 | 86,00 |
+| GLM-5.3 | Direta | | *em execução* | | | | | | |
+| GLM-5.3 | CausalCoT | | *em execução* | | | | | | |
+| GPT-4 (Jin et al.) | Direta | 10.112 | 62,03 | 63,01 | 62,82 | 60,55 | 62,27 | 63,09 | 60,47 |
+| GPT-4 + CausalCoT (Jin et al.) | CausalCoT | 10.112 | 70,40 | 83,35 | 67,47 | 62,05 | 69,25 | 71,58 | 70,12 |
+
+### Grafo e consulta (CausalCoT)
+
+| Modelo | Grafos avaliáveis | Grafos corretos | F1 nós | F1 arestas | SHD médio | SID médio | Distância CLadder | F1 macro consulta |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| DeepSeek-V4-Pro | 759/900 (84,3%) | 754 | 100,00 | 99,93 | 0,007 | 0,00 | 0,09 | 67,13 |
+| GLM-5.3 | *em execução* | | | | | | | |
+| GPT-4 + CausalCoT (Jin et al., Tab. 3) | — | — | 99,34 | 97,01 | — | — | 1,69 | 50,65 |
+
+Métricas de grafo calculadas só sobre os grafos que o parser conseguiu ler. Os 141 restantes do DeepSeek ficaram em formato não reconhecido (135), sem todas as arestas (4) ou ambíguos (2).
+
+### Matriz grafo × resposta (CausalCoT)
+
+| Modelo | Grafo certo, resposta certa | Grafo certo, resposta errada | Grafo errado, resposta certa | Grafo errado, resposta errada | Grafo não avaliável |
+|---|---:|---:|---:|---:|---:|
+| DeepSeek-V4-Pro | 640 | 114 | 0 | 5 | 141 (120 certas, 21 erradas) |
+| GLM-5.3 | *em execução* | | | | |
+
+### Primeiras observações (DeepSeek-V4-Pro)
+
+- **CausalCoT ajuda muito.** A acurácia sobe de 55,33% (direta) para 84,44% (CausalCoT), um ganho de 29 pontos. No artigo, o GPT-4 ganhou 8,4 pontos.
+- **A queda por degrau se repete.** O padrão do artigo aparece: 96,67% no degrau 1, 87,00% no degrau 2 e 69,67% no degrau 3. Contrafactuais continuam sendo o mais difícil.
+- **Sem dependência visível de senso comum.** Com CausalCoT, a acurácia é praticamente igual nos três tipos de história (83,67% a 86,00%). Isso não sustenta a hipótese H2 para o DeepSeek nessa condição.
+- **O gargalo não é o grafo.** Dos grafos avaliáveis, 754 de 759 estão corretos, e ainda assim 114 desses casos têm resposta errada. É o "gargalo pós-grafo" de Carvalho et al.: o erro aparece depois do passo 1. Não houve nenhum caso de resposta certa com grafo errado entre os grafos avaliáveis.
+- **Consultas mais difíceis:** acerto de 40,9% em *collider bias*, 53,6% em ATT (*ett*) e 61,4% em ajuste *backdoor*.
+- **Respostas diretas inválidas:** 38 das 900 (4,2%). O DeepSeek começou a explicar ("Let's break this down…") e foi cortado no limite de 32 tokens. Essas respostas contam como erro.
 
 ## Diferenças em relação ao artigo CLadder
 
