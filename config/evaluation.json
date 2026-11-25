@@ -50,7 +50,7 @@
     "zai": "deepseek"
   },
   "assumed_hidden_reasoning_tokens_per_call": {
-    "zai": 1000
+    "zai": 400
   },
   "analysis_version": "structural_v3_frozen",
   "annotation_seed": 20261103,

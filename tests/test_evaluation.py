@@ -53,7 +53,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(self.plan["jobs"]), 3600)
         self.assertEqual(self.plan["max_api_calls"], 5400)
         self.assertEqual({s["count"] for s in self.plan["strata"]}, {100})
-        self.assertEqual(self.plan["cost_projection"]["estimated_total_usd"], "19.994325")
+        self.assertEqual(self.plan["cost_projection"]["estimated_total_usd"], "12.866325")
         self.assertEqual(len(set(self.plan["process_annotation_question_ids"])), 100)
         self.assertFalse((self.directory / "authorization.json").exists())
         self.assertEqual(plan_evaluation(self.root, self.directory), self.plan)
