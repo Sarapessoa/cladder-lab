@@ -1,8 +1,10 @@
 # Checkpoint 2 — Reprodução em LLMs grandes
 
-**Disciplina:** Tópicos Avançados em PLN, 2026.2. **Data:** 25/11/2026. Versão em PDF: [checkpoint2.pdf](checkpoint2.pdf).
+**Disciplina:** Tópicos Avançados em PLN, 2026.2. **Data:** 25/11/2026. Versão em PDF: [checkpoint2.pdf](checkpoint2.pdf). Slides: [checkpoint2-slides.pdf](checkpoint2-slides.pdf).
 
-> **Versão parcial.** Os resultados do DeepSeek-V4-Pro estão completos (900 questões, nas duas formas de pergunta). Os do GLM-5.3 ainda estão sendo coletados e serão incluídos na versão final.
+## Resumo
+
+Avaliamos GLM-5.3 e DeepSeek-V4-Pro nas 900 questões de teste do CLadder, com pergunta direta e com o roteiro CausalCoT. **Com CausalCoT, os dois acertam cerca de 85%** (GLM-5.3: 85,6%; DeepSeek-V4-Pro: 84,4%), bem acima dos 70,4% do GPT-4 no artigo original. A diferença entre os dois não é estatisticamente significativa. Nos dois, o acerto cai do degrau 1 (associação) para o degrau 3 (contrafactual), como no artigo. Os modelos quase sempre desenham o grafo causal correto, mas ainda erram a resposta em parte desses casos: o erro está *depois* do grafo. **Professor escolhido: DeepSeek-V4-Pro.** Pelo critério definido antes do experimento, o empate técnico foi desfeito pelo número de grafos corretos.
 
 ## 1. O que este checkpoint responde
 
@@ -50,14 +52,19 @@ No artigo original (Jin et al., 2023), o GPT-4 acertou 62% das perguntas. Com o 
 
 | Modelo | Pergunta | Questões | Geral | Degrau 1 | Degrau 2 | Degrau 3 | Senso comum | Sem sentido | Contra o senso comum |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GLM-5.3 | Direta | 900 | 65,4 | 74,0 | 72,7 | 49,7 | 62,3 | 60,7 | 73,3 |
+| GLM-5.3 | CausalCoT | 900 | **85,6** | 95,0 | 90,7 | 71,0 | 88,0 | 79,7 | 89,0 |
 | DeepSeek-V4-Pro | Direta | 900 | 55,3 | 45,7 | 68,0 | 52,3 | 59,7 | 52,7 | 53,7 |
 | DeepSeek-V4-Pro | CausalCoT | 900 | **84,4** | 96,7 | 87,0 | 69,7 | 83,7 | 83,7 | 86,0 |
-| GLM-5.3 | Direta | | *em execução* | | | | | | |
-| GLM-5.3 | CausalCoT | | *em execução* | | | | | | |
 | GPT-4 (artigo) | Direta | 10.112 | 62,0 | 63,0 | 62,8 | 60,6 | 62,3 | 63,1 | 60,5 |
 | GPT-4 (artigo) | CausalCoT | 10.112 | 70,4 | 83,4 | 67,5 | 62,1 | 69,3 | 71,6 | 70,1 |
 
 **Margem de erro.** Com 900 questões, cada porcentagem geral tem margem de erro de cerca de ±2 a ±3 p.p. (intervalo de confiança de 95%). Nas colunas por degrau ou por tipo de história, que usam 300 questões cada, a margem sobe para cerca de ±4 a ±6 p.p. Diferenças menores que isso não devem ser lidas como reais.
+
+**Os dois modelos são diferentes?** Comparamos os dois questão a questão (teste de McNemar, que olha só as questões em que um acertou e o outro errou):
+
+- **Com CausalCoT:** o GLM-5.3 acertou 82 questões que o DeepSeek errou, e o DeepSeek acertou 72 que o GLM errou. A diferença **não é significativa** (p = 0,47). Na prática, os dois empatam.
+- **Na pergunta direta:** o GLM-5.3 é significativamente melhor (242 contra 151; p < 0,001). Mas o GLM "pensa" antes de responder e o DeepSeek não (seção 4), então essa vantagem não é uma comparação justa entre modelos.
 
 ### 3.2 O grafo causal desenhado pelo modelo
 
@@ -65,11 +72,11 @@ No artigo original (Jin et al., 2023), o GPT-4 acertou 62% das perguntas. Com o 
 
 | Modelo | Avaliáveis | Corretos | F1 variáveis | F1 setas | SHD | SID | F1 tipo de pergunta |
 |---|---:|---:|---:|---:|---:|---:|---:|
+| GLM-5.3 | 606 de 900 | 603 | 100,0 | 99,9 | 0,005 | 0,00 | 74,5 |
 | DeepSeek-V4-Pro | 759 de 900 | 754 | 100,0 | 99,9 | 0,007 | 0,00 | 67,1 |
-| GLM-5.3 | *em execução* | | | | | | |
 | GPT-4 + CausalCoT (artigo) | — | — | 99,3 | 97,0 | — | — | 50,7 |
 
-Os 141 grafos não avaliáveis do DeepSeek foram escritos num formato que o leitor automático não reconheceu. Isso *não* significa que estejam errados, apenas que não puderam ser conferidos.
+Grafos "não avaliáveis" foram escritos num formato que o leitor automático não reconheceu (GLM: 247; DeepSeek: 135), vieram incompletos ou ficaram sem o passo 1 (GLM: 47, quase todos respostas cortadas por tamanho; DeepSeek: 6). Isso *não* significa que estejam errados, apenas que não puderam ser conferidos.
 
 ### 3.3 Grafo certo, resposta certa? (análise de Carvalho et al.)
 
@@ -80,36 +87,27 @@ Os 141 grafos não avaliáveis do DeepSeek foram escritos num formato que o leit
 
 | Modelo | Grafo certo, resposta certa | Grafo certo, resposta errada | Grafo errado, resposta certa | Grafo errado, resposta errada | Não avaliável |
 |---|---:|---:|---:|---:|---:|
+| GLM-5.3 | 544 | **59** | 3 | 0 | 294 (223 com resposta certa) |
 | DeepSeek-V4-Pro | 640 | **114** | 0 | 5 | 141 (120 com resposta certa) |
-| GLM-5.3 | *em execução* | | | | |
 
-### 3.4 O que os resultados do DeepSeek-V4-Pro mostram
+### 3.4 O que os resultados mostram
 
-1. **Raciocinar em passos ajuda muito.** O acerto sobe de 55,3% (pergunta direta) para 84,4% (CausalCoT): 29 p.p. a mais, muito acima da margem de erro. No artigo, o mesmo roteiro deu ao GPT-4 um ganho de 8,4 p.p.
-2. **Quanto mais alto o degrau, mais difícil.** Com CausalCoT, o acerto cai de 96,7% (associação) para 87,0% (intervenção) e 69,7% (contrafactual). É o mesmo padrão que o artigo encontrou com o GPT-4.
-3. **O senso comum não parece estar ajudando nem atrapalhando.** Com CausalCoT, o acerto é praticamente o mesmo em histórias de senso comum (83,7%), contrárias a ele (86,0%) e sem sentido (83,7%); as diferenças estão dentro da margem de erro. Para este modelo e esta forma de pergunta, os dados *não* apoiam a hipótese H2 (dependência do vocabulário de senso comum).
-4. **O erro aparece depois do grafo, não no grafo.** Dos 759 grafos conferidos, 754 estavam corretos. Mesmo assim, em 114 desses casos a resposta final saiu errada. Ou seja: o modelo entende quem causa quem, mas tropeça nos passos seguintes. Carvalho et al. chamam isso de "gargalo pós-grafo". Não houve nenhum caso de acerto com grafo errado entre os grafos conferidos.
-5. **Alguns tipos de pergunta continuam difíceis.** Os piores resultados com CausalCoT foram em *viés de colisor* (40,9%), efeito no grupo tratado, ATT (53,6%), e *ajuste pela porta dos fundos* (61,4%).
-6. **Na pergunta direta, o modelo às vezes não obedece ao formato.** Em 38 das 900 questões (4,2%), em vez de responder "Yes" ou "No", o DeepSeek começou a explicar ("Let's break this down…") e foi cortado. Essas respostas contam como erro, o que explica parte do resultado baixo na forma direta.
+1. **Raciocinar em passos ajuda muito.** Com CausalCoT, o acerto sobe 20 p.p. no GLM-5.3 (65,4% → 85,6%) e 29 p.p. no DeepSeek (55,3% → 84,4%). No artigo, o mesmo roteiro deu ao GPT-4 um ganho de 8,4 p.p.
+2. **Com CausalCoT, os dois modelos empatam.** 85,6% contra 84,4%, sem diferença estatística (p = 0,47). Os dois superam com folga os 70,4% do GPT-4 no artigo, mas a comparação com o artigo é aproximada (seção 4).
+3. **Quanto mais alto o degrau, mais difícil.** Com CausalCoT, o acerto cai de ~95% (associação) para ~87–91% (intervenção) e ~70% (contrafactual) nos dois modelos. É o mesmo padrão que o artigo encontrou com o GPT-4. Contrafactuais continuam sendo o ponto fraco.
+4. **O erro aparece depois do grafo, não no grafo.** Quando o grafo pôde ser conferido, ele estava correto em mais de 99% dos casos (GLM: 603 de 606; DeepSeek: 754 de 759). Mesmo assim, a resposta final saiu errada em 59 casos no GLM e 114 no DeepSeek. Ou seja: os modelos entendem quem causa quem, mas tropeçam na fórmula, nos dados ou na conta. Carvalho et al. chamam isso de "gargalo pós-grafo". Casos de acerto "pelos motivos errados" quase não aparecem (3 no GLM, 0 no DeepSeek).
+5. **Senso comum e hipótese H2.** No DeepSeek, o acerto com CausalCoT é praticamente o mesmo nos três tipos de história (83,7% a 86,0%). No GLM-5.3, as histórias com **palavras sem sentido** são mais difíceis: 79,7%, contra 88,0% (senso comum) e 89,0% (contra o senso comum). Essas diferenças, de 8 a 9 p.p., passam da margem de erro (cerca de ±6 p.p.). Isso não confirma H2 no sentido de "o modelo segue o senso comum", porque as histórias que *contrariam* o senso comum não foram mais difíceis. O que aparece é uma sensibilidade a nomes de variáveis desconhecidos. Vale investigar na etapa 4.
+6. **Os tipos de pergunta que mais variam.** Com CausalCoT, o GLM-5.3 acerta muito mais em ajuste pela "porta dos fundos" (*backdoor*: 100% contra 61,4%) e no efeito sobre o grupo tratado (ATT: 77,3% contra 53,6%). O DeepSeek vai melhor em contrafactuais determinísticos (78,3% contra 69,6%) e efeitos indiretos (NIE: 70,5% contra 57,4%). Viés de colisor é difícil para os dois (59,1% e 40,9%).
+7. **Obedecer ao formato da resposta.** Na pergunta direta, o GLM-5.3 deu resposta inválida em 224 de 900 questões (25%): 80 cortadas por tamanho e as demais com texto extra além de "Yes"/"No". O DeepSeek deu 38 (4%), quando começou a explicar e foi cortado. Com CausalCoT, o GLM-5.3 teve 44 raciocínios cortados por tamanho; o DeepSeek, nenhum. Todas essas respostas contam como erro.
 
-### 3.5 Primeira análise do GLM-5.3 (preliminar)
+### 3.5 Escolha do professor
 
-> *Análise preliminar, feita com as 803 questões que o GLM-5.3 já tinha respondido nas duas formas (atualizada às 17h31). Para a comparação ser justa, o DeepSeek aparece **nas mesmas 803 questões**. Os degraus estão equilibrados (244 a 281 questões cada) e os três tipos de história estão representados (203 a 300 cada). Os números finais podem mudar um pouco.*
+**Critério, definido antes do experimento:** maior acerto com CausalCoT nas 900 questões; em caso de empate técnico, o modelo com mais grafos corretos.
 
-| Modelo (mesmas 803 questões) | Direta | CausalCoT | CausalCoT, degrau 1 | degrau 2 | degrau 3 | Grafos conferidos | Grafos corretos |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| GLM-5.3 | 66,6 | **87,2** | 95,4 | 91,4 | 73,0 | 525 de 803 | 522 |
-| DeepSeek-V4-Pro | 55,4 | 84,6 | 96,8 | 86,3 | 68,4 | 663 de 803 | 658 |
+- Acerto com CausalCoT: GLM-5.3 85,6% × DeepSeek-V4-Pro 84,4%. **Empate técnico** (p = 0,47).
+- Grafos corretos: **DeepSeek-V4-Pro 754** × GLM-5.3 603.
 
-O que já dá para observar:
-
-1. **Com CausalCoT, o GLM-5.3 acerta um pouco mais** (87,2% contra 84,6%). A diferença de 2,6 p.p. está dentro da margem de erro, então ainda não dá para afirmar que um modelo é melhor que o outro. A maior vantagem do GLM está no degrau 2, intervenção (91,4% contra 86,3%), e no degrau 3, contrafactual (73,0% contra 68,4%).
-2. **Na pergunta direta, o GLM-5.3 acerta bem mais** (66,6% contra 55,4%). Aqui entra o cuidado da seção 4: o GLM "pensa" antes de responder mesmo na pergunta direta, e o DeepSeek não.
-3. **O GLM-5.3 erra mais o formato na pergunta direta.** Em 187 das 803 questões (23%) a resposta não foi só "Yes" ou "No": 61 foram cortadas por tamanho e as outras vieram com texto extra (por exemplo, "No" seguido de comentários). Essas respostas contam como erro. Se ele seguisse o formato, o acerto na forma direta provavelmente seria ainda maior.
-4. **O mesmo padrão de "gargalo pós-grafo".** Dos 525 grafos do GLM que conseguimos conferir, 522 estavam corretos, mas 47 desses casos tiveram resposta final errada. Só houve 3 casos de resposta certa com grafo errado.
-5. **O leitor automático confere menos grafos do GLM-5.3** (65%, contra 83% do DeepSeek), porque o GLM escreve o grafo em formatos mais variados. As métricas de grafo do GLM valem, portanto, para um subconjunto menor.
-6. **O senso comum também não parece pesar no GLM-5.3.** Com CausalCoT: 88,0% em senso comum, 89,0% contra o senso comum e 83,3% sem sentido. A diferença do "sem sentido" está perto da margem de erro.
-7. **Também identifica melhor o tipo de pergunta** (F1 de 73,9 contra 66,2) e tem as mesmas dificuldades: viés de colisor (52,6%) e efeitos indiretos (NIE, 57,1%) são os tipos com menos acerto.
+**Professor: DeepSeek-V4-Pro.** Há também razões práticas a favor: o raciocínio dele fica todo visível no texto, sem "pensamento oculto" que o aluno não veria; ele obedece melhor ao formato; e seus grafos são conferidos com mais frequência. Este último ponto importa para a variante de destilação "resposta e grafo corretos", que só pode usar explicações cujo grafo foi conferido.
 
 ## 4. Cuidados ao comparar com o artigo
 
@@ -117,7 +115,7 @@ Os números acima *não* são diretamente comparáveis aos do artigo, por três 
 
 - **Conjunto de perguntas:** usamos 900 questões sem repetições e equilibradas por degrau e tipo de história. O artigo usou todas as 10.112, com outra proporção de tipos de pergunta.
 - **Modelos:** o artigo avaliou o GPT-4 (2023); nós avaliamos modelos de 2026, que podem ter sido treinados com mais exemplos desse tipo de problema.
-- **"Pensar" antes de responder:** o GLM-5.3 sempre raciocina internamente antes de dar a resposta, até na pergunta direta, porque a API não permite desligar isso. O DeepSeek (configurado sem esse recurso) e o GPT-4 do artigo não fazem isso. Na comparação entre os dois modelos, isso dá uma vantagem potencial ao GLM-5.3.
+- **"Pensar" antes de responder:** o GLM-5.3 sempre raciocina internamente antes de dar a resposta, até na pergunta direta, porque a API não permite desligar isso. O DeepSeek (configurado sem esse recurso) e o GPT-4 do artigo não fazem isso. Na comparação entre os dois modelos, isso dá uma vantagem potencial ao GLM-5.3, especialmente na pergunta direta.
 
 ## 5. Como garantimos que o experimento pode ser repetido
 
@@ -125,6 +123,7 @@ Os números acima *não* são diretamente comparáveis aos do artigo, por três 
 - **Controle de gastos:** antes de cada chamada, o sistema separa o valor máximo que ela pode custar e não deixa o total passar do limite aprovado. Nada é reenviado automaticamente.
 - **Um imprevisto do GLM-5.3:** pedimos à API que limitasse o tamanho das respostas, mas o GLM-5.3 não respeita esse limite para o raciocínio interno. Numa pergunta direta limitada a 4.096 unidades de texto (*tokens*), ele devolveu 4.982. Isso fez o custo real passar do valor reservado, e o sistema interrompeu a execução por segurança. Aumentamos a margem reservada para esse modelo, sem mudar nenhuma pergunta, e recomeçamos do zero. A tentativa interrompida (756 avaliações, US$ 1,67) foi guardada como registro.
 - **Limpeza de respostas:** às vezes o GLM-5.3 deixa "vazar" marcações internas no texto (como `<|assistant|>` logo depois de "No"). Essas marcações são removidas antes da correção; a resposta original fica guardada. A regra foi definida num teste preliminar com 36 questões de *outro* conjunto (validação), antes de olharmos o teste.
+- **Custo:** avaliação final US$ 10,58 (3.600 avaliações); piloto do GLM-5.3 US$ 0,31; tentativa interrompida US$ 1,67. Total: **US$ 12,56**.
 - **Limite do determinismo:** mesmo com a aleatoriedade desligada, os serviços não garantem respostas idênticas em todas as execuções.
 
 ## Referências
