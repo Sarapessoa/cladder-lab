@@ -14,5 +14,6 @@ Atualizado em 25/11/2026.
 - A especificação anuncia quatro prompts, mas descreve apenas dois. As condições adicionais precisam de esclarecimento com a professora.
 - Gasto com APIs até 25/11/2026: piloto original US$ 0,55; piloto do GLM-5.3 US$ 0,31; tentativa interrompida US$ 1,67; avaliação do teste US$ 10,58. Novas chamadas pagas, como a geração de racionais do professor, exigem um teto específico.
 - A linha de base deve começar do modelo original; não há checkpoint do treino interrompido para retomar.
+- Orientação da professora (25/11/2026): rodar a menor versão do aluno, com o mesmo prompt, como referência de modelo fraco. Detalhes em [proximas-fases.md](proximas-fases.md).
 
 Relatórios antigos registram o estado de suas execuções. Para instalação, consultar [primeiros passos](primeiros-passos.md); para regras de alteração, [CONTRIBUTING.md](../CONTRIBUTING.md).
