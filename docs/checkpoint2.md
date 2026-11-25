@@ -94,21 +94,22 @@ Os 141 grafos não avaliáveis do DeepSeek foram escritos num formato que o leit
 
 ### 3.5 Primeira análise do GLM-5.3 (preliminar)
 
-> *Análise preliminar, feita com as 668 questões que o GLM-5.3 já tinha respondido nas duas formas. Para a comparação ser justa, o DeepSeek aparece **nas mesmas 668 questões**. Os degraus estão equilibrados (211 a 229 questões cada), mas as histórias sem sentido ainda estão sub-representadas (68 de 668). Os números finais podem mudar.*
+> *Análise preliminar, feita com as 803 questões que o GLM-5.3 já tinha respondido nas duas formas (atualizada às 17h31). Para a comparação ser justa, o DeepSeek aparece **nas mesmas 803 questões**. Os degraus estão equilibrados (244 a 281 questões cada) e os três tipos de história estão representados (203 a 300 cada). Os números finais podem mudar um pouco.*
 
-| Modelo (mesmas 668 questões) | Direta | CausalCoT | CausalCoT, degrau 1 | degrau 2 | degrau 3 | Grafos conferidos | Grafos corretos |
+| Modelo (mesmas 803 questões) | Direta | CausalCoT | CausalCoT, degrau 1 | degrau 2 | degrau 3 | Grafos conferidos | Grafos corretos |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| GLM-5.3 | 67,4 | **87,7** | 96,1 | 93,4 | 72,5 | 401 de 668 | 400 |
-| DeepSeek-V4-Pro | 55,2 | 84,6 | 97,4 | 86,0 | 69,2 | 530 de 668 | 525 |
+| GLM-5.3 | 66,6 | **87,2** | 95,4 | 91,4 | 73,0 | 525 de 803 | 522 |
+| DeepSeek-V4-Pro | 55,4 | 84,6 | 96,8 | 86,3 | 68,4 | 663 de 803 | 658 |
 
 O que já dá para observar:
 
-1. **Com CausalCoT, o GLM-5.3 acerta um pouco mais** (87,7% contra 84,6%). A diferença de 3 p.p. está perto da margem de erro, então ainda não dá para afirmar que um modelo é melhor que o outro. A maior vantagem do GLM está no degrau 2 (intervenção): 93,4% contra 86,0%.
-2. **Na pergunta direta, o GLM-5.3 acerta bem mais** (67,4% contra 55,2%). Aqui entra o cuidado da seção 4: o GLM "pensa" antes de responder mesmo na pergunta direta, e o DeepSeek não.
-3. **O GLM-5.3 erra mais o formato na pergunta direta.** Em 143 das 668 questões (21%) a resposta não foi só "Yes" ou "No": 38 foram cortadas por tamanho e as outras vieram com texto extra (por exemplo, "No" seguido de comentários). Essas respostas contam como erro. Se ele seguisse o formato, o acerto na forma direta provavelmente seria ainda maior.
-4. **O mesmo padrão de "gargalo pós-grafo".** Dos 401 grafos do GLM que conseguimos conferir, 400 estavam corretos, mas 37 desses casos tiveram resposta final errada. Só houve 1 caso de resposta certa com grafo errado.
-5. **O leitor automático confere menos grafos do GLM-5.3** (60%, contra 79% do DeepSeek), porque o GLM escreve o grafo em formatos mais variados. As métricas de grafo do GLM valem, portanto, para um subconjunto menor.
-6. **Também identifica melhor o tipo de pergunta** (F1 de 74,7 contra 69,0) e tem as mesmas dificuldades: viés de colisor (55,6%) e efeitos indiretos (NIE, 56,8%) são os tipos com menos acerto.
+1. **Com CausalCoT, o GLM-5.3 acerta um pouco mais** (87,2% contra 84,6%). A diferença de 2,6 p.p. está dentro da margem de erro, então ainda não dá para afirmar que um modelo é melhor que o outro. A maior vantagem do GLM está no degrau 2, intervenção (91,4% contra 86,3%), e no degrau 3, contrafactual (73,0% contra 68,4%).
+2. **Na pergunta direta, o GLM-5.3 acerta bem mais** (66,6% contra 55,4%). Aqui entra o cuidado da seção 4: o GLM "pensa" antes de responder mesmo na pergunta direta, e o DeepSeek não.
+3. **O GLM-5.3 erra mais o formato na pergunta direta.** Em 187 das 803 questões (23%) a resposta não foi só "Yes" ou "No": 61 foram cortadas por tamanho e as outras vieram com texto extra (por exemplo, "No" seguido de comentários). Essas respostas contam como erro. Se ele seguisse o formato, o acerto na forma direta provavelmente seria ainda maior.
+4. **O mesmo padrão de "gargalo pós-grafo".** Dos 525 grafos do GLM que conseguimos conferir, 522 estavam corretos, mas 47 desses casos tiveram resposta final errada. Só houve 3 casos de resposta certa com grafo errado.
+5. **O leitor automático confere menos grafos do GLM-5.3** (65%, contra 83% do DeepSeek), porque o GLM escreve o grafo em formatos mais variados. As métricas de grafo do GLM valem, portanto, para um subconjunto menor.
+6. **O senso comum também não parece pesar no GLM-5.3.** Com CausalCoT: 88,0% em senso comum, 89,0% contra o senso comum e 83,3% sem sentido. A diferença do "sem sentido" está perto da margem de erro.
+7. **Também identifica melhor o tipo de pergunta** (F1 de 73,9 contra 66,2) e tem as mesmas dificuldades: viés de colisor (52,6%) e efeitos indiretos (NIE, 57,1%) são os tipos com menos acerto.
 
 ## 4. Cuidados ao comparar com o artigo
 
