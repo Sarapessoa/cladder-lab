@@ -1,79 +1,114 @@
 # Checkpoint 2 — Reprodução em LLMs grandes
 
-**Disciplina:** Tópicos Avançados em PLN, 2026.2. **Data:** 25/11/2026.
-**Estado:** avaliação em execução; esta seção de resultados será preenchida ao final.
+**Disciplina:** Tópicos Avançados em PLN, 2026.2. **Data:** 25/11/2026. Versão em PDF: [checkpoint2.pdf](checkpoint2.pdf).
 
-## Objetivo
+> **Versão parcial.** Os resultados do DeepSeek-V4-Pro estão completos (900 questões, nas duas formas de pergunta). Os do GLM-5.3 ainda estão sendo coletados e serão incluídos na versão final.
 
-Reproduzir o experimento do CLadder em dois LLMs grandes, com acurácia geral e por degrau, e comparar com os números de Jin et al. (2023). Seguindo Carvalho et al., também avaliamos o grafo causal gerado no passo 1 do CausalCoT e o cruzamos com a resposta final (matriz grafo × resposta).
+## 1. O que este checkpoint responde
 
-## Configuração
+O CLadder é um conjunto de perguntas de *sim ou não* sobre causa e efeito. Cada pergunta descreve uma pequena situação com probabilidades (por exemplo, "fumar afeta câncer") e pede uma conclusão. As perguntas estão divididas em três **degraus** de dificuldade, que seguem a Escada da Causalidade de Pearl:
+
+- **Degrau 1, associação:** "o que costuma acontecer junto?" (correlações e probabilidades condicionais);
+- **Degrau 2, intervenção:** "o que acontece se eu *forçar* uma variável?" (efeitos causais);
+- **Degrau 3, contrafactual:** "o que *teria* acontecido se tivesse sido diferente?".
+
+No artigo original (Jin et al., 2023), o GPT-4 acertou 62% das perguntas. Com o **CausalCoT**, um roteiro que pede ao modelo para raciocinar em seis passos (montar o grafo causal, identificar o tipo de pergunta, escrever a fórmula, extrair os dados, deduzir e calcular), ele chegou a 70%.
+
+**Neste checkpoint**, repetimos esse experimento com dois modelos grandes atuais e respondemos três perguntas:
+
+1. Quanto cada modelo acerta, no total e em cada degrau?
+2. O raciocínio guiado (CausalCoT) melhora o resultado, como no artigo?
+3. Quando o modelo erra, o problema está no grafo causal que ele desenha (passo 1) ou nos passos seguintes? Para isso usamos a análise "grafo × resposta" proposta por Carvalho et al.
+
+## 2. Como o experimento foi feito
+
+**Perguntas.** Usamos as 900 questões de teste definidas no Checkpoint 1: 300 de cada degrau. Em cada degrau, um terço das histórias segue o *senso comum* ("chuva molha a rua"), um terço o *contraria* ("a rua molhada causa chuva") e um terço usa *palavras sem sentido* ("zory afeta qixy"). Assim dá para ver se o modelo raciocina de fato ou só repete o que já "sabe" do mundo.
+
+**Duas formas de perguntar.**
+
+- **Direta:** o modelo recebe a pergunta e responde só "Yes" ou "No".
+- **CausalCoT:** o modelo segue os seis passos do artigo e, numa segunda mensagem, dá a resposta final "Yes" ou "No".
+
+**Modelos.**
 
 | | GLM-5.3 | DeepSeek-V4-Pro |
 |---|---|---|
-| Acesso | API Z.ai (`glm-5.3`) | API DeepSeek (`deepseek-v4-pro`) |
-| Porte | 753B totais, ~40B ativos | 1,6T totais, 49B ativos |
-| Temperatura | 0 (`do_sample=false`) | 0 |
-| Raciocínio interno | ligado, `reasoning_effort=low` (não pode ser desligado) | desligado |
-| Limite de saída (direta / CausalCoT / final) | 4.096 / 8.192 / 4.096 | 32 / 4.096 / 32 |
+| Como foi acessado | API da Z.ai | API da DeepSeek |
+| Tamanho | 753 bilhões de parâmetros (~40 bi ativos por vez) | 1,6 trilhão (~49 bi ativos por vez) |
+| Aleatoriedade | desligada (temperatura 0) | desligada (temperatura 0) |
+| "Pensa" antes de responder? | **sim**, no nível mais baixo; a API não permite desligar | não |
 
-- **Dados:** os 900 itens de teste do Checkpoint 1, com 300 por degrau e 100 por combinação de degrau e tipo de história (senso comum, anti-senso comum e sem sentido). Os grupos história–grafo são disjuntos do treino.
-- **Prompts:** pergunta direta e CausalCoT original de seis passos (Apêndice B.1 do CLadder). No CausalCoT, uma segunda chamada pede só "Yes" ou "No".
-- **Pontuação:** uma resposta só é válida se for exatamente "Yes" ou "No". Respostas fora desse formato, cortadas ou recusadas contam como erro, com a mesma regra para os dois modelos.
-- **Grafo:** é considerado correto quando há igualdade de nós e de arestas dirigidas e o resultado é um DAG (SHD = 0). O parser e os aliases foram congelados na validação.
+**Como contamos acertos.** Uma resposta só vale se for exatamente "Yes" ou "No". Se o modelo escreve outra coisa, é cortado por exceder o limite de texto ou se recusa a responder, contamos como **erro**. A regra é a mesma para os dois modelos, para que nenhum seja favorecido.
 
-## Resultados
+**Como avaliamos o grafo.** No passo 1 do CausalCoT o modelo desenha o **grafo causal**: quais variáveis existem e quem causa quem (setas). Comparamos esse grafo com o grafo verdadeiro da questão. Ele só é considerado **correto** se tiver exatamente as mesmas variáveis e as mesmas setas, na mesma direção.
 
-*Resultados parciais: DeepSeek-V4-Pro completo (900 itens nas duas condições); GLM-5.3 ainda em execução.*
+## 3. Resultados
 
-### Acurácia (%)
+### 3.1 Quanto cada modelo acerta
 
-| Modelo | Prompt | n | Geral | Degrau 1 | Degrau 2 | Degrau 3 | Senso comum | Sem sentido | Anti-senso comum |
+*Como ler:* cada número é a porcentagem de acertos. "Geral" considera as 900 questões; as demais colunas mostram o mesmo resultado separado por degrau ou por tipo de história. Para comparação, as duas últimas linhas trazem os números do GPT-4 no artigo original.
+
+| Modelo | Pergunta | Questões | Geral | Degrau 1 | Degrau 2 | Degrau 3 | Senso comum | Sem sentido | Contra o senso comum |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| DeepSeek-V4-Pro | Direta | 900 | 55,33 | 45,67 | 68,00 | 52,33 | 59,67 | 52,67 | 53,67 |
-| DeepSeek-V4-Pro | CausalCoT | 900 | **84,44** | 96,67 | 87,00 | 69,67 | 83,67 | 83,67 | 86,00 |
+| DeepSeek-V4-Pro | Direta | 900 | 55,3 | 45,7 | 68,0 | 52,3 | 59,7 | 52,7 | 53,7 |
+| DeepSeek-V4-Pro | CausalCoT | 900 | **84,4** | 96,7 | 87,0 | 69,7 | 83,7 | 83,7 | 86,0 |
 | GLM-5.3 | Direta | | *em execução* | | | | | | |
 | GLM-5.3 | CausalCoT | | *em execução* | | | | | | |
-| GPT-4 (Jin et al.) | Direta | 10.112 | 62,03 | 63,01 | 62,82 | 60,55 | 62,27 | 63,09 | 60,47 |
-| GPT-4 + CausalCoT (Jin et al.) | CausalCoT | 10.112 | 70,40 | 83,35 | 67,47 | 62,05 | 69,25 | 71,58 | 70,12 |
+| GPT-4 (artigo) | Direta | 10.112 | 62,0 | 63,0 | 62,8 | 60,6 | 62,3 | 63,1 | 60,5 |
+| GPT-4 (artigo) | CausalCoT | 10.112 | 70,4 | 83,4 | 67,5 | 62,1 | 69,3 | 71,6 | 70,1 |
 
-### Grafo e consulta (CausalCoT)
+**Margem de erro.** Com 900 questões, cada porcentagem geral tem margem de erro de cerca de ±2 a ±3 p.p. (intervalo de confiança de 95%). Nas colunas por degrau ou por tipo de história, que usam 300 questões cada, a margem sobe para cerca de ±4 a ±6 p.p. Diferenças menores que isso não devem ser lidas como reais.
 
-| Modelo | Grafos avaliáveis | Grafos corretos | F1 nós | F1 arestas | SHD médio | SID médio | Distância CLadder | F1 macro consulta |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| DeepSeek-V4-Pro | 759/900 (84,3%) | 754 | 100,00 | 99,93 | 0,007 | 0,00 | 0,09 | 67,13 |
-| GLM-5.3 | *em execução* | | | | | | | |
-| GPT-4 + CausalCoT (Jin et al., Tab. 3) | — | — | 99,34 | 97,01 | — | — | 1,69 | 50,65 |
+### 3.2 O grafo causal desenhado pelo modelo
 
-Métricas de grafo calculadas só sobre os grafos que o parser conseguiu ler. Os 141 restantes do DeepSeek ficaram em formato não reconhecido (135), sem todas as arestas (4) ou ambíguos (2).
+*Como ler:* "Avaliáveis" são os grafos que nosso leitor automático conseguiu interpretar. "Corretos" são os que ficaram idênticos ao grafo verdadeiro. As demais colunas medem o quanto os grafos se parecem com o verdadeiro: o **F1** vai de 0 a 100 (100 = perfeito); **SHD** e **SID** contam diferenças em relação ao grafo verdadeiro (0 = nenhuma). A última coluna mede se o modelo identificou corretamente o *tipo* de pergunta (passo 2), também de 0 a 100.
 
-### Matriz grafo × resposta (CausalCoT)
+| Modelo | Avaliáveis | Corretos | F1 variáveis | F1 setas | SHD | SID | F1 tipo de pergunta |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| DeepSeek-V4-Pro | 759 de 900 | 754 | 100,0 | 99,9 | 0,007 | 0,00 | 67,1 |
+| GLM-5.3 | *em execução* | | | | | | |
+| GPT-4 + CausalCoT (artigo) | — | — | 99,3 | 97,0 | — | — | 50,7 |
 
-| Modelo | Grafo certo, resposta certa | Grafo certo, resposta errada | Grafo errado, resposta certa | Grafo errado, resposta errada | Grafo não avaliável |
+Os 141 grafos não avaliáveis do DeepSeek foram escritos num formato que o leitor automático não reconheceu. Isso *não* significa que estejam errados, apenas que não puderam ser conferidos.
+
+### 3.3 Grafo certo, resposta certa? (análise de Carvalho et al.)
+
+*Como ler:* cruzamos duas perguntas (o grafo está certo? a resposta final está certa?) e contamos quantas questões caem em cada combinação. Duas casas são especialmente informativas:
+
+- **grafo errado, resposta certa:** o modelo acertou "pelos motivos errados" (por sorte ou por atalho);
+- **grafo certo, resposta errada:** o modelo entendeu a estrutura causal, mas errou depois, na fórmula, nos dados ou na conta.
+
+| Modelo | Grafo certo, resposta certa | Grafo certo, resposta errada | Grafo errado, resposta certa | Grafo errado, resposta errada | Não avaliável |
 |---|---:|---:|---:|---:|---:|
-| DeepSeek-V4-Pro | 640 | 114 | 0 | 5 | 141 (120 certas, 21 erradas) |
+| DeepSeek-V4-Pro | 640 | **114** | 0 | 5 | 141 (120 com resposta certa) |
 | GLM-5.3 | *em execução* | | | | |
 
-### Primeiras observações (DeepSeek-V4-Pro)
+### 3.4 O que os resultados do DeepSeek-V4-Pro mostram
 
-- **CausalCoT ajuda muito.** A acurácia sobe de 55,33% (direta) para 84,44% (CausalCoT), um ganho de 29 pontos. No artigo, o GPT-4 ganhou 8,4 pontos.
-- **A queda por degrau se repete.** O padrão do artigo aparece: 96,67% no degrau 1, 87,00% no degrau 2 e 69,67% no degrau 3. Contrafactuais continuam sendo o mais difícil.
-- **Sem dependência visível de senso comum.** Com CausalCoT, a acurácia é praticamente igual nos três tipos de história (83,67% a 86,00%). Isso não sustenta a hipótese H2 para o DeepSeek nessa condição.
-- **O gargalo não é o grafo.** Dos grafos avaliáveis, 754 de 759 estão corretos, e ainda assim 114 desses casos têm resposta errada. É o "gargalo pós-grafo" de Carvalho et al.: o erro aparece depois do passo 1. Não houve nenhum caso de resposta certa com grafo errado entre os grafos avaliáveis.
-- **Consultas mais difíceis:** acerto de 40,9% em *collider bias*, 53,6% em ATT (*ett*) e 61,4% em ajuste *backdoor*.
-- **Respostas diretas inválidas:** 38 das 900 (4,2%). O DeepSeek começou a explicar ("Let's break this down…") e foi cortado no limite de 32 tokens. Essas respostas contam como erro.
+1. **Raciocinar em passos ajuda muito.** O acerto sobe de 55,3% (pergunta direta) para 84,4% (CausalCoT): 29 p.p. a mais, muito acima da margem de erro. No artigo, o mesmo roteiro deu ao GPT-4 um ganho de 8,4 p.p.
+2. **Quanto mais alto o degrau, mais difícil.** Com CausalCoT, o acerto cai de 96,7% (associação) para 87,0% (intervenção) e 69,7% (contrafactual). É o mesmo padrão que o artigo encontrou com o GPT-4.
+3. **O senso comum não parece estar ajudando nem atrapalhando.** Com CausalCoT, o acerto é praticamente o mesmo em histórias de senso comum (83,7%), contrárias a ele (86,0%) e sem sentido (83,7%); as diferenças estão dentro da margem de erro. Para este modelo e esta forma de pergunta, os dados *não* apoiam a hipótese H2 (dependência do vocabulário de senso comum).
+4. **O erro aparece depois do grafo, não no grafo.** Dos 759 grafos conferidos, 754 estavam corretos. Mesmo assim, em 114 desses casos a resposta final saiu errada. Ou seja: o modelo entende quem causa quem, mas tropeça nos passos seguintes. Carvalho et al. chamam isso de "gargalo pós-grafo". Não houve nenhum caso de acerto com grafo errado entre os grafos conferidos.
+5. **Alguns tipos de pergunta continuam difíceis.** Os piores resultados com CausalCoT foram em *viés de colisor* (40,9%), efeito no grupo tratado, ATT (53,6%), e *ajuste pela porta dos fundos* (61,4%).
+6. **Na pergunta direta, o modelo às vezes não obedece ao formato.** Em 38 das 900 questões (4,2%), em vez de responder "Yes" ou "No", o DeepSeek começou a explicar ("Let's break this down…") e foi cortado. Essas respostas contam como erro, o que explica parte do resultado baixo na forma direta.
 
-## Diferenças em relação ao artigo CLadder
+## 4. Cuidados ao comparar com o artigo
 
-- **Subconjunto:** usamos 900 itens deduplicados e balanceados, e o artigo usa as 10.112 questões. As distribuições de tipo de consulta e de grafo diferem.
-- **Modelos:** o artigo avaliou o GPT-4, e nós avaliamos GLM-5.3 e DeepSeek-V4-Pro, modelos de 2026.
-- **Raciocínio interno assimétrico:** o GLM-5.3 raciocina internamente antes de responder, inclusive na pergunta direta. O DeepSeek e o GPT-4 do artigo não fazem isso.
+Os números acima *não* são diretamente comparáveis aos do artigo, por três motivos:
 
-## Reprodutibilidade
+- **Conjunto de perguntas:** usamos 900 questões sem repetições e equilibradas por degrau e tipo de história. O artigo usou todas as 10.112, com outra proporção de tipos de pergunta.
+- **Modelos:** o artigo avaliou o GPT-4 (2023); nós avaliamos modelos de 2026, que podem ter sido treinados com mais exemplos desse tipo de problema.
+- **"Pensar" antes de responder:** o GLM-5.3 sempre raciocina internamente antes de dar a resposta, até na pergunta direta, porque a API não permite desligar isso. O DeepSeek (configurado sem esse recurso) e o GPT-4 do artigo não fazem isso. Na comparação entre os dois modelos, isso dá uma vantagem potencial ao GLM-5.3.
 
-- **Registros:** todas as requisições e respostas brutas ficam em JSONL, com tokens, custo estimado, modelo retornado e horários. O plano congela, por SHA-256, código, prompts, configuração, aliases e entradas.
-- **Teto de custo:** antes de cada chamada, o executor reserva o custo máximo possível; um teto compartilhado entre os provedores interrompe a execução antes de excedê-lo. Não há retentativas automáticas.
-- **Raciocínio oculto do GLM-5.3:** no GLM-5.3, o `max_tokens` não limita de forma confiável o raciocínio oculto. Na primeira execução, uma pergunta direta com limite de 4.096 tokens retornou 4.982 tokens de saída, e o executor parou ao detectar custo acima da reserva. O controle de custo passou a usar uma folga de 16.384 tokens de saída na reserva desse modelo. As requisições não mudaram. A execução foi reiniciada com um plano novo, e a tentativa interrompida (756 avaliações, US$ 1,67) foi preservada como registro.
-- **Tokens de template:** em algumas respostas, o GLM-5.3 deixou vazar tokens do template de chat (por exemplo, `<|assistant|>`). Esses tokens são removidos do texto avaliado, e a resposta bruta é mantida. A regra foi definida no piloto de validação, antes do teste.
-- **Piloto de validação do GLM-5.3:** 36 questões, US$ 0,31. Serviu para verificar o protocolo; não ajustou prompts nem parser.
-- **Determinismo:** temperatura zero não garante determinismo absoluto dos serviços.
+## 5. Como garantimos que o experimento pode ser repetido
+
+- **Tudo registrado:** cada pergunta enviada e cada resposta recebida estão guardadas na íntegra, com data, tamanho e custo. Antes de começar, o código, os prompts e as configurações foram "congelados" com uma impressão digital (SHA-256); se algo mudar, a execução não continua.
+- **Controle de gastos:** antes de cada chamada, o sistema separa o valor máximo que ela pode custar e não deixa o total passar do limite aprovado. Nada é reenviado automaticamente.
+- **Um imprevisto do GLM-5.3:** pedimos à API que limitasse o tamanho das respostas, mas o GLM-5.3 não respeita esse limite para o raciocínio interno. Numa pergunta direta limitada a 4.096 unidades de texto (*tokens*), ele devolveu 4.982. Isso fez o custo real passar do valor reservado, e o sistema interrompeu a execução por segurança. Aumentamos a margem reservada para esse modelo, sem mudar nenhuma pergunta, e recomeçamos do zero. A tentativa interrompida (756 avaliações, US$ 1,67) foi guardada como registro.
+- **Limpeza de respostas:** às vezes o GLM-5.3 deixa "vazar" marcações internas no texto (como `<|assistant|>` logo depois de "No"). Essas marcações são removidas antes da correção; a resposta original fica guardada. A regra foi definida num teste preliminar com 36 questões de *outro* conjunto (validação), antes de olharmos o teste.
+- **Limite do determinismo:** mesmo com a aleatoriedade desligada, os serviços não garantem respostas idênticas em todas as execuções.
+
+## Referências
+
+- Jin, Z. et al. (2023). *CLadder: Assessing Causal Reasoning in Language Models*. NeurIPS.
+- Carvalho et al. *Toward Explanations for Causal Reasoning in LLMs: Extending CLadder with Robust Graph-Extraction Evaluation*. UNIFOR.
