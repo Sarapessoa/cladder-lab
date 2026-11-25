@@ -12,7 +12,7 @@ from cladder_lab.distillation import (load_teacher_bundle, original_rationale, p
 from cladder_lab.experiment import load_templates
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = json.loads((ROOT / "config/experiment-plan.json").read_text())["large_model_candidates"][0]
+MODEL = json.loads((ROOT / "config/models.json").read_text())["large_models"][0]
 
 
 def reference(qid=1):
@@ -28,7 +28,7 @@ def reference(qid=1):
 def output(record, answer="Yes", graph="cause -> outcome, effect -> outcome", complete=True):
     return {"question_id": record["question_id"], "input_sha256": record["input_sha256"],
             "provider": MODEL["provider"], "model": MODEL["model"], "condition": "causal_cot_original_six_steps",
-            "job_id": f"openai/causal_cot_original_six_steps/{record['question_id']}",
+            "job_id": f"{MODEL['provider']}/causal_cot_original_six_steps/{record['question_id']}",
             "reasoning": {"complete": complete, "text": f"Step 1) {graph}\nStep 2) marginal probability",
                           "model_returned": MODEL["model"]},
             "final": {"complete": True, "text": answer, "model_returned": MODEL["model"]}}

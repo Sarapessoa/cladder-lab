@@ -1,13 +1,17 @@
 {
   "status": "preparation_only_not_trained",
-  "student_candidate": "Qwen/Qwen2.5-7B-Instruct",
-  "student_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "student_candidate": "google/gemma-4-E4B-it",
+  "student_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
   "teacher": null,
   "seed": 42,
   "serialization": "two_prompt_completion_rows_per_question",
   "loss": "completion_only",
   "baseline_policy": "Preserve original reasoning text and answers; reorder original fields into six CausalCoT steps, add query label from metadata; do not silently repair or exclude arithmetic flags",
-  "teacher_variants": ["unfiltered", "answer_correct", "answer_and_graph_correct"],
+  "teacher_variants": [
+    "unfiltered",
+    "answer_correct",
+    "answer_and_graph_correct"
+  ],
   "teacher_eligibility": "Training IDs only, complete nonempty rationale and complete valid binary final answer; no semantic quality filter in unfiltered",
   "graph_filter": "Answer correct, equal node sets, DAG, directed SHD=0; SID=0 alone is insufficient",
   "proposed_qlora": {

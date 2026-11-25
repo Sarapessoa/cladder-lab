@@ -24,10 +24,10 @@ def read_json(path):
 
 
 def source_hashes(root):
-    paths = ["config/student-training.json", "config/node-aliases-v3.json", "config/experiment-plan.json",
+    paths = ["config/student-training.json", "config/node-aliases-v3.json", "config/models.json",
              "data/processed/manifest.json", "prompts/causal_cot_original.txt", "prompts/causal_cot_final.txt"]
     paths += ["cladder_lab/" + name for name in ("distillation.py", "arithmetic_audit.py", "dataset.py", "experiment.py",
-              "evaluation.py", "metrics.py", "graph_parser.py", "review_structural.py", "structural_metrics.py")]
+              "evaluation.py", "model_api.py", "metrics.py", "graph_parser.py", "review_structural.py", "structural_metrics.py")]
     return {name: digest((root / name).read_bytes()) for name in paths}
 
 
@@ -106,7 +106,7 @@ def load_teacher_bundle(directory, root, train_index, templates):
         require(manifest["prompt_sha256"][name] == digest((root / "prompts" / name).read_bytes()), "Prompt do professor alterado")
     path = directory / "results.jsonl"
     require(manifest["results_sha256"] == digest(path.read_bytes()), "Saídas do professor alteradas")
-    models = read_json(root / "config/experiment-plan.json")["large_model_candidates"]
+    models = read_json(root / "config/models.json")["large_models"]
     model = manifest["model"]
     require(model in models, "Professor não pertence aos candidatos do experimento")
     records = read_jsonl(path)

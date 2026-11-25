@@ -4,7 +4,9 @@ Instalação e comandos de execução: [primeiros-passos.md](primeiros-passos.md
 
 ## Configuração
 
-Aluno: Qwen2.5-1.5B-Instruct, revisão `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, com 1.543.714.304 parâmetros. A configuração efetiva está em [student-local.json](../config/student-local.json); o candidato de 7B nos snapshots anteriores foi substituído para as novas execuções locais.
+Aluno: Gemma 4 E4B-it (`google/gemma-4-E4B-it`), revisão `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c`, com 4,5B de parâmetros efetivos e 7.996.156.490 no total. A configuração efetiva está em [student-local.json](../config/student-local.json). A alternativa, se não couber na GPU de 6 GB, é o E2B-it. O Qwen2.5 (7B e 1.5B) é histórico.
+
+**Ambiente pendente:** o Gemma 4 exige Transformers 5.5 ou superior e usa a arquitetura multimodal `Gemma4ForConditionalGeneration`. As versões fixadas abaixo e o teste BF16 descrito nesta página são do Qwen2.5-1.5B. É preciso atualizar as bibliotecas e o lock, confirmar o carregamento só com texto e repetir o teste curto.
 
 O treinador usa QLoRA com NF4, dupla quantização, computação BF16, LoRA nas camadas lineares, lote unitário e checkpointing de gradientes. Exige as versões de bibliotecas fixadas e suporte CUDA/BF16. O professor será escolhido após a etapa 2.
 
@@ -56,6 +58,6 @@ A comparação científica exige aluno sem treino, aluno com explicações origi
 
 ## Referências de implementação
 
-- [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+- [Gemma 4 E4B-it](https://huggingface.co/google/gemma-4-E4B-it)
 - [Templates de chat](https://huggingface.co/docs/transformers/v4.57.3/en/chat_templating) e [Trainer](https://huggingface.co/docs/transformers/v4.57.3/en/main_classes/trainer), Transformers 4.57.3
 - [Quantização e LoRA, PEFT 0.18.0](https://huggingface.co/docs/peft/v0.18.0/developer_guides/quantization)

@@ -1,9 +1,16 @@
 {
-  "model": "Qwen/Qwen2.5-1.5B-Instruct",
-  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
-  "parameters": 1543714304,
-  "selection_reason": "User confirmed local RTX 3050 6GB; select a smaller open student within the <=8B specification. Replaces the earlier 7B candidate for local runs only.",
-  "source": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+  "model": "google/gemma-4-E4B-it",
+  "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+  "parameters": 7996156490,
+  "parameters_note": "4.5B effective; 8B total including per-layer embeddings and audio/vision encoders (Hugging Face safetensors count). Within the <=8B specification",
+  "selection_reason": "Group choice (2026-11-25): Gemma 4, largest size within <=8B. Fallback google/gemma-4-E2B-it if the smoke test does not fit the RTX 3050 6GB. Replaces Qwen2.5-1.5B-Instruct",
+  "source": "https://huggingface.co/google/gemma-4-E4B-it",
+  "environment_status": "not_validated",
+  "environment_pending": [
+    "Gemma 4 requires transformers >= 5.5 (config.json transformers_version 5.5.0.dev0); the pinned libraries below predate it and must be re-pinned with peft/accelerate/bitsandbytes and the Windows lock",
+    "Architecture is Gemma4ForConditionalGeneration (multimodal); confirm the text-only loader in train_student.py before the smoke test",
+    "Run the 8-step smoke test on the 6GB GPU before any full training"
+  ],
   "seed": 42,
   "precision": "bfloat16",
   "max_length": 4096,

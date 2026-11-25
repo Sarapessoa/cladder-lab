@@ -1,4 +1,4 @@
-"""Avaliação do teste: protocolo congelado, custo separado do piloto e métricas v3."""
+"""Avaliação do teste (GLM-5.2 e DeepSeek-V4-Pro): protocolo congelado, custo separado do piloto e métricas v3."""
 
 import argparse
 import json
@@ -14,11 +14,13 @@ from .experiment import (ROOT, CONDITIONS, PROMPT_FILES, append_event, initial_m
                          ledger_state, load_plan as load_pilot, load_templates, now, read_key)
 from .graph_parser import extract_steps, parse_graph
 from .metrics import parse_query, score_item, summarize_scores
-from .providers import build_payload, http_call, money_micro, usd
+from .model_api import build_payload, http_call
+from .providers import micro_cost, money_micro, usd
 from .review_structural import score_parsed_graph
 
 
-CODE_FILES = ("evaluation.py", "execution.py", "experiment.py", "providers.py", "metrics.py",
+PROVIDERS = ("zai", "deepseek")
+CODE_FILES = ("evaluation.py", "execution.py", "experiment.py", "providers.py", "model_api.py", "metrics.py",
               "dataset.py", "graph_parser.py", "structural_metrics.py", "review_structural.py")
 STEP_NAMES = ("causal_graph", "query_type", "formal_query", "available_data", "causal_estimand", "calculation_and_answer")
 
@@ -30,13 +32,13 @@ def read_json(path):
 def protocol_hashes(root):
     names = ["cladder_lab/" + name for name in CODE_FILES]
     names += ["prompts/" + name for name in PROMPT_FILES.values()]
-    names += ["config/evaluation.json", "config/experiment-plan.json", "config/node-aliases-v3.json",
+    names += ["config/evaluation.json", "config/models.json", "config/node-aliases-v3.json",
               "config/structural-sources.json", "config/dataset.json", "data/processed/manifest.json",
               "docs/avaliacao-etapa2.md"]
     return {name: digest((root / name).read_bytes()) for name in names}
 
 
-def pilot_cost_projection(root, count):
+def pilot_cost_projection(root, count, settings):
     directory = root / "runs/pilot"
     plan, _ = load_pilot(root, directory)
     results = read_jsonl(directory / "results.jsonl")
@@ -46,13 +48,26 @@ def pilot_cost_projection(root, count):
     require(len(starts) == plan["max_api_calls"] and len(finishes) == len(starts) and not unknown,
             "Projeção exige custos conhecidos do piloto completo")
     factor = Decimal(count) / len(plan["question_ids"])
-    by_provider = {provider: usd(int((sum(finishes[c]["cost_micro_usd"] for c, start in starts.items()
-                                              if start["provider"] == provider) * factor).to_integral_value(rounding=ROUND_CEILING)))
+    scale = lambda micro: int((micro * factor).to_integral_value(rounding=ROUND_CEILING))
+    pilot_calls = {provider: [finishes[c] for c, start in starts.items() if start["provider"] == provider]
                    for provider in plan["pilot"]["providers"]}
-    return {"basis": "Linear scaling of completed validation pilot usage; not a quote or budget authorization",
-            "pilot_items": len(plan["question_ids"]), "test_items": count,
-            "pilot_cost_usd": usd(known), "estimated_total_usd": usd(int((known * factor).to_integral_value(rounding=ROUND_CEILING))),
-            "by_provider_usd": by_provider,
+    by_provider, basis = {}, {}
+    for provider in settings["providers"]:
+        if provider in pilot_calls:
+            by_provider[provider] = scale(sum(f["cost_micro_usd"] for f in pilot_calls[provider]))
+            basis[provider] = "pilot usage and cost of this provider, scaled linearly"
+            continue
+        proxy = settings["cost_proxy"][provider]
+        prices = settings["pricing_usd_per_million"][provider]
+        tokens_in = sum(f["normalized"]["input_tokens"] for f in pilot_calls[proxy])
+        tokens_out = sum(f["normalized"]["output_tokens"] for f in pilot_calls[proxy])
+        # Sem piloto próprio: tokens do proxy, sem desconto de cache, às tarifas deste provedor.
+        by_provider[provider] = scale(micro_cost([(tokens_in, prices["input"]), (tokens_out, prices["output"])]))
+        basis[provider] = f"no pilot; {proxy} pilot token counts priced at {provider} rates without cache discount"
+    return {"basis": "Linear scaling of the completed validation pilot; not a quote or budget authorization",
+            "basis_by_provider": basis, "pilot_items": len(plan["question_ids"]), "test_items": count,
+            "pilot_cost_usd": usd(known), "estimated_total_usd": usd(sum(by_provider.values())),
+            "by_provider_usd": {p: usd(v) for p, v in by_provider.items()},
             "source_sha256": {name: digest((directory / name).read_bytes()) for name in ("plan.json", "calls.jsonl", "results.jsonl")}}
 
 
@@ -65,8 +80,9 @@ def plan_evaluation(root, run_dir):
     require(settings["split"] == "test" and settings["expected_items"] == 900 and
             settings["expected_items_per_stratum"] == 100, "Esperados os 900 itens congelados do teste")
     require(tuple(settings["conditions"]) == CONDITIONS, "Condições de prompt não especificadas")
-    require(settings["providers"] == ["openai", "deepseek"], "Esperados OpenAI e DeepSeek")
-    models = read_json(root / "config/experiment-plan.json")["large_model_candidates"]
+    require(tuple(settings["providers"]) == PROVIDERS, "Esperados Z.ai (GLM) e DeepSeek")
+    require(settings["models_config"] == "config/models.json", "Modelos do teste vêm de config/models.json")
+    models = read_json(root / settings["models_config"])["large_models"]
     require([m["provider"] for m in models] == settings["providers"], "Modelos incompatíveis")
     records = read_jsonl(root / "data/processed/test.jsonl")
     require(len(records) == settings["expected_items"], "Quantidade de teste incorreta")
@@ -76,8 +92,14 @@ def plan_evaluation(root, run_dir):
     for model in models:
         build_payload(model, initial_messages(records[0], "direct", templates), settings["max_output_tokens"]["direct"])
     pilot = read_json(root / "config/pilot.json")
-    for field in ("providers", "conditions", "max_output_tokens", "pricing_usd_per_million"):
+    for field in ("conditions", "max_output_tokens"):
         require(settings[field] == pilot[field], f"Projeção do piloto incompatível com {field}")
+    for provider in settings["providers"]:
+        if provider in pilot["providers"]:
+            require(settings["pricing_usd_per_million"][provider] == pilot["pricing_usd_per_million"][provider],
+                    f"Tarifa de {provider} diverge do piloto")
+        else:
+            require(settings["cost_proxy"][provider] in pilot["providers"], f"{provider} precisa de proxy de custo do piloto")
     jobs = [{"job_id": f"{m['provider']}/{condition}/{r['question_id']}", "provider": m["provider"],
              "condition": condition, "question_id": r["question_id"]}
             for r in records for condition in CONDITIONS for m in models]
@@ -90,7 +112,7 @@ def plan_evaluation(root, run_dir):
                 key=lambda q: digest(f"{settings['annotation_seed']}/process/{q}".encode()))[:100],
             "max_api_calls": len(records) * len(models) * 3,
             "strata": [{"rung": r, "story_type": s, "count": strata[r, s]} for r, s in STRATA],
-            "cost_projection": pilot_cost_projection(root, len(records)), "hashes": protocol_hashes(root),
+            "cost_projection": pilot_cost_projection(root, len(records), settings), "hashes": protocol_hashes(root),
             "inputs_sha256": digest(json_bytes(inputs)), "preview_sha256": digest(json_bytes(preview))}
     plan["plan_sha256"] = digest(json_bytes(plan))
     write_json(run_dir / "plan.json", plan)
@@ -316,9 +338,9 @@ def main():
     parser.add_argument("--run-dir", type=Path, default=ROOT / "runs/test")
     parser.add_argument("--budget-usd")
     parser.add_argument("--authorization-note")
-    parser.add_argument("--provider", choices=("openai", "deepseek"), action="append")
+    parser.add_argument("--provider", choices=PROVIDERS, action="append")
     parser.add_argument("--max-jobs", type=int)
-    parser.add_argument("--openai-key-file", type=Path)
+    parser.add_argument("--zai-key-file", type=Path)
     parser.add_argument("--deepseek-key-file", type=Path)
     args = parser.parse_args()
     if args.command == "plan":
@@ -329,7 +351,7 @@ def main():
         require(args.budget_usd is not None and args.authorization_note is not None, "Informar teto e instrução explícita do usuário")
         output = authorize(ROOT, args.run_dir, args.budget_usd, args.authorization_note)
     elif args.command == "run":
-        keys = {p: read_key(getattr(args, p + "_key_file"), p.upper() + "_API_KEY") for p in ("openai", "deepseek")}
+        keys = {p: read_key(getattr(args, p + "_key_file"), p.upper() + "_API_KEY") for p in PROVIDERS}
         output = run_evaluation(ROOT, args.run_dir, keys, args.provider, args.max_jobs)
     else:
         output = report_evaluation(ROOT, args.run_dir)

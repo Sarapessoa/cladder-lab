@@ -50,7 +50,7 @@ python -m cladder_lab.distillation prepare
 python -m cladder_lab.distillation verify
 ```
 
-Os três primeiros reproduzem as análises do piloto; os demais preparam a avaliação principal e os dados do aluno. Credenciais só são necessárias para chamadas pagas, via `OPENAI_API_KEY`/`DEEPSEEK_API_KEY` ou `--openai-key-file`/`--deepseek-key-file`. `.env` não é lido automaticamente.
+Os três primeiros reproduzem as análises do piloto; os demais preparam a avaliação principal e os dados do aluno. Credenciais só são necessárias para chamadas pagas. Na avaliação do teste, usar `ZAI_API_KEY`/`DEEPSEEK_API_KEY` ou `--zai-key-file`/`--deepseek-key-file`; o piloto histórico usava `OPENAI_API_KEY`. `.env` não é lido automaticamente.
 
 ## Problemas frequentes
 

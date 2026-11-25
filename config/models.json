@@ -1,0 +1,42 @@
+{
+  "status": "selected_for_test_evaluation",
+  "selected_on": "2026-11-25",
+  "documentation_checked_on": "2026-11-25",
+  "supersedes": "config/experiment-plan.json remains the frozen snapshot of the validation pilot (GPT-5.4 + DeepSeek-V4-Pro); it is not the current model choice",
+  "large_models": [
+    {
+      "provider": "zai",
+      "model": "glm-5.2",
+      "response_model_ids": ["glm-5.2"],
+      "endpoint": "chat_completions",
+      "temperature": 0,
+      "do_sample": false,
+      "thinking": {"type": "disabled"},
+      "open_weights": "https://huggingface.co/zai-org/GLM-5.2",
+      "parameters_total_reported": "753B (Hugging Face metadata); active parameters not stated by the provider",
+      "selection_reason": "GLM-5.3 no longer accepts thinking disabled; GLM-5.2 does, matching the DeepSeek configuration",
+      "source": "https://docs.z.ai/guides/llm/glm-5.2",
+      "compatibility_source": "https://docs.z.ai/api-reference/llm/chat-completion",
+      "thinking_source": "https://docs.z.ai/guides/capabilities/thinking"
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-pro",
+      "model_version_documented": "DeepSeek-V4-Pro-0813",
+      "response_model_ids": ["deepseek-v4-pro", "deepseek-v4-pro-0813"],
+      "endpoint": "chat_completions",
+      "temperature": 0,
+      "thinking": {"type": "disabled"},
+      "reasoning_effort": "none",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "compatibility_source": "https://api-docs.deepseek.com/api/create-chat-completion/"
+    }
+  ],
+  "teacher_selection": "Large model with the best CausalCoT accuracy on the 900 test items; ties broken by graphs with SHD=0. Not chosen before stage 2 completes",
+  "provisional_teacher": "deepseek-v4-pro (planning only; the only model with pilot evidence)",
+  "student_config": "config/student-local.json",
+  "pending_checks": [
+    "Confirm the returned model id for glm-5.2 in a short validation run before the test",
+    "Recheck DeepSeek prices (last checked 2026-11-03) before executing"
+  ]
+}

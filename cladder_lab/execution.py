@@ -8,8 +8,8 @@ import time
 
 from .dataset import digest, json_bytes, require
 from .experiment import append_event, ledger_state, now
-from .providers import (ProviderError, build_payload, http_call, money_micro,
-                        normalize_response, reserve_cost)
+from .model_api import build_payload, http_call, normalize_response, reserve_cost
+from .providers import ProviderError, money_micro
 
 
 class CallLedger:

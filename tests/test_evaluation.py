@@ -35,7 +35,7 @@ class EvaluationTests(unittest.TestCase):
     def setUp(self):
         self.directory = self.root / self._testMethodName
         self.plan = plan_evaluation(self.root, self.directory)
-        self.keys = {p: "fixture-not-a-secret" for p in ("openai", "deepseek")}
+        self.keys = {p: "fixture-not-a-secret" for p in ("zai", "deepseek")}
         self.calls = []
 
     def transport(self, model, payload, key, timeout):
@@ -52,7 +52,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(self.plan["jobs"]), 3600)
         self.assertEqual(self.plan["max_api_calls"], 5400)
         self.assertEqual({s["count"] for s in self.plan["strata"]}, {100})
-        self.assertEqual(self.plan["cost_projection"]["estimated_total_usd"], "13.819475")
+        self.assertEqual(self.plan["cost_projection"]["estimated_total_usd"], "8.114325")
         self.assertEqual(len(set(self.plan["process_annotation_question_ids"])), 100)
         self.assertFalse((self.directory / "authorization.json").exists())
         self.assertEqual(plan_evaluation(self.root, self.directory), self.plan)
@@ -85,14 +85,14 @@ class EvaluationTests(unittest.TestCase):
         self.assertFalse((self.directory / "run.lock").exists())
 
     def test_shared_ceiling_rejects_second_provider_before_network(self):
-        budget = self.approve_fixture("0.006")
+        budget = self.approve_fixture("0.004")
         ledger = CallLedger(self.directory, self.plan, budget,
             lambda m, p, k, t: (self.calls.append(m["provider"]) or fixture_response(m, input_tokens=1800, output_tokens=32), {}))
         messages = [{"role": "user", "content": "Question"}]
         ledger.call(self.plan["models"][0], self.plan["jobs"][0]["job_id"] + "/direct", messages, 32, "fixture")
         with self.assertRaisesRegex(ValueError, "Orçamento insuficiente"):
             ledger.call(self.plan["models"][1], self.plan["jobs"][1]["job_id"] + "/direct", messages, 32, "fixture")
-        self.assertEqual(self.calls, ["openai"])
+        self.assertEqual(self.calls, ["zai"])
 
     def test_timeout_preserves_reservation_and_blocks_all_new_calls(self):
         budget = self.approve_fixture()
@@ -112,13 +112,13 @@ class EvaluationTests(unittest.TestCase):
 
     def test_crash_after_reasoning_reuses_response_for_final(self):
         budget = self.approve_fixture()
-        job = self.plan["jobs"][2]  # OpenAI CausalCoT for the first question.
+        job = self.plan["jobs"][2]  # GLM CausalCoT for the first question.
         _, inputs = load_plan(self.root, self.directory)
         ledger = CallLedger(self.directory, self.plan, budget, self.transport)
         messages = initial_messages(inputs[job["question_id"]], job["condition"], load_templates(self.root))
         ledger.call(self.plan["models"][0], job["job_id"] + "/reasoning", messages, 4096, "fixture")
         self.assertEqual(len(self.calls), 1)
-        run_evaluation(self.root, self.directory, self.keys, providers=["openai"], max_jobs=2, transport=self.transport)
+        run_evaluation(self.root, self.directory, self.keys, providers=["zai"], max_jobs=2, transport=self.transport)
         self.assertEqual(len(self.calls), 3)  # Direct + final only; no repeated rationale.
         self.assertEqual(len(read_jsonl(self.directory / "results.jsonl")), 2)
 
@@ -176,7 +176,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 4)
         report = report_evaluation(self.root, self.directory)
         self.assertTrue(all(g["invalid_answers"] == 1 and g["correct"] == 0 for g in report["groups"].values()))
-        self.assertEqual(report["groups"]["openai/causal_cot_original_six_steps"]["graph_status"], {"incomplete_reasoning": 1})
+        self.assertEqual(report["groups"]["zai/causal_cot_original_six_steps"]["graph_status"], {"incomplete_reasoning": 1})
 
     def test_unexpected_returned_model_stops_and_cannot_resume(self):
         self.approve_fixture()

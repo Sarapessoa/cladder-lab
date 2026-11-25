@@ -2,13 +2,13 @@
 
 ## Escopo
 
-Este protocolo prepara a avaliação principal da etapa 2 em OpenAI e DeepSeek, mantendo os modelos, parâmetros e prompts usados no piloto. São os **900 itens já reservados**, 300 por degrau e 100 por combinação degrau × tipo de história. As quatro combinações de dois modelos × dois prompts produzem 3.600 avaliações e até 5.400 chamadas, sem retentativas automáticas.
+Este protocolo prepara a avaliação principal da etapa 2 com **GLM-5.2** (Z.ai) e **DeepSeek-V4-Pro**, escolhidos pelo grupo em 25/11/2026 e configurados em `config/models.json`. O DeepSeek mantém os parâmetros do piloto. O GLM-5.2 substitui o GPT-5.4, que aparece somente no piloto. Os dois prompts são os mesmos do piloto. São os **900 itens já reservados**, 300 por degrau e 100 por combinação degrau × tipo de história. As quatro combinações de dois modelos × dois prompts produzem 3.600 avaliações e até 5.400 chamadas, sem retentativas automáticas.
 
 A especificação menciona quatro condições de prompt, mas enumera apenas pergunta direta e CausalCoT original. Implementamos essas duas condições explícitas; não declaramos resolvido o escopo de quatro condições. O prompt de mapeamento fornecido pela professora continua arquivado como referência, sem ser inserido no CausalCoT original. Uma condição nova precisará de validação e protocolo próprios.
 
 ## Congelamento antes da execução
 
-`config/evaluation.json` define o teste. Modelos vêm do snapshot `config/experiment-plan.json`; o campo histórico `planned_not_executed` desse snapshot não representa o estado atual do piloto. O plano registra as configurações efetivas, IDs, solicitações iniciais e hashes dos dados, prompts, código, aliases e deste protocolo. O manifesto verifica a separação entre treino, validação e teste.
+`config/evaluation.json` define o teste e `config/models.json`, os modelos. `config/experiment-plan.json` é o snapshot congelado do piloto e não deve ser alterado. O mesmo vale para `providers.py`: o GLM é atendido por `model_api.py`, para que o piloto continue verificável. O plano registra as configurações efetivas, IDs, solicitações iniciais e hashes dos dados, prompts, código, aliases e deste protocolo. O manifesto verifica a separação entre treino, validação e teste.
 
 O parser v3 e `config/node-aliases-v3.json` foram desenvolvidos na validação. Não adicionar aliases ou alterar regras após observar respostas do teste na análise principal. Casos não interpretáveis entram como falhas de cobertura; uma eventual análise posterior deve ser identificada como exploratória e preservar a avaliação congelada. SID=0 não basta para considerar um grafo correto: exigir igualdade de nós e arestas dirigidas e um DAG.
 
@@ -16,11 +16,15 @@ As solicitações contêm exclusivamente enunciado, instrução de prompt e, na 
 
 ## Custo e autorização
 
-O piloto concluído custou aproximadamente **US$ 0,552779**, conforme `usage` e tarifas registradas. A projeção proporcional para 900 itens é **US$ 13,819475**: OpenAI US$ 10,576025 e DeepSeek US$ 3,243450. É uma estimativa, não uma cotação, limite ou autorização. Os comprimentos das respostas podem mudar. A tarifa DeepSeek de pico é mantida conservadoramente; impostos e câmbio não entram na estimativa.
+O piloto concluído custou aproximadamente **US$ 0,552779**, conforme `usage` e tarifas registradas. A projeção para 900 itens é **US$ 8,114325**: DeepSeek US$ 3,243450, pelo custo do próprio piloto em escala, e GLM-5.2 US$ 4,870875. Como o GLM não passou por piloto, sua projeção usa os tokens do DeepSeek no piloto às tarifas da Z.ai, sem desconto de cache. A tokenização e o tamanho das respostas do GLM podem ser diferentes. É uma estimativa, não uma cotação, limite ou autorização. Os comprimentos das respostas podem mudar. A tarifa DeepSeek de pico é mantida conservadoramente; impostos e câmbio não entram na estimativa.
 
-**Instrução atual do usuário: apenas preparar, sem chamadas pagas.** Os US$ 10 autorizados anteriormente eram exclusivos do piloto. Não existe teto autorizado para esta execução. `plan` e `report` são locais; `run` exige uma autorização separada vinculada ao hash do plano. Não criar `authorization.json` sem uma nova instrução explícita do usuário. Preços registrados em 03/11/2026 devem ser conferidos antes de executar em outra data; se mudarem antes da primeira chamada, preparar um novo plano com as tarifas atualizadas.
+**Instrução atual do usuário: apenas preparar, sem chamadas pagas.** Os US$ 10 autorizados anteriormente eram exclusivos do piloto. Não existe teto autorizado para esta execução. `plan` e `report` são locais; `run` exige uma autorização separada vinculada ao hash do plano. Não criar `authorization.json` sem uma nova instrução explícita do usuário. Os preços do DeepSeek foram registrados em 03/11/2026 e os da Z.ai em 25/11/2026. Conferir ambos antes de executar; se mudarem antes da primeira chamada, preparar um novo plano com as tarifas atualizadas.
 
 O teto é compartilhado pelos dois provedores e todas as retomadas no mesmo diretório. Reservar custo conservador antes de cada chamada; substituir pela estimativa de `usage` depois da resposta. Uma falha ou custo indeterminado interrompe o executor e mantém a reserva, sem reenvio automático. Uma interrupção por saldo insuficiente não autoriza aumentar o teto nem abrir outra execução para contorná-lo. A estimativa não é garantia da fatura externa.
+
+## GLM-5.2 sem piloto
+
+O GLM-5.2 é chamado com `thinking: disabled`, `temperature: 0` e `do_sample: false`. O executor recusa respostas com `reasoning_content`, trata `finish_reason: sensitive` como recusa e interrompe a execução se o modelo retornado não for `glm-5.2`. Como o parser v3 foi desenvolvido com respostas de GPT-5.4 e DeepSeek, recomenda-se uma execução curta na validação antes do teste. Essa execução precisa de autorização própria e não pode ajustar aliases com base em respostas do teste.
 
 ## Uso
 
@@ -31,9 +35,9 @@ python -m cladder_lab.evaluation report
 
 O plano fica em `runs/test/`. Planejamento repetido é idempotente; divergências de código, protocolo ou entradas são rejeitadas. Se ainda não houve chamadas, uma revisão do protocolo pode usar outro diretório vazio, preservando o plano anterior. Não editar hashes manualmente.
 
-Somente depois de autorização explícita, registrar o teto com `authorize --budget-usd VALOR --authorization-note "instrução recebida"` e executar `python -m cladder_lab.evaluation run`. Chaves vêm de `OPENAI_API_KEY` e `DEEPSEEK_API_KEY` ou de `--openai-key-file` e `--deepseek-key-file`. No T3, usar os campos privados de credenciais; nunca salvar chaves no repositório.
+Somente depois de autorização explícita, registrar o teto com `authorize --budget-usd VALOR --authorization-note "instrução recebida"` e executar `python -m cladder_lab.evaluation run`. Chaves vêm de `ZAI_API_KEY` e `DEEPSEEK_API_KEY` ou de `--zai-key-file` e `--deepseek-key-file`. No T3, usar os campos privados de credenciais; nunca salvar chaves no repositório.
 
-`--provider openai` ou `--provider deepseek` restringe o provedor; `--max-jobs N` limita novas avaliações concluídas nessa invocação. Esses parâmetros não alteram o conjunto final nem o teto compartilhado. `run.lock` impede escritores simultâneos. Após encerramento abrupto, conferir o processo e o histórico antes de remover um lock remanescente. Não apagar logs para reiniciar o controle de custo.
+`--provider zai` ou `--provider deepseek` restringe o provedor; `--max-jobs N` limita novas avaliações concluídas nessa invocação. Esses parâmetros não alteram o conjunto final nem o teto compartilhado. `run.lock` impede escritores simultâneos. Após encerramento abrupto, conferir o processo e o histórico antes de remover um lock remanescente. Não apagar logs para reiniciar o controle de custo.
 
 O executor não consulta gabaritos para decidir continuar ou parar. Registra respostas e progresso, sem pontuar automaticamente os primeiros itens. Quando terminar, rodar `report`. Relatórios parciais são possíveis para auditoria, mas não servem para ajustar prompts, escolher professor ou interromper por desempenho. Respostas truncadas ou inválidas contam como incorretas entre avaliações concluídas; pendências permanecem separadas.
 
