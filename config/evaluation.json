@@ -24,6 +24,10 @@
     }
   },
   "max_output_tokens_note": "GLM-5.3 always reasons; max_tokens is assumed to cover hidden reasoning plus answer (not stated by Z.ai)",
+  "reservation_extra_output_tokens": {
+    "zai": 16384
+  },
+  "reservation_note": "Observed on the test run (2026-11-25): a GLM-5.3 direct call returned 4982 output tokens with max_tokens 4096, so hidden reasoning is not reliably capped. Budget reservation only; requests are unchanged.",
   "http_timeout_seconds": 600,
   "pricing_checked_on": {
     "zai": "2026-11-25",

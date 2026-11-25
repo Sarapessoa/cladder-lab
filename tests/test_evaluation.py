@@ -139,15 +139,24 @@ class EvaluationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "indeterminado"):
             run_evaluation(self.root, self.directory, self.keys, transport=flaky, workers=4)
 
+    def test_glm_hidden_reasoning_beyond_max_tokens_fits_reservation(self):
+        self.approve_fixture()
+        def long_output(model, payload, key, timeout):
+            self.calls.append(payload)
+            return fixture_response(model, "Yes", output_tokens=payload["max_tokens"] + 5000), {}
+        output = run_evaluation(self.root, self.directory, self.keys, providers=["zai"], max_jobs=1, transport=long_output)
+        self.assertEqual(output["evaluations_completed"], 1)
+
     def test_shared_ceiling_rejects_second_provider_before_network(self):
-        budget = self.approve_fixture("0.004")
+        # A reserva do GLM inclui folga para raciocínio oculto; a do DeepSeek não.
+        budget = self.approve_fixture("0.01")
         ledger = CallLedger(self.directory, self.plan, budget,
             lambda m, p, k, t: (self.calls.append(m["provider"]) or fixture_response(m, input_tokens=1800, output_tokens=32), {}))
         messages = [{"role": "user", "content": "Question"}]
-        ledger.call(self.plan["models"][0], self.plan["jobs"][0]["job_id"] + "/direct", messages, 32, "fixture")
+        ledger.call(self.plan["models"][1], self.plan["jobs"][1]["job_id"] + "/direct", messages, 32, "fixture")
         with self.assertRaisesRegex(ValueError, "Orçamento insuficiente"):
-            ledger.call(self.plan["models"][1], self.plan["jobs"][1]["job_id"] + "/direct", messages, 32, "fixture")
-        self.assertEqual(self.calls, ["zai"])
+            ledger.call(self.plan["models"][0], self.plan["jobs"][0]["job_id"] + "/direct", messages, 32, "fixture")
+        self.assertEqual(self.calls, ["deepseek"])
 
     def test_timeout_preserves_reservation_and_blocks_all_new_calls(self):
         budget = self.approve_fixture()

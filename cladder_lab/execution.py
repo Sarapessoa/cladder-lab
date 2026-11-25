@@ -58,7 +58,9 @@ class CallLedger:
                 previous = self.finishes[call_id]["normalized"]
                 self.validate_response(model, previous, self.starts[call_id]["reserved_micro_usd"])
                 return previous
-            reserved = reserve_cost(messages, max_tokens, prices)
+            # Provedores cujo raciocínio oculto não é limitado por max_tokens recebem folga de saída na reserva.
+            extra = self.settings.get("reservation_extra_output_tokens", {}).get(model["provider"], 0)
+            reserved = reserve_cost(messages, max_tokens + extra, prices)
             require(self.known + self.unknown + self.in_flight + reserved <= self.budget,
                     "Orçamento insuficiente para reservar a próxima chamada; execução interrompida")
             started = {"event": "started", "call_id": call_id, "at_utc": now(),
