@@ -253,6 +253,50 @@ Viés de colisor                  & 22  & 41\% & 59\% \\
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}{Respostas inválidas: quem não obedece ao formato}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\centering
+\footnotesize
+\begin{tabular}{llr}
+\toprule
+\textbf{Modelo} & \textbf{Pergunta} & \textbf{Inválidas} \\
+\midrule
+GLM-5.3  & Direta    & \destaque{224 (25\%)} \\
+GLM-5.3  & CausalCoT & 44 (5\%) \\
+DeepSeek & Direta    & 38 (4\%) \\
+DeepSeek & CausalCoT & 0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5em}
+\raggedright
+\nota{Cortadas por tamanho ou com texto extra além de ``Yes''/``No''. Todas contam como erro.}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+& \textbf{Todas} & \textbf{Só válidas} \\
+\midrule
+GLM-5.3, direta       & 65,4\% & \destaque{87,1\%} \\
+DeepSeek, direta      & 55,3\% & 57,8\% \\
+GLM-5.3, CausalCoT    & 85,6\% & \destaque{90,0\%} \\
+DeepSeek, CausalCoT   & 84,4\% & 84,4\% \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+
+\vspace{0.8em}
+\begin{itemize}
+\item Quando responde no formato, o \textbf{GLM-5.3 acerta muito}: o que o derruba é não obedecer ao formato
+\item \textbf{Resultado oficial} = inválidas contam como erro; ``só válidas'' é análise complementar (as inválidas podem ser as questões mais difíceis)
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}{Onde está o erro? Grafo certo, resposta errada}
 \begin{columns}[c]
 \begin{column}{0.55\textwidth}

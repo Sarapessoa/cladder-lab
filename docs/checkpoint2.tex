@@ -196,6 +196,48 @@ DeepSeek-V4-Pro & 640 & \textbf{114} & 0 & 5 & 141 (120 com resposta certa) \\
 \item \textbf{Obedecer ao formato da resposta.} Na pergunta direta, o GLM-5.3 deu resposta inválida em 224 de 900 questões (25\%): 80 cortadas por tamanho e as demais com texto extra além de ``Yes''/``No''. O DeepSeek deu 38 (4\%), quando começou a explicar e foi cortado. Com CausalCoT, o GLM-5.3 teve 44 raciocínios cortados por tamanho; o DeepSeek, nenhum. Todas essas respostas contam como erro.
 \end{enumerate}
 
+\subsection{Respostas inválidas}
+
+Toda resposta fora do formato contou como erro, com a mesma regra para os dois modelos. A tabela mostra quantas foram e por quê.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Modelo} & \textbf{Pergunta} & \textbf{Inválidas} & \textbf{Cortadas por tamanho} & \textbf{Com texto extra} \\
+\midrule
+GLM-5.3         & Direta    & \textbf{224 (25\%)} & 80 & 144 \\
+GLM-5.3         & CausalCoT & 44 (5\%)            & 44 & 0 \\
+DeepSeek-V4-Pro & Direta    & 38 (4\%)            & 38 & 0 \\
+DeepSeek-V4-Pro & CausalCoT & \textbf{0}          & 0  & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{GLM-5.3, pergunta direta:} às vezes escreveu ``No'' seguido de comentários (texto extra); em outras, o raciocínio interno passou do limite e a resposta foi cortada.
+\item \textbf{GLM-5.3, CausalCoT:} os 44 casos são raciocínios longos demais, que bateram no limite de 8.192 \emph{tokens} antes de chegar à resposta.
+\item \textbf{DeepSeek, pergunta direta:} começou a explicar (``Let's break this down\ldots'') e foi cortado no limite de 32 \emph{tokens}.
+\end{itemize}
+
+\textbf{Análise complementar: acerto só entre as respostas válidas.}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+& \textbf{Acerto (todas as 900)} & \textbf{Acerto só entre as válidas} \\
+\midrule
+GLM-5.3, direta            & 65,4\% & \textbf{87,1\%} (589 de 676) \\
+DeepSeek-V4-Pro, direta    & 55,3\% & 57,8\% (498 de 862) \\
+GLM-5.3, CausalCoT         & 85,6\% & \textbf{90,0\%} (770 de 856) \\
+DeepSeek-V4-Pro, CausalCoT & 84,4\% & 84,4\% (760 de 900) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Quando responde no formato pedido, o GLM-5.3 acerta muito. O que derruba o resultado dele é não obedecer ao formato. \textbf{O resultado oficial continua sendo o que conta as inválidas como erro.} Olhar só as válidas pode enganar, porque as respostas que saíram do formato podem ser justamente as das questões mais difíceis. Esta tabela é uma análise complementar, não o resultado principal.
+
 \subsection{Escolha do professor}
 
 \textbf{Critério, definido antes do experimento:} maior acerto com CausalCoT nas 900 questões; em caso de empate técnico, o modelo com mais grafos corretos.
