@@ -1,0 +1,245 @@
+% =====================================================================
+% Checkpoint 2 — Reprodução em LLMs grandes
+% Compilar:  latexmk -pdf checkpoint2.tex
+% Os números vêm de runs/test-v2 (gerados por cladder_lab.evaluation).
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+% ---------- Idioma, fontes e página ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+
+% ---------- Tabelas, listas e links ----------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=3pt,topsep=4pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+% ---------- Atalhos ----------
+\newcommand{\pend}{\textcolor{gray}{\textit{em execução}}}   % célula ainda sem resultado
+\newcommand{\pp}{\,p.p.}                                      % pontos percentuais
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{Checkpoint 2 --- Reprodução em LLMs grandes}}
+\author{Tópicos Avançados em PLN --- 2026.2}
+\date{25 de novembro de 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{center}
+\fbox{\parbox{0.92\linewidth}{\small \textbf{Versão parcial.} Os resultados do DeepSeek-V4-Pro estão completos (900 questões, nas duas formas de pergunta). Os do GLM-5.3 ainda estão sendo coletados e serão incluídos na versão final.}}
+\end{center}
+
+% =====================================================================
+\section{O que este checkpoint responde}
+% =====================================================================
+
+O CLadder é um conjunto de perguntas de \emph{sim ou não} sobre causa e efeito. Cada pergunta descreve uma pequena situação com probabilidades (por exemplo, ``fumar afeta câncer'') e pede uma conclusão. As perguntas estão divididas em três \textbf{degraus} de dificuldade, que seguem a Escada da Causalidade de Pearl:
+
+\begin{itemize}
+\item \textbf{Degrau 1 --- associação:} ``o que costuma acontecer junto?'' (correlações e probabilidades condicionais);
+\item \textbf{Degrau 2 --- intervenção:} ``o que acontece se eu \emph{forçar} uma variável?'' (efeitos causais);
+\item \textbf{Degrau 3 --- contrafactual:} ``o que \emph{teria} acontecido se tivesse sido diferente?''.
+\end{itemize}
+
+No artigo original (Jin et al., 2023), o GPT-4 acertou 62\% das perguntas. Com o \textbf{CausalCoT}, um roteiro que pede ao modelo para raciocinar em seis passos (montar o grafo causal, identificar o tipo de pergunta, escrever a fórmula, extrair os dados, deduzir e calcular), ele chegou a 70\%.
+
+\textbf{Neste checkpoint}, repetimos esse experimento com dois modelos grandes atuais e respondemos três perguntas:
+\begin{enumerate}
+\item Quanto cada modelo acerta, no total e em cada degrau?
+\item O raciocínio guiado (CausalCoT) melhora o resultado, como no artigo?
+\item Quando o modelo erra, o problema está no grafo causal que ele desenha (passo~1) ou nos passos seguintes? Para isso usamos a análise ``grafo $\times$ resposta'' proposta por Carvalho et al.
+\end{enumerate}
+
+% =====================================================================
+\section{Como o experimento foi feito}
+% =====================================================================
+
+\textbf{Perguntas.} Usamos as 900 questões de teste definidas no Checkpoint~1: 300 de cada degrau. Em cada degrau, um terço das histórias segue o \emph{senso comum} (``chuva molha a rua''), um terço o \emph{contraria} (``a rua molhada causa chuva'') e um terço usa \emph{palavras sem sentido} (``zory afeta qixy''). Assim dá para ver se o modelo raciocina de fato ou só repete o que já ``sabe'' do mundo.
+
+\textbf{Duas formas de perguntar.}
+\begin{itemize}
+\item \textbf{Direta:} o modelo recebe a pergunta e responde só ``Yes'' ou ``No''.
+\item \textbf{CausalCoT:} o modelo segue os seis passos do artigo e, numa segunda mensagem, dá a resposta final ``Yes'' ou ``No''.
+\end{itemize}
+
+\textbf{Modelos.}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lLL}
+\toprule
+ & \textbf{GLM-5.3} & \textbf{DeepSeek-V4-Pro} \\
+\midrule
+Como foi acessado & API da Z.ai & API da DeepSeek \\
+Tamanho & 753 bilhões de parâmetros ($\sim$40 bi ativos por vez) & 1,6 trilhão ($\sim$49 bi ativos por vez) \\
+Aleatoriedade & desligada (temperatura 0) & desligada (temperatura 0) \\
+``Pensa'' antes de responder? & \textbf{sim}, no nível mais baixo --- a API não permite desligar & não \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Como contamos acertos.} Uma resposta só vale se for exatamente ``Yes'' ou ``No''. Se o modelo escreve outra coisa, é cortado por exceder o limite de texto ou se recusa a responder, contamos como \textbf{erro}. A regra é a mesma para os dois modelos, para que nenhum seja favorecido.
+
+\textbf{Como avaliamos o grafo.} No passo~1 do CausalCoT o modelo desenha o \textbf{grafo causal}: quais variáveis existem e quem causa quem (setas). Comparamos esse grafo com o grafo verdadeiro da questão. Ele só é considerado \textbf{correto} se tiver exatamente as mesmas variáveis e as mesmas setas, na mesma direção.
+
+% =====================================================================
+\section{Resultados}
+% =====================================================================
+
+\subsection{Quanto cada modelo acerta}
+
+\textit{Como ler:} cada número é a porcentagem de acertos. ``Geral'' considera as 900 questões; as demais colunas mostram o mesmo resultado separado por degrau ou por tipo de história. Para comparação, as duas últimas linhas trazem os números do GPT-4 no artigo original.
+
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & & & \multicolumn{3}{c}{\textbf{Por degrau}} & \multicolumn{3}{c}{\textbf{Por tipo de história}} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\textbf{Modelo} & \textbf{Pergunta} & \textbf{Questões} & \textbf{Geral} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{Senso c.} & \textbf{Sem sent.} & \textbf{Contra s.c.} \\
+\midrule
+DeepSeek-V4-Pro & Direta    & 900 & 55,3 & 45,7 & 68,0 & 52,3 & 59,7 & 52,7 & 53,7 \\
+DeepSeek-V4-Pro & CausalCoT & 900 & \textbf{84,4} & 96,7 & 87,0 & 69,7 & 83,7 & 83,7 & 86,0 \\
+GLM-5.3 & Direta    & & \pend & & & & & & \\
+GLM-5.3 & CausalCoT & & \pend & & & & & & \\
+\midrule
+GPT-4 (artigo) & Direta    & 10.112 & 62,0 & 63,0 & 62,8 & 60,6 & 62,3 & 63,1 & 60,5 \\
+GPT-4 (artigo) & CausalCoT & 10.112 & 70,4 & 83,4 & 67,5 & 62,1 & 69,3 & 71,6 & 70,1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Margem de erro.} Com 900 questões, cada porcentagem geral tem margem de erro de cerca de $\pm$2 a $\pm$3\pp{} (intervalo de confiança de 95\%). Nas colunas por degrau ou por tipo de história, que usam 300 questões cada, a margem sobe para cerca de $\pm$4 a $\pm$6\pp{} Diferenças menores que isso não devem ser lidas como reais.
+
+\subsection{O grafo causal desenhado pelo modelo}
+
+\textit{Como ler:} ``Avaliáveis'' são os grafos que nosso leitor automático conseguiu interpretar. ``Corretos'' são os que ficaram idênticos ao grafo verdadeiro. As demais colunas medem o quanto os grafos se parecem com o verdadeiro: o \textbf{F1} vai de 0 a 100 (100 = perfeito); \textbf{SHD} e \textbf{SID} contam diferenças em relação ao grafo verdadeiro (0 = nenhuma). A última coluna mede se o modelo identificou corretamente o \emph{tipo} de pergunta (passo~2), também de 0 a 100.
+
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Modelo} & \textbf{Avaliáveis} & \textbf{Corretos} & \textbf{F1 variáveis} & \textbf{F1 setas} & \textbf{SHD} & \textbf{SID} & \textbf{F1 tipo de pergunta} \\
+\midrule
+DeepSeek-V4-Pro & 759 de 900 & 754 & 100,0 & 99,9 & 0,007 & 0,00 & 67,1 \\
+GLM-5.3 & \pend & & & & & & \\
+\midrule
+GPT-4 + CausalCoT (artigo) & --- & --- & 99,3 & 97,0 & --- & --- & 50,7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small Os 141 grafos não avaliáveis do DeepSeek foram escritos num formato que o leitor automático não reconheceu. Isso \emph{não} significa que estejam errados, apenas que não puderam ser conferidos.}
+
+\subsection{Grafo certo, resposta certa? (análise de Carvalho et al.)}
+
+\textit{Como ler:} cruzamos duas perguntas --- o grafo está certo? a resposta final está certa? --- e contamos quantas questões caem em cada combinação. Duas casas são especialmente informativas:
+\begin{itemize}
+\item \textbf{grafo errado, resposta certa:} o modelo acertou ``pelos motivos errados'' (por sorte ou por atalho);
+\item \textbf{grafo certo, resposta errada:} o modelo entendeu a estrutura causal, mas errou depois, na fórmula, nos dados ou na conta.
+\end{itemize}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+& \multicolumn{2}{c}{\textbf{Grafo certo}} & \multicolumn{2}{c}{\textbf{Grafo errado}} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Modelo} & \textbf{Resp. certa} & \textbf{Resp. errada} & \textbf{Resp. certa} & \textbf{Resp. errada} & \textbf{Não avaliável} \\
+\midrule
+DeepSeek-V4-Pro & 640 & \textbf{114} & 0 & 5 & 141 (120 com resposta certa) \\
+GLM-5.3 & \pend & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{O que os resultados do DeepSeek-V4-Pro mostram}
+
+\begin{enumerate}
+\item \textbf{Raciocinar em passos ajuda muito.} O acerto sobe de 55,3\% (pergunta direta) para 84,4\% (CausalCoT): 29\pp{} a mais, muito acima da margem de erro. No artigo, o mesmo roteiro deu ao GPT-4 um ganho de 8,4\pp
+
+\item \textbf{Quanto mais alto o degrau, mais difícil.} Com CausalCoT, o acerto cai de 96,7\% (associação) para 87,0\% (intervenção) e 69,7\% (contrafactual). É o mesmo padrão que o artigo encontrou com o GPT-4.
+
+\item \textbf{O senso comum não parece estar ajudando nem atrapalhando.} Com CausalCoT, o acerto é praticamente o mesmo em histórias de senso comum (83,7\%), contrárias a ele (86,0\%) e sem sentido (83,7\%); as diferenças estão dentro da margem de erro. Para este modelo e esta forma de pergunta, os dados \emph{não} apoiam a hipótese~H2 (dependência do vocabulário de senso comum).
+
+\item \textbf{O erro aparece depois do grafo, não no grafo.} Dos 759 grafos conferidos, 754 estavam corretos. Mesmo assim, em 114 desses casos a resposta final saiu errada. Ou seja: o modelo entende quem causa quem, mas tropeça nos passos seguintes. Carvalho et al. chamam isso de ``gargalo pós-grafo''. Não houve nenhum caso de acerto com grafo errado entre os grafos conferidos.
+
+\item \textbf{Alguns tipos de pergunta continuam difíceis.} Os piores resultados com CausalCoT foram em \textit{viés de colisor} (40,9\%), efeito no grupo tratado, ATT (53,6\%) e \textit{ajuste pela porta dos fundos} (61,4\%).
+
+\item \textbf{Na pergunta direta, o modelo às vezes não obedece ao formato.} Em 38 das 900 questões (4,2\%), em vez de responder ``Yes'' ou ``No'', o DeepSeek começou a explicar (``Let's break this down\ldots'') e foi cortado. Essas respostas contam como erro, o que explica parte do resultado baixo na forma direta.
+\end{enumerate}
+
+\subsection{Primeira análise do GLM-5.3 (preliminar)}
+
+\begin{center}
+\fbox{\parbox{0.92\linewidth}{\small \textit{Análise preliminar, feita com as 668 questões que o GLM-5.3 já tinha respondido nas duas formas. Para a comparação ser justa, o DeepSeek aparece \textbf{nas mesmas 668 questões}. Os degraus estão equilibrados (211 a 229 questões cada), mas as histórias sem sentido ainda estão sub-representadas (68 de 668). Os números finais podem mudar.}}}
+\end{center}
+
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & & \multicolumn{3}{c}{\textbf{CausalCoT por degrau}} & \multicolumn{2}{c}{\textbf{Grafos}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+\textbf{Modelo (mesmas 668 questões)} & \textbf{Direta} & \textbf{CausalCoT} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{Conferidos} & \textbf{Corretos} \\
+\midrule
+GLM-5.3         & 67,4 & \textbf{87,7} & 96,1 & 93,4 & 72,5 & 401 & 400 \\
+DeepSeek-V4-Pro & 55,2 & 84,6 & 97,4 & 86,0 & 69,2 & 530 & 525 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O que já dá para observar:
+\begin{enumerate}
+\item \textbf{Com CausalCoT, o GLM-5.3 acerta um pouco mais} (87,7\% contra 84,6\%). A diferença de 3\pp{} está perto da margem de erro, então ainda não dá para afirmar que um modelo é melhor que o outro. A maior vantagem do GLM está no degrau~2 (intervenção): 93,4\% contra 86,0\%.
+\item \textbf{Na pergunta direta, o GLM-5.3 acerta bem mais} (67,4\% contra 55,2\%). Aqui entra o cuidado da Seção~4: o GLM ``pensa'' antes de responder mesmo na pergunta direta, e o DeepSeek não.
+\item \textbf{O GLM-5.3 erra mais o formato na pergunta direta.} Em 143 das 668 questões (21\%) a resposta não foi só ``Yes'' ou ``No'': 38 foram cortadas por tamanho e as outras vieram com texto extra (por exemplo, ``No'' seguido de comentários). Essas respostas contam como erro. Se ele seguisse o formato, o acerto na forma direta provavelmente seria ainda maior.
+\item \textbf{O mesmo padrão de ``gargalo pós-grafo''.} Dos 401 grafos do GLM que conseguimos conferir, 400 estavam corretos, mas 37 desses casos tiveram resposta final errada. Só houve 1 caso de resposta certa com grafo errado.
+\item \textbf{O leitor automático confere menos grafos do GLM-5.3} (60\%, contra 79\% do DeepSeek), porque o GLM escreve o grafo em formatos mais variados. As métricas de grafo do GLM valem, portanto, para um subconjunto menor.
+\item \textbf{Também identifica melhor o tipo de pergunta} (F1 de 74,7 contra 69,0) e tem as mesmas dificuldades: viés de colisor (55,6\%) e efeitos indiretos (NIE, 56,8\%) são os tipos com menos acerto.
+\end{enumerate}
+
+% =====================================================================
+\section{Cuidados ao comparar com o artigo}
+% =====================================================================
+
+Os números acima \emph{não} são diretamente comparáveis aos do artigo, por três motivos:
+\begin{itemize}
+\item \textbf{Conjunto de perguntas:} usamos 900 questões sem repetições e equilibradas por degrau e tipo de história. O artigo usou todas as 10.112, com outra proporção de tipos de pergunta.
+\item \textbf{Modelos:} o artigo avaliou o GPT-4 (2023); nós avaliamos modelos de 2026, que podem ter sido treinados com mais exemplos desse tipo de problema.
+\item \textbf{``Pensar'' antes de responder:} o GLM-5.3 sempre raciocina internamente antes de dar a resposta, até na pergunta direta, porque a API não permite desligar isso. O DeepSeek (configurado sem esse recurso) e o GPT-4 do artigo não fazem isso. Na comparação entre os dois modelos, isso dá uma vantagem potencial ao GLM-5.3.
+\end{itemize}
+
+% =====================================================================
+\section{Como garantimos que o experimento pode ser repetido}
+% =====================================================================
+
+\begin{itemize}
+\item \textbf{Tudo registrado:} cada pergunta enviada e cada resposta recebida estão guardadas na íntegra, com data, tamanho e custo. Antes de começar, o código, os prompts e as configurações foram ``congelados'' com uma impressão digital (SHA-256); se algo mudar, a execução não continua.
+\item \textbf{Controle de gastos:} antes de cada chamada, o sistema separa o valor máximo que ela pode custar e não deixa o total passar do limite aprovado. Nada é reenviado automaticamente.
+\item \textbf{Um imprevisto do GLM-5.3:} pedimos à API que limitasse o tamanho das respostas, mas o GLM-5.3 não respeita esse limite para o raciocínio interno. Numa pergunta direta limitada a 4.096 unidades de texto (\emph{tokens}), ele devolveu 4.982. Isso fez o custo real passar do valor reservado, e o sistema interrompeu a execução por segurança. Aumentamos a margem reservada para esse modelo, sem mudar nenhuma pergunta, e recomeçamos do zero. A tentativa interrompida (756 avaliações, US\$~1,67) foi guardada como registro.
+\item \textbf{Limpeza de respostas:} às vezes o GLM-5.3 deixa ``vazar'' marcações internas no texto (como \texttt{<|assistant|>} logo depois de ``No''). Essas marcações são removidas antes da correção; a resposta original fica guardada. A regra foi definida num teste preliminar com 36 questões de \emph{outro} conjunto (validação), antes de olharmos o teste.
+\item \textbf{Limite do determinismo:} mesmo com a aleatoriedade desligada, os serviços não garantem respostas idênticas em todas as execuções.
+\end{itemize}
+
+% =====================================================================
+\section*{Referências}
+% =====================================================================
+{\small
+Jin, Z. et al. (2023). \textit{CLadder: Assessing Causal Reasoning in Language Models}. NeurIPS.\\[2pt]
+Carvalho et al. \textit{Toward Explanations for Causal Reasoning in LLMs: Extending CLadder with Robust Graph-Extraction Evaluation}. UNIFOR.
+}
+
+\end{document}
