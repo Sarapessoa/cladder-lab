@@ -3,6 +3,8 @@
 import argparse
 import json
 import os
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import Counter
 from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
@@ -189,13 +191,14 @@ def checked_results(run_dir, plan, finishes):
     return results
 
 
-def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport=http_call):
+def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport=http_call, workers=1):
     plan, inputs = load_plan(root, run_dir)
     budget = load_authorization(run_dir, plan)
     selected = set(providers or plan["settings"]["providers"])
     require(selected and selected <= set(plan["settings"]["providers"]), "Provedor não autorizado")
     require(all(keys.get(p, "").strip() for p in selected), "Credenciais necessárias não fornecidas")
     require(max_jobs is None or type(max_jobs) is int and max_jobs > 0, "max_jobs deve ser positivo")
+    require(type(workers) is int and 1 <= workers <= 16, "workers deve estar entre 1 e 16")
     lock = run_dir / "run.lock"
     descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     try:
@@ -205,11 +208,16 @@ def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport
         results = checked_results(run_dir, plan, ledger.finishes)
         completed = {r["job_id"] for r in results}
         models, templates = {m["provider"]: m for m in plan["models"]}, load_templates(root)
-        added = 0
-        for job in plan["jobs"]:
+        pending = [j for j in plan["jobs"] if j["provider"] in selected and j["job_id"] not in completed]
+        if max_jobs is not None:
+            pending = pending[:max_jobs]
+        stop, record_lock, state = threading.Event(), threading.Lock(), {"added": 0}
+
+        def execute(job):
+            # Depois de qualquer falha, nenhuma avaliação nova começa; as em andamento terminam e são gravadas.
+            if stop.is_set():
+                return None
             provider, condition, job_id = job["provider"], job["condition"], job["job_id"]
-            if provider not in selected or job_id in completed:
-                continue
             messages = initial_messages(inputs[job["question_id"]], condition, templates)
             stage = "direct" if condition == "direct" else "reasoning"
             limits = output_limits(plan["settings"], provider)
@@ -223,13 +231,38 @@ def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport
                 messages += [{"role": "assistant", "content": first["text"]}, {"role": "user", "content": templates["final"].strip()}]
                 final = ledger.call(models[provider], job_id + "/final", messages, limits["final"], keys[provider])
                 result.update(final=final, reasoning=first)
-            append_event(run_dir / "results.jsonl", result)
-            completed.add(job_id)
-            added += 1
-            if added % 20 == 0 or len(completed) == len(plan["jobs"]):
-                print(f"Concluídas {len(completed)}/{len(plan['jobs'])}; custo estimado US$ {usd(ledger.known)}", flush=True)
-            if max_jobs is not None and added >= max_jobs:
-                break
+            return result
+
+        def record(result):
+            with record_lock:
+                append_event(run_dir / "results.jsonl", result)
+                completed.add(result["job_id"])
+                state["added"] += 1
+                if state["added"] % 20 == 0 or len(completed) == len(plan["jobs"]):
+                    print(f"Concluídas {len(completed)}/{len(plan['jobs'])}; custo estimado US$ {usd(ledger.known)}", flush=True)
+
+        if workers == 1:
+            for job in pending:
+                record(execute(job))
+        else:
+            errors = []
+            pools = {provider: ThreadPoolExecutor(max_workers=workers) for provider in selected}
+            try:
+                futures = [pools[job["provider"]].submit(execute, job) for job in pending]
+                for future in as_completed(futures):
+                    try:
+                        result = future.result()
+                    except Exception as error:
+                        stop.set()
+                        errors.append(error)
+                        continue
+                    if result is not None:
+                        record(result)
+            finally:
+                for pool in pools.values():
+                    pool.shutdown(wait=True)
+            if errors:
+                raise errors[0]
         return {"evaluations_completed": len(completed), "evaluations_planned": len(plan["jobs"]),
                 "is_complete": len(completed) == len(plan["jobs"]), "estimated_cost_usd": usd(ledger.known),
                 "unknown_cost_reserve_usd": usd(ledger.unknown)}
@@ -347,6 +380,7 @@ def main():
     parser.add_argument("--authorization-note")
     parser.add_argument("--provider", choices=PROVIDERS, action="append")
     parser.add_argument("--max-jobs", type=int)
+    parser.add_argument("--workers", type=int, default=1, help="Chamadas simultâneas por provedor (não altera requisições nem custo)")
     parser.add_argument("--zai-key-file", type=Path)
     parser.add_argument("--deepseek-key-file", type=Path)
     args = parser.parse_args()
@@ -359,7 +393,7 @@ def main():
         output = authorize(ROOT, args.run_dir, args.budget_usd, args.authorization_note)
     elif args.command == "run":
         keys = {p: read_key(getattr(args, p + "_key_file"), p.upper() + "_API_KEY") for p in PROVIDERS}
-        output = run_evaluation(ROOT, args.run_dir, keys, args.provider, args.max_jobs)
+        output = run_evaluation(ROOT, args.run_dir, keys, args.provider, args.max_jobs, workers=args.workers)
     else:
         output = report_evaluation(ROOT, args.run_dir)
     print(json.dumps(output, ensure_ascii=False, indent=2))

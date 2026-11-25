@@ -1,5 +1,6 @@
 import json
 import shutil
+import time
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +9,7 @@ from cladder_lab.dataset import digest, read_jsonl, write_json, write_jsonl
 from cladder_lab.evaluation import (authorize, load_plan, output_limits, plan_evaluation, report_evaluation,
                                     run_evaluation, score_v3, write_annotation_template)
 from cladder_lab.execution import CallLedger
-from cladder_lab.experiment import initial_messages, load_templates
+from cladder_lab.experiment import initial_messages, ledger_state, load_templates
 from cladder_lab.providers import ProviderError
 from tests.test_experiment import fixture_response
 
@@ -83,6 +84,60 @@ class EvaluationTests(unittest.TestCase):
         self.assertNotIn("fixture-not-a-secret", (self.directory / "calls.jsonl").read_text())
         self.assertEqual(read_jsonl(self.directory / "annotation-template.jsonl"), [])
         self.assertFalse((self.directory / "run.lock").exists())
+
+    def slow_transport(self, model, payload, key, timeout):
+        time.sleep(0.005)
+        return self.transport(model, payload, key, timeout)
+
+    def test_parallel_workers_complete_same_jobs_without_duplicate_calls(self):
+        self.approve_fixture()
+        output = run_evaluation(self.root, self.directory, self.keys, max_jobs=40, transport=self.slow_transport, workers=4)
+        self.assertEqual(output["evaluations_completed"], 40)
+        starts, finishes, known, unknown = ledger_state(self.directory / "calls.jsonl")
+        self.assertEqual(len(starts), len(self.calls))
+        self.assertEqual(len(starts), len(finishes))
+        self.assertEqual(unknown, 0)
+        results = read_jsonl(self.directory / "results.jsonl")
+        self.assertEqual({r["job_id"] for r in results}, {j["job_id"] for j in self.plan["jobs"][:40]})
+        report = report_evaluation(self.root, self.directory)
+        self.assertEqual(report["evaluations_completed"], 40)
+        again = run_evaluation(self.root, self.directory, self.keys, max_jobs=40, transport=self.slow_transport, workers=4)
+        self.assertEqual(again["evaluations_completed"], 80)
+
+    def test_parallel_workers_never_exceed_ceiling(self):
+        self.approve_fixture("0.3")
+        with self.assertRaisesRegex(ValueError, "Orçamento insuficiente"):
+            run_evaluation(self.root, self.directory, self.keys, transport=self.slow_transport, workers=8)
+        starts, finishes, known, unknown = ledger_state(self.directory / "calls.jsonl")
+        self.assertEqual(len(starts), len(finishes))
+        self.assertLessEqual(known + unknown, 300_000)
+        # Reconstituir, pela ordem do histórico, gasto + reservas em andamento: nunca acima do teto.
+        exposure, peak, reserved = 0, 0, {}
+        for event in read_jsonl(self.directory / "calls.jsonl"):
+            if event["event"] == "started":
+                reserved[event["call_id"]] = event["reserved_micro_usd"]
+                exposure += event["reserved_micro_usd"]
+            else:
+                exposure += (event["cost_micro_usd"] or reserved[event["call_id"]]) - reserved[event["call_id"]]
+            peak = max(peak, exposure)
+        self.assertLessEqual(peak, 300_000)
+
+    def test_parallel_failure_stops_new_work_and_keeps_reservation(self):
+        self.approve_fixture()
+        seen = []
+        def flaky(model, payload, key, timeout):
+            seen.append(1)
+            if len(seen) == 10:
+                raise ProviderError({"kind": "timeout"})
+            return self.slow_transport(model, payload, key, timeout)
+        with self.assertRaises(RuntimeError):
+            run_evaluation(self.root, self.directory, self.keys, transport=flaky, workers=4)
+        starts, finishes, known, unknown = ledger_state(self.directory / "calls.jsonl")
+        self.assertEqual(len(starts), len(finishes))
+        self.assertGreater(unknown, 0)
+        self.assertLess(len(seen), 60)
+        with self.assertRaisesRegex(ValueError, "indeterminado"):
+            run_evaluation(self.root, self.directory, self.keys, transport=flaky, workers=4)
 
     def test_shared_ceiling_rejects_second_provider_before_network(self):
         budget = self.approve_fixture("0.004")

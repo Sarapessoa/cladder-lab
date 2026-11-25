@@ -15,6 +15,9 @@ from .providers import NoRedirect, ProviderError, micro_cost, reserve_cost  # no
 
 
 ZAI_ENDPOINT = "https://api.z.ai/api/paas/v4/chat/completions"
+# Tokens do template de chat do GLM que às vezes vazam no conteúdo (observado no piloto de validação).
+# São removidos do texto visível; a resposta bruta permanece intacta em calls.jsonl.
+ZAI_SPECIAL_TOKENS = re.compile(r"<\|(?:assistant|user|system|observation|endoftext)\|>")
 
 
 def build_payload(model, messages, max_tokens):
@@ -47,8 +50,9 @@ def normalize_response(provider, raw, prices):
     choices = raw.get("choices", [])
     require(len(choices) == 1, "Esperada uma única resposta GLM")
     message = choices[0]["message"]
-    text = message.get("content") or ""
-    require(isinstance(text, str), "Resposta GLM não textual")
+    original = message.get("content") or ""
+    require(isinstance(original, str), "Resposta GLM não textual")
+    text = ZAI_SPECIAL_TOKENS.sub("", original).strip()
     require(not message.get("tool_calls"), "Chamada inesperada de ferramenta")
     # Raciocínio oculto é preservado para auditoria, mas não entra no parser nem na conversa seguinte.
     hidden = message.get("reasoning_content") or ""
@@ -60,7 +64,8 @@ def normalize_response(provider, raw, prices):
             "response_id": raw.get("id"), "model_returned": raw.get("model"),
             "system_fingerprint": raw.get("system_fingerprint"),
             "input_tokens": base, "output_tokens": output, "cached_input_tokens": cached,
-            "cache_write_tokens": 0, "hidden_reasoning": hidden, "estimated_cost_micro_usd": micro_cost(terms)}
+            "cache_write_tokens": 0, "hidden_reasoning": hidden,
+            "removed_special_tokens": len(ZAI_SPECIAL_TOKENS.findall(original)), "estimated_cost_micro_usd": micro_cost(terms)}
 
 
 def http_call(model, payload, key, timeout=180):

@@ -51,6 +51,12 @@ class ZaiProviderTests(unittest.TestCase):
         raw["choices"][0]["message"]["reasoning_content"] = "cut"
         self.assertFalse(normalize_response("zai", raw, self.prices["zai"])["complete"])
 
+    def test_leaked_template_tokens_are_removed_from_visible_text(self):
+        output = normalize_response("zai", fixture_response(self.glm, text="No<|assistant|>"), self.prices["zai"])
+        self.assertEqual(output["text"], "No")
+        self.assertEqual(output["removed_special_tokens"], 1)
+        self.assertTrue(output["complete"])
+
     def test_sensitive_stop_is_refusal(self):
         raw = fixture_response(self.glm)
         raw["choices"][0]["finish_reason"] = "sensitive"

@@ -2,8 +2,13 @@
 
 O piloto permanece intacto. A avaliação final evita reler milhares de respostas
 brutas a cada chamada; a retomada reconstrói o estado do mesmo JSONL auditável.
+
+Chamadas simultâneas (várias threads) são permitidas: reserva, registro e baixa
+acontecem sob uma trava interna; só a requisição HTTP fica fora dela. Reservas em
+andamento contam para o teto, então a soma nunca o ultrapassa.
 """
 
+import threading
 import time
 
 from .dataset import digest, json_bytes, require
@@ -21,6 +26,7 @@ class CallLedger:
         self.budget = money_micro(budget["budget_usd"])
         self.authorization_sha256 = digest(json_bytes(budget))
         self.starts, self.finishes, self.known, self.unknown = ledger_state(self.path)
+        self.in_flight, self.lock = 0, threading.Lock()
         models = {m["provider"]: m for m in plan["models"]}
         jobs = {j["job_id"]: j for j in plan["jobs"]}
         for call_id, event in self.starts.items():
@@ -40,25 +46,28 @@ class CallLedger:
 
     def call(self, model, call_id, messages, max_tokens, key):
         require(model["provider"] in self.settings["providers"], "Provedor não autorizado")
-        require(self.unknown == 0, "Chamada com resultado/custo indeterminado; revisar antes de continuar")
         payload = build_payload(model, messages, max_tokens)
         fingerprint = digest(json_bytes(payload))
-        if call_id in self.starts:
-            require(self.starts[call_id]["request_sha256"] == fingerprint, "Retomada com solicitação diferente")
-            previous = self.finishes[call_id]["normalized"]
-            self.validate_response(model, previous, self.starts[call_id]["reserved_micro_usd"])
-            return previous
         prices = self.settings["pricing_usd_per_million"][model["provider"]]
-        reserved = reserve_cost(messages, max_tokens, prices)
-        require(self.known + self.unknown + reserved <= self.budget,
-                "Orçamento insuficiente para reservar a próxima chamada; execução interrompida")
-        started = {"event": "started", "call_id": call_id, "at_utc": now(),
-                   "plan_sha256": self.plan["plan_sha256"], "authorization_sha256": self.authorization_sha256,
-                   "provider": model["provider"], "model_requested": model["model"],
-                   "request_sha256": fingerprint, "request": payload, "reserved_micro_usd": reserved}
-        append_event(self.path, started)
-        self.starts[call_id] = started
-        self.unknown += reserved
+        with self.lock:
+            # unknown = chamadas com resultado indeterminado (falhas); bloqueia novas chamadas.
+            require(self.unknown == 0, "Chamada com resultado/custo indeterminado; revisar antes de continuar")
+            if call_id in self.starts:
+                require(self.starts[call_id]["request_sha256"] == fingerprint, "Retomada com solicitação diferente")
+                require(call_id in self.finishes, "Chamada já em andamento; não repetir")
+                previous = self.finishes[call_id]["normalized"]
+                self.validate_response(model, previous, self.starts[call_id]["reserved_micro_usd"])
+                return previous
+            reserved = reserve_cost(messages, max_tokens, prices)
+            require(self.known + self.unknown + self.in_flight + reserved <= self.budget,
+                    "Orçamento insuficiente para reservar a próxima chamada; execução interrompida")
+            started = {"event": "started", "call_id": call_id, "at_utc": now(),
+                       "plan_sha256": self.plan["plan_sha256"], "authorization_sha256": self.authorization_sha256,
+                       "provider": model["provider"], "model_requested": model["model"],
+                       "request_sha256": fingerprint, "request": payload, "reserved_micro_usd": reserved}
+            append_event(self.path, started)
+            self.starts[call_id] = started
+            self.in_flight += reserved
         start, raw = time.monotonic(), None
         try:
             raw, headers = self.transport(model, payload, key, self.settings["http_timeout_seconds"])
@@ -69,17 +78,21 @@ class CallLedger:
             event = {"event": "finished", "call_id": call_id, "at_utc": now(),
                      "duration_seconds": round(time.monotonic() - start, 3), "raw_response": raw,
                      "error": details, "cost_micro_usd": None}
-            append_event(self.path, event)
-            self.finishes[call_id] = event
+            with self.lock:
+                append_event(self.path, event)
+                self.finishes[call_id] = event
+                self.in_flight -= reserved
+                self.unknown += reserved
             raise RuntimeError(f"Chamada {call_id} falhou; reserva mantida, sem retry automático") from None
         event = {"event": "finished", "call_id": call_id, "at_utc": now(),
                  "duration_seconds": round(time.monotonic() - start, 3), "raw_response": raw,
                  "response_headers": headers, "normalized": normalized,
                  "cost_micro_usd": normalized["estimated_cost_micro_usd"]}
-        append_event(self.path, event)
-        self.finishes[call_id] = event
-        self.unknown -= reserved
-        self.known += event["cost_micro_usd"]
+        with self.lock:
+            append_event(self.path, event)
+            self.finishes[call_id] = event
+            self.in_flight -= reserved
+            self.known += event["cost_micro_usd"]
         self.validate_response(model, normalized, reserved)
         return normalized
 

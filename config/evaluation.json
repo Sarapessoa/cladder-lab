@@ -24,7 +24,7 @@
     }
   },
   "max_output_tokens_note": "GLM-5.3 always reasons; max_tokens is assumed to cover hidden reasoning plus answer (not stated by Z.ai)",
-  "http_timeout_seconds": 180,
+  "http_timeout_seconds": 600,
   "pricing_checked_on": {
     "zai": "2026-11-25",
     "deepseek": "2026-11-03"
