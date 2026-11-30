@@ -26,7 +26,8 @@ O modelo é restrito: é preciso aceitar a licença no Hugging Face e fazer logi
 
 **Máquinas:**
 
-- **RTX 3050 Laptop (6 GB):** treino QLoRA em NF4. O `bitsandbytes` exige CUDA, então o treino só roda aqui. O teste curto de treino ainda precisa confirmar o uso de memória.
+- **RTX 3050 Laptop (6 GB):** não comporta o treino do Gemma 3 4B. O teste curto exigiu 9,9 GB, e na placa de 6 GB o treino usa a RAM compartilhada e levaria dias.
+- **RunPod, RTX 4090 (24 GB), alugada por hora:** treino QLoRA em NF4 e avaliações do aluno, usados em 29/11/2026. O treino completo leva 48 min. As duas avaliações levam 45 min com `student_baseline --backend vllm`, com vLLM 0.11.0 num ambiente separado e `transformers` 4.57.3. O adaptador é incorporado aos pesos BF16 antes da inferência. Detalhes e resultados em [estado do projeto](estado-do-projeto.md).
 - **MacBook Pro M4 Pro (24 GB de memória unificada):** inferência em bf16 pela GPU do Mac (MPS), sem quantização. Serve para testar prompts e para as avaliações que não envolvem treino. Como o motor e a precisão diferem da GPU NVIDIA, cada resultado deve registrar em que máquina rodou, e comparações entre variantes do aluno devem usar a mesma máquina.
 
 **Teste de carregamento no Mac (26/11/2026):** revisão `093f9f38…` baixada para `.cache/huggingface` (8,6 GB, SHA-256 dos pesos conferido). `AutoModelForCausalLM` carrega o modelo como `Gemma3ForConditionalGeneration` com 4.300.079.472 parâmetros, em bf16 no MPS, em cerca de 15 s. Com o prompt direto, decodificação gulosa e três questões do piloto, o modelo respondeu "Yes"/"No" no formato pedido, em cerca de 1 s por questão após a primeira. Ambiente: Python 3.11, `torch` 2.9.1, `transformers` 4.57.3, `accelerate` 1.12.0. No modo offline (`HF_HUB_OFFLINE=1`), o tokenizador do `transformers` 4.57.3 falha ao tentar consultar o Hub; usar `local_files_only=True` sem essa variável.

@@ -1,10 +1,17 @@
 # Estado do projeto
 
-Atualizado em 25/11/2026.
+Atualizado em 29/11/2026.
 
 - **Etapa 1 concluída:** 4.779 questões de treino, 180 de validação e 900 de teste, com grupos história–grafo disjuntos. Estatísticas e hashes publicados. Falta preencher os integrantes e finalizar a apresentação do checkpoint de uma página.
 - **Etapa 2 concluída (avaliação automática):** avaliação dos 900 itens de teste em 25/11/2026 (`runs/test-v2`, 3.600 avaliações, US$ 10,58). Com CausalCoT: GLM-5.3 85,6% e DeepSeek-V4-Pro 84,4%, sem diferença significativa (McNemar, p = 0,47). Resultados, comparação com o artigo e escolha do professor em [checkpoint2.md](checkpoint2.md), [checkpoint2.pdf](checkpoint2.pdf) e [slides](checkpoint2-slides.pdf). Faltam as análises manuais (amostra de 100 erros e passos intermediários). O piloto de validação usou GPT-5.4 e DeepSeek-V4-Pro (36 questões); o GLM-5.3 teve piloto próprio (`runs/glm-pilot`, US$ 0,31). A tentativa interrompida (`runs/test`, US$ 1,67) foi preservada.
-- **Etapa 3 parcial:** dados originais preparados, filtros das três variantes implementados e teste técnico QLoRA concluído. O treino completo foi interrompido após 13/571 atualizações, sem checkpoint. O aluno passou a ser o Gemma 3 4B Instruct, ainda sem teste curto na GPU. Faltam aceitar a licença no Hugging Face e rodar o teste curto, além do gerador de racionais do professor, dos treinos completos e da inferência/avaliação local do aluno.
+- **Etapa 3 parcial:** dados originais preparados e filtros das três variantes implementados. Em 29/11/2026, o Gemma 3 4B Instruct passou no teste curto e concluiu o treino completo da variante `original` (571/571 atualizações, 48 min numa RTX 4090 alugada no RunPod, perda final 0,067). O pico de memória foi de 9,9 GB, acima dos 6 GB da RTX 3050 Laptop; nessa placa o treino usa a RAM compartilhada e levaria dias. O aluno sem treino e o treinado foram avaliados nas 900 questões de teste, na mesma máquina e com o mesmo protocolo da etapa 2 (vLLM, decodificação gulosa):
+
+  | Aluno | Pergunta direta | CausalCoT |
+  |---|---|---|
+  | Gemma 3 4B sem treino (`runs/student-base-4b`) | 49,4% | 50,2% |
+  | Gemma 3 4B treinado, variante `original` (`runs/student-original-4b`) | 50,2% | **57,4%** |
+
+  Sempre responder "Yes" dá 51,3%. O ganho com CausalCoT é significativo (McNemar exato, p = 0,003); na pergunta direta, não (p = 0,83). O treinado acerta o grafo em 522/900 questões (sem treino: 61) e o tipo de consulta em 467/900 (sem treino: 91). Em 85 questões (9%), ele repete passos ("Step90, Step91…") até o limite de 4.096 tokens, e essas questões contam como erro. Os artefatos estão fora do Git, em `runs/runpod-gemma3-4b/`. Faltam o gerador de racionais do professor, o treino e a avaliação das três variantes do professor e o aluno pequeno de referência pedido pela professora.
 - **Etapa 4 planejada:** perturbações controladas e probing para H1/H2. Anotações de pelo menos 100 erros, experimentos, artigo e slides ainda pendentes.
 
 ## Decisões vigentes
@@ -13,7 +20,9 @@ Atualizado em 25/11/2026.
 - **Professor: DeepSeek-V4-Pro.** Empate técnico com o GLM-5.3 no CausalCoT (p = 0,47), desfeito pelo critério prévio de mais grafos corretos (754 contra 603). `config/models.json` não foi alterado, porque está congelado no plano da avaliação.
 - A especificação anuncia quatro prompts, mas descreve apenas dois. As condições adicionais precisam de esclarecimento com a professora.
 - Gasto com APIs até 25/11/2026: piloto original US$ 0,55; piloto do GLM-5.3 US$ 0,31; tentativa interrompida US$ 1,67; avaliação do teste US$ 10,58. Novas chamadas pagas, como a geração de racionais do professor, exigem um teto específico.
-- A linha de base deve começar do modelo original; não há checkpoint do treino interrompido para retomar.
+- Aluguel de GPU (RunPod, RTX 4090, US$ 0,89/h) em 29/11/2026: treino da variante `original` US$ 0,85; as duas avaliações do aluno US$ 1,41.
+- Treinos e avaliações do aluno precisam de GPU NVIDIA com 16 GB ou mais e suporte a BF16. Para avaliar, usar `student_baseline --backend vllm`: com `transformers.generate`, a GPU ficou em cerca de 10% de uso e a avaliação levaria horas. Comparações entre variantes do aluno devem usar a mesma máquina e o mesmo backend.
+- O template do Gemma termina cada resposta com `<end_of_turn>` seguido de `\n`, e o treino supervisiona esse `\n`. Isso explica a perda inicial alta nas respostas "Yes/No". O efeito prático é pequeno, porque a geração para no `<end_of_turn>`. Mascarar esse token mudaria o protocolo; a decisão está pendente.
 - Orientação da professora (25/11/2026): rodar a menor versão do aluno, com o mesmo prompt, como referência de modelo fraco. Detalhes em [proximas-fases.md](proximas-fases.md).
 
 Relatórios antigos registram o estado de suas execuções. Para instalação, consultar [primeiros passos](primeiros-passos.md); para regras de alteração, [CONTRIBUTING.md](../CONTRIBUTING.md).
