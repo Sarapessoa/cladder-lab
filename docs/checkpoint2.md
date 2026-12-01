@@ -1,10 +1,12 @@
 # Checkpoint 2 — Reprodução em LLMs grandes
 
-**Disciplina:** Tópicos Avançados em PLN, 2026.2. **Data:** 25/11/2026. Versão em PDF: [checkpoint2.pdf](checkpoint2.pdf). Slides: [checkpoint2-slides.pdf](checkpoint2-slides.pdf).
+**Disciplina:** Tópicos Avançados em PLN, 2026.2. **Data:** 25/11/2026, atualizado em 29/11/2026 com os primeiros resultados do aluno (seção 6). Versão em PDF: [checkpoint2.pdf](checkpoint2.pdf). Slides: [checkpoint2-slides.pdf](checkpoint2-slides.pdf).
 
 ## Resumo
 
 Avaliamos GLM-5.3 e DeepSeek-V4-Pro nas 900 questões de teste do CLadder, com pergunta direta e com o roteiro CausalCoT. **Com CausalCoT, os dois acertam cerca de 85%** (GLM-5.3: 85,6%; DeepSeek-V4-Pro: 84,4%), bem acima dos 70,4% do GPT-4 no artigo original. A diferença entre os dois não é estatisticamente significativa. Nos dois, o acerto cai do degrau 1 (associação) para o degrau 3 (contrafactual), como no artigo. Os modelos quase sempre desenham o grafo causal correto, mas ainda erram a resposta em parte desses casos: o erro está *depois* do grafo. **Professor escolhido: DeepSeek-V4-Pro.** Pelo critério definido antes do experimento, o empate técnico foi desfeito pelo número de grafos corretos.
+
+**Atualização (29/11/2026).** O aluno, Gemma 3 4B Instruct, acerta 50,2% com CausalCoT sem treino, praticamente o mesmo que responder sempre "Yes" (51,3%). Depois do ajuste com as explicações originais do CLadder, chega a 57,4%, um ganho significativo (p = 0,003), mas ainda longe dos modelos grandes.
 
 ## 1. O que este checkpoint responde
 
@@ -152,6 +154,28 @@ Os números acima *não* são diretamente comparáveis aos do artigo, por três 
 - **Limpeza de respostas:** às vezes o GLM-5.3 deixa "vazar" marcações internas no texto (como `<|assistant|>` logo depois de "No"). Essas marcações são removidas antes da correção; a resposta original fica guardada. A regra foi definida num teste preliminar com 36 questões de *outro* conjunto (validação), antes de olharmos o teste.
 - **Custo:** avaliação final US$ 10,58 (3.600 avaliações); piloto do GLM-5.3 US$ 0,31; tentativa interrompida US$ 1,67. Total: **US$ 12,56**.
 - **Limite do determinismo:** mesmo com a aleatoriedade desligada, os serviços não garantem respostas idênticas em todas as execuções.
+
+## 6. Atualização: primeiros resultados do aluno (29/11/2026)
+
+Depois do checkpoint, treinamos o aluno, o **Gemma 3 4B Instruct**, com QLoRA nas explicações originais do CLadder (variante `original`, 4.779 questões de treino). As explicações do professor ainda não foram geradas, então este é o ponto de partida da etapa 3, não a destilação. O aluno sem treino e o treinado foram avaliados nas mesmas 900 questões de teste, com os mesmos prompts e a mesma regra de correção da seção 2. Os dois rodaram na mesma máquina (RTX 4090 alugada), com vLLM e decodificação gulosa.
+
+| Modelo | Direta | CausalCoT |
+|---|---:|---:|
+| Sempre responder "Yes" | 51,3 | 51,3 |
+| Gemma 3 4B sem treino | 49,4 | 50,2 |
+| Gemma 3 4B treinado (variante `original`) | 50,2 | **57,4** |
+| DeepSeek-V4-Pro (professor, seção 3) | 55,3 | 84,4 |
+
+**O que os resultados mostram:**
+
+1. **Sem treino, o aluno não supera o chute.** Nas duas formas de perguntar, ele fica abaixo de responder sempre "Yes".
+2. **O treino ajuda só com CausalCoT.** O acerto sobe 7,2 p.p. (50,2% → 57,4%), uma diferença significativa (McNemar exato, p = 0,003). Na pergunta direta, a diferença não é significativa (49,4% → 50,2%; p = 0,83).
+3. **O aluno aprendeu a estrutura do raciocínio.** Depois do treino, ele desenha o grafo correto em 522 das 900 questões (sem treino: 61) e identifica o tipo de pergunta em 467 (sem treino: 91). Mesmo assim, o acerto final continua longe dos ~85% dos modelos grandes.
+4. **Repetições contam como erro.** Em 85 questões (9%), o aluno treinado repete passos ("Step90, Step91…") até o limite de 4.096 *tokens* e não chega à resposta. Pela regra da seção 2, essas questões contam como erro.
+
+**Custo e máquina.** O treino completo levou 48 minutos e as duas avaliações, 45 minutos, numa RTX 4090 alugada no RunPod (US$ 0,89/h): US$ 0,85 de treino e US$ 1,41 de avaliação. O treino precisou de 9,9 GB de memória, mais do que os 6 GB da GPU local da equipe.
+
+**Próximos passos do aluno:** gerar as explicações do professor, treinar e avaliar as três variantes (sem filtro, só resposta correta, resposta e grafo corretos) e rodar a menor versão do Gemma 3 sem treino como referência de modelo fraco, como pediu a professora.
 
 ## Referências
 
