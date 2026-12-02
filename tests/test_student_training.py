@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
-from cladder_lab.train_student import encode_example, run, smoke_indices, validate_resume
+from cladder_lab.train_student import drop_overlength, encode_example, run, smoke_indices, validate_resume
 
 
 class FakeTokenizer:
@@ -37,12 +37,22 @@ class StudentMaskTests(unittest.TestCase):
                "completion": [{"role": "assistant", "content": "Long rationale"}]}
         with self.assertRaisesRegex(ValueError, "excede max_length"):
             encode_example(row, FakeTokenizer(), 10)
+        self.assertIsNone(encode_example(row, FakeTokenizer(), 10, allow_overlength=True))
         class BadTokenizer(FakeTokenizer):
             def apply_chat_template(self, messages, tokenize, add_generation_prompt):
                 values = super().apply_chat_template(messages, tokenize, add_generation_prompt)
                 return values + [999] if add_generation_prompt else values
         with self.assertRaisesRegex(ValueError, "prefixo"):
             encode_example(row, BadTokenizer(), 100)
+
+    def test_overlength_teacher_question_is_dropped_with_both_stages(self):
+        rows = [{"question_id": 1, "stage": "reasoning"}, {"question_id": 1, "stage": "final"},
+                {"question_id": 2, "stage": "reasoning"}, {"question_id": 2, "stage": "final"}]
+        encoded = [None, {"input_ids": [1]}, {"input_ids": [2]}, {"input_ids": [3]}]
+        kept, kept_encoded, excluded = drop_overlength(rows, encoded)
+        self.assertEqual(excluded, [1])
+        self.assertEqual([(r["question_id"], r["stage"]) for r in kept], [(2, "reasoning"), (2, "final")])
+        self.assertEqual(kept_encoded, [{"input_ids": [2]}, {"input_ids": [3]}])
 
     def test_smoke_tests_longest_examples_of_both_stages(self):
         rows = [{"question_id": 1, "stage": "reasoning"}, {"question_id": 1, "stage": "final"},

@@ -13,14 +13,23 @@ from .distillation import verify
 from .experiment import ROOT, append_event, now
 
 
-def encode_example(row, tokenizer, max_length):
+def encode_example(row, tokenizer, max_length, allow_overlength=False):
     prefix = tokenizer.apply_chat_template(row["prompt"], tokenize=True, add_generation_prompt=True)
     full = tokenizer.apply_chat_template(row["prompt"] + row["completion"], tokenize=True, add_generation_prompt=False)
     require(full[:len(prefix)] == prefix, "Template/tokenização não preservou o prefixo do prompt")
     require(len(full) > len(prefix), "Exemplo sem tokens supervisionados")
-    require(len(full) <= max_length, f"Exemplo {row['question_id']}/{row['stage']} excede max_length; não truncar silenciosamente")
+    if len(full) > max_length:
+        require(allow_overlength, f"Exemplo {row['question_id']}/{row['stage']} excede max_length; não truncar silenciosamente")
+        return None
     return {"input_ids": full, "attention_mask": [1] * len(full),
             "labels": [-100] * len(prefix) + full[len(prefix):]}
+
+
+def drop_overlength(rows, encoded):
+    """Remove a questão inteira (raciocínio e resposta final) quando qualquer etapa excede max_length."""
+    excluded = sorted({row["question_id"] for row, e in zip(rows, encoded) if e is None})
+    keep = [i for i, row in enumerate(rows) if row["question_id"] not in excluded]
+    return [rows[i] for i in keep], [encoded[i] for i in keep], excluded
 
 
 def smoke_indices(rows, encoded, count_per_stage):
@@ -85,7 +94,12 @@ def train_once(root, data_dir, variant, output_dir, mode, resume=None):
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     print(f"Tokenizando {len(rows)} exemplos sem truncamento...", flush=True)
-    encoded = [encode_example(row, tokenizer, config["max_length"]) for row in rows]
+    # Racionais do professor não têm limite de tamanho garantido; os do CLadder original continuam estritos.
+    encoded = [encode_example(row, tokenizer, config["max_length"], variant != "original") for row in rows]
+    rows, encoded, excluded = drop_overlength(rows, encoded)
+    require(rows, "Variante sem exemplos dentro de max_length")
+    if excluded:
+        print(f"Excluídas por exceder {config['max_length']} tokens: questões {excluded}", flush=True)
     indices = smoke_indices(rows, encoded, config["smoke_examples_per_stage"]) if mode == "smoke" else list(range(len(rows)))
     selected = [encoded[i] for i in indices]
     total_tokens = sum(len(row["input_ids"]) for row in encoded)
@@ -94,6 +108,7 @@ def train_once(root, data_dir, variant, output_dir, mode, resume=None):
             "training_file_sha256": manifest["outputs"][relative], "code_sha256": digest(Path(__file__).read_bytes()),
             "tokenizer_chat_template_sha256": digest(tokenizer.chat_template.encode()),
             "available_rows": len(rows), "selected_rows": len(selected),
+            "excluded_over_max_length_question_ids": excluded,
             "selected_examples": [{"question_id": rows[i]["question_id"], "stage": rows[i]["stage"]} for i in indices],
             "max_observed_tokens": max(len(e["input_ids"]) for e in encoded), "total_training_tokens": total_tokens,
             "gpu": torch.cuda.get_device_name(0), "cuda_version": torch.version.cuda,
