@@ -2,7 +2,8 @@
 % Checkpoint 3 --- Destilação para o aluno
 % Compilar:  latexmk -pdf checkpoint3.tex
 % Os números vêm de docs/estado-do-projeto.md (commit 22e277e) e de
-% runs/stage3/stage3_report.md (cladder_lab.stage3 report).
+% runs/stage3/stage3_report.md (cladder_lab.stage3 report, commit ab71416).
+% Números do professor por degrau e por tipo de história: checkpoint2.tex.
 % =====================================================================
 \documentclass[10pt,a4paper]{article}
 
@@ -42,17 +43,18 @@
 % =====================================================================
 \begin{center}
 \fbox{\parbox{0.94\linewidth}{\small
-\textbf{Resumo.} O professor (DeepSeek-V4-Pro) gerou explicações CausalCoT para as 4.779 questões de treino, e com elas treinamos o aluno (Gemma~3 4B Instruct) em três variantes: sem filtro, só resposta certa e resposta e grafo certos. Todos os alunos foram avaliados nas mesmas 900 questões de teste. \textbf{A melhor variante, a sem filtro, acerta 58,4\%} com CausalCoT, contra 50,2\% do aluno sem treino (+8,2\pp, $p = 0{,}0003$). Mas ela \textbf{não supera o aluno treinado só com as explicações originais do CLadder} (57,4\%; diferença de 1,0\pp, $p = 0{,}68$). Filtrar as explicações do professor \emph{piorou} o resultado: a variante ``resposta certa'' fica em 52,6\%. O principal problema observado é o aluno entrar em \textbf{laços de repetição} e não terminar a resposta, o que conta como erro; entre as respostas que terminam, as variantes acertam de 62,5\% a 65,7\%. Todos os alunos seguem muito abaixo do professor (84,4\%).}}
+\textbf{Resumo.} O professor (DeepSeek-V4-Pro) gerou explicações CausalCoT para as 4.779 questões de treino, e com elas treinamos o aluno (Gemma~3 4B Instruct) em três variantes: sem filtro, só resposta certa e resposta e grafo certos. Todos os alunos foram avaliados nas mesmas 900 questões de teste. \textbf{A melhor variante, a sem filtro, acerta 58,4\%} com CausalCoT, contra 50,2\% do aluno sem treino (+8,2\pp, $p = 0{,}0003$). Mas ela \textbf{não supera o aluno treinado só com as explicações originais do CLadder} (57,4\%; diferença de 1,0\pp, $p = 0{,}68$). Filtrar as explicações do professor \emph{piorou} o resultado: a variante ``resposta certa'' fica em 52,6\%. O principal problema observado é o aluno entrar em \textbf{laços de repetição} e não terminar a resposta, o que conta como erro; entre as respostas que terminam, as variantes acertam de 62,5\% a 65,7\%. Por tipo de história, o aluno treinado acerta as histórias \emph{anti-senso comum} tanto quanto as de senso comum, mas fica no chute nas histórias \emph{sem sentido}, em que o professor não cai: a destilação transfere parte do raciocínio, mas o aluno depende de vocabulário real (H2). Mesmo com o grafo certo, cerca de 1 em cada 3 respostas sai errada. Todos os alunos seguem muito abaixo do professor (84,4\%).}}
 \end{center}
 
 % =====================================================================
 \section{O que este checkpoint responde}
 % =====================================================================
 
-O Checkpoint~2 mostrou que modelos grandes acertam cerca de 85\% das questões do CLadder quando raciocinam em seis passos (CausalCoT), e escolheu o DeepSeek-V4-Pro como \textbf{professor}. Aqui testamos se um modelo pequeno, o \textbf{aluno}, aprende a raciocinar imitando as explicações do professor (\emph{destilação}). Respondemos três perguntas:
+O Checkpoint~2 mostrou que modelos grandes acertam cerca de 85\% das questões do CLadder quando raciocinam em seis passos (CausalCoT), e escolheu o DeepSeek-V4-Pro como \textbf{professor}. Aqui testamos se um modelo pequeno, o \textbf{aluno}, aprende a raciocinar imitando as explicações do professor (\emph{destilação}). Respondemos quatro perguntas:
 \begin{enumerate}
 \item A destilação melhora o aluno em relação a não treinar e em relação a treinar com as explicações originais do CLadder?
 \item Filtrar as explicações do professor (ficar só com as certas) ajuda?
+\item O aluno aprende a raciocinar ou só padrões do vocabulário? (subconjuntos anti-senso comum e sem sentido)
 \item Onde o aluno ainda erra?
 \end{enumerate}
 
@@ -60,7 +62,7 @@ O Checkpoint~2 mostrou que modelos grandes acertam cerca de 85\% das questões d
 \section{Como o experimento foi feito}
 % =====================================================================
 
-\textbf{Professor.} O DeepSeek-V4-Pro seguiu o CausalCoT nas \textbf{4.779 questões de treino}: um raciocínio em seis passos e, numa segunda mensagem, a resposta final ``Yes''/``No''. Foram 8 chamadas em paralelo, em 1h40, com teto de gasto de US\$~20. Quatro raciocínios bateram no limite de 4.096 \emph{tokens} e ficaram fora de todas as variantes. Nenhuma questão de validação, teste ou reserva entrou no treino.
+\textbf{Professor.} O DeepSeek-V4-Pro seguiu o CausalCoT nas \textbf{4.779 questões de treino}: um raciocínio em seis passos e, numa segunda mensagem, a resposta final ``Yes''/``No''. Usamos o modelo \texttt{deepseek-v4-pro} da API da DeepSeek (versão documentada DeepSeek-V4-Pro-0813), com temperatura 0 e sem modo de raciocínio, em 02/12/2026. Foram 8 chamadas em paralelo, em 1h40, com teto de gasto de US\$~20. Quatro raciocínios bateram no limite de 4.096 \emph{tokens} e ficaram fora de todas as variantes. Nenhuma questão de validação, teste ou reserva entrou no treino.
 
 \textbf{Aluno.} Gemma~3 4B Instruct, ajustado com QLoRA, uma época, com os mesmos hiperparâmetros em todas as variantes. Cada questão vira dois exemplos de treino: o raciocínio e, depois, a resposta final. O erro é calculado só sobre o que o aluno deve escrever, não sobre a pergunta.
 
@@ -112,7 +114,7 @@ DeepSeek-V4-Pro (professor, Checkpoint~2) & --- & 84,4 & 900 & 84,4 & 754 \\
 \end{tabular}
 \end{center}
 
-Na \textbf{pergunta direta}, todas as variantes ficam entre 47,7\% e 52,4\%, ou seja, em torno do chute. O treino com raciocínio só ajuda quando o aluno também raciocina.
+Na \textbf{pergunta direta}, todas as variantes ficam em torno do chute: 49,4\% (sem treino), 50,2\% (original), 48,9\% (sem filtro), 47,7\% (resposta certa) e 52,4\% (resposta e grafo). O treino com raciocínio só ajuda quando o aluno também raciocina.
 
 \textbf{Margem de erro.} Com 900 questões, cada porcentagem geral tem margem de cerca de $\pm$3\pp{} (intervalo de confiança de 95\%). Diferenças menores que isso, entre variantes, devem ser lidas com cuidado; por isso usamos o teste abaixo.
 
@@ -135,6 +137,69 @@ CLadder original & contra sem treino                    & +7,2\pp & 0,003  & sim
 \end{tabular}
 \end{center}
 
+\subsection{Por degrau e por tipo de história}
+
+\textit{Como ler:} acurácia com CausalCoT, em \%. Cada degrau e cada tipo de história tem 300 questões, então a margem de erro de cada célula é de cerca de $\pm$5,7\pp{}. \emph{Anti-senso comum}: a história contradiz o que se espera no mundo real. \emph{Sem sentido}: as variáveis são palavras inventadas.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Por degrau}} & \multicolumn{3}{c}{\textbf{Por tipo de história}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Aluno (CausalCoT)} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{Senso c.} & \textbf{Anti-s.c.} & \textbf{Sem sent.} \\
+\midrule
+Sem treino                          & 53,3 & 54,7 & 42,7 & 48,7 & 46,7 & \textbf{55,3} \\
+CLadder original                    & 51,7 & \textbf{63,7} & \textbf{57,0} & \textbf{64,3} & \textbf{65,7} & 42,3 \\
+Professor, sem filtro               & \textbf{64,7} & 62,7 & 48,0 & 62,0 & 62,3 & 51,0 \\
+Professor, resposta certa           & 53,0 & 60,3 & 44,3 & 52,0 & 55,7 & 50,0 \\
+Professor, resposta e grafo certos  & 53,7 & 60,3 & 49,3 & 60,3 & 59,0 & 44,0 \\
+\midrule
+DeepSeek-V4-Pro (professor, Checkpoint~2) & 96,7 & 87,0 & 69,7 & 83,7 & 86,0 & 83,7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Comparações nos subconjuntos} (McNemar, CausalCoT):
+
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+& & \multicolumn{2}{c}{\textbf{Anti-senso comum}} & \multicolumn{2}{c}{\textbf{Sem sentido}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Comparação} & & \textbf{Diferença} & \textbf{$p$} & \textbf{Diferença} & \textbf{$p$} \\
+\midrule
+Professor sem filtro & contra sem treino       & +15,7\pp & 0,0001 & $-$4,3\pp & 0,31 \\
+CLadder original     & contra sem treino       & +19,0\pp & $<$0,0001 & $-$13,0\pp & 0,003 \\
+Professor resposta e grafo & contra sem treino & +12,3\pp & 0,001 & $-$11,3\pp & 0,005 \\
+Professor sem filtro & contra CLadder original & $-$3,3\pp & 0,43 & +8,7\pp & 0,02 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Grafo certo, resposta errada (matriz G$\times$A)}
+
+Cruzamos o grafo do passo~1 com a resposta final. ``Atalho'' é acertar a resposta com o grafo errado. ``F1 consulta'' mede se o aluno identifica o tipo de consulta (passo~2).
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \textbf{Grafos} & \textbf{Grafo certo,} & \textbf{Grafo certo,} & \textbf{Atalho} & \textbf{F1} \\
+\textbf{Aluno (CausalCoT)} & \textbf{certos} & \textbf{resp. certa} & \textbf{resp. errada} & \textbf{(G errado, R certa)} & \textbf{consulta (\%)} \\
+\midrule
+Sem treino                          & 61  & 33  & 28 (46\%)  & 83 & 12,1 \\
+CLadder original                    & 522 & 350 & 172 (33\%) & 36 & 48,7 \\
+Professor, sem filtro               & 417 & 283 & 134 (32\%) & 47 & 40,1 \\
+Professor, resposta certa           & 406 & 258 & 148 (36\%) & 17 & 37,8 \\
+Professor, resposta e grafo certos  & 451 & 297 & 154 (34\%) & 14 & 45,6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \subsection{O que os resultados mostram}
 
 \begin{enumerate}
@@ -145,6 +210,12 @@ CLadder original & contra sem treino                    & +7,2\pp & 0,003  & sim
 \item \textbf{O maior problema observado são laços de repetição.} Todas as respostas inválidas dos alunos treinados são laços de repetição sob decodificação gulosa: o aluno repete ``Final Answer: The natural direct effect is\ldots'' ou a mesma aresta do grafo até bater o limite de 4.096 \emph{tokens} e não chega à resposta. Foram 99 questões na sem filtro e cerca de 142 em cada variante filtrada, contra 85 na original. Entre as respostas \emph{válidas}, as variantes acertam de 62,5\% a 65,7\%, perto da original (63,4\%). Essa é uma análise complementar: o resultado oficial continua contando as inválidas como erro, e as respostas que entram em laço podem ser as das questões mais difíceis.
 
 \item \textbf{O aluno aprende a estrutura do raciocínio, mas o grafo do professor é menos fiel que o original.} Todos os alunos treinados desenham muito mais grafos corretos que o aluno sem treino (61 de 900). Mas as variantes do professor ficam abaixo da original (522): 417 na sem filtro, 406 na ``resposta certa'' e 451 na ``resposta e grafo certos''. Isso é esperado na última variante, que treina só com grafos conferidos, mas ela ainda não alcança a original. Ainda não investigamos o motivo.
+
+\item \textbf{O ganho não é igual nos degraus.} O degrau~2 (intervenção) melhora com qualquer treino (60--64\%). O degrau~3 (contrafactual), o mais difícil também para o professor, é onde os alunos do professor ficam no chute (44--49\%); só o aluno treinado nas explicações originais passa disso (57,0\%). A variante sem filtro se destaca no degrau~1 (64,7\%). Com 300 questões por degrau, diferenças menores que cerca de 6\pp{} entre variantes não são conclusivas.
+
+\item \textbf{A destilação transfere parte do raciocínio, mas o aluno depende de vocabulário real.} O aluno treinado não segue o senso comum: acerta as histórias anti-senso comum tanto quanto as de senso comum (sem filtro: 62,3\% e 62,0\%; ganho de +15,7\pp{} sobre o sem treino no anti-senso comum, $p = 0{,}0001$). Se tivesse aprendido só a associar palavras a respostas plausíveis, cairia justamente nesse subconjunto. Mas nas histórias sem sentido nenhum aluno treinado passa de 51\%, e o aluno treinado nas explicações originais \emph{cai} 13\pp{} em relação ao sem treino ($p = 0{,}003$). O professor não tem essa queda (83,7\% no sem sentido). A leitura que propomos é que o aluno aprende um procedimento que independe do senso comum, mas só consegue aplicá-lo quando as variáveis têm nomes reais. Isso é compatível com a hipótese H2 (dependência do vocabulário), que será testada diretamente na etapa~4 trocando os nomes das variáveis.
+
+\item \textbf{Com o grafo certo, o aluno ainda erra 1 em cada 3 respostas.} Entre as questões com grafo idêntico ao verdadeiro, os alunos treinados erram de 32\% a 36\% das respostas. O erro, portanto, está em boa parte \emph{depois} do grafo, como no Checkpoint~2 para os modelos grandes. Um indício de onde: o aluno identifica mal o tipo de consulta do passo~2 (F1 de 38--49\%). Por outro lado, o treino reduz os acertos por atalho (grafo errado, resposta certa) de 83 para 14--47, e as variantes filtradas são as que menos usam atalho (14 e 17).
 
 \item \textbf{O aluno continua muito abaixo do professor.} A melhor variante (58,4\%) está 26\pp{} abaixo do DeepSeek-V4-Pro (84,4\%) e 7\pp{} acima de responder sempre ``Yes'' (51,3\%).
 \end{enumerate}
@@ -178,12 +249,13 @@ O treino levou 1,89~h (sem filtro), 1,74~h (resposta certa) e 1,42~h (resposta e
 \item \textbf{Uma execução por variante.} Cada aluno foi treinado uma vez, com uma semente. A diferença de 1,0\pp{} entre a variante sem filtro e a original está bem dentro do ruído esperado.
 \item \textbf{Tamanho do conjunto muda junto com o filtro.} As variantes filtradas têm menos exemplos e menos atualizações de treino. Uma comparação justa pediria o mesmo número de questões em todas (o conjunto de suporte comum já é gerado pelo pipeline, mas não foi usado nesta rodada).
 \item \textbf{Laços de repetição.} Como o limite de 4.096 \emph{tokens} e a decodificação gulosa fazem o aluno ficar preso repetindo, uma parte do resultado mede esse defeito, não o raciocínio. Testar uma penalidade de repetição mudaria o protocolo, então só será feita como execução separada.
-\item \textbf{Por degrau e por tipo de história.} A especificação pede as mesmas métricas da etapa~2 (inclusive acurácia por degrau) e a discussão, nos subconjuntos anti-senso comum e sem sentido, de se a destilação transfere raciocínio ou apenas padrões. Essas tabelas estão em \texttt{runs/stage3/stage3\_report.md}, fora do repositório, e entram na próxima versão deste documento.
+\item \textbf{Recortes pequenos.} Cada degrau e cada tipo de história tem 300 questões (margem de cerca de $\pm$5,7\pp{}). As conclusões por subconjunto se apoiam nas diferenças grandes e nos testes de McNemar; diferenças pequenas entre variantes num mesmo recorte não são conclusivas.
+\item \textbf{H2 ainda é uma leitura, não um teste.} A queda no subconjunto sem sentido é compatível com a dependência do vocabulário, mas as histórias sem sentido também diferem das outras em outros aspectos. O teste direto (trocar os nomes das variáveis mantendo o resto) fica para a etapa~4.
 \item \textbf{Aluno pequeno de referência.} A menor versão do Gemma~3 sem treino, pedida pela professora como referência de modelo fraco, ainda não foi avaliada.
 \item \textbf{Análise manual.} Ainda faltam a anotação de pelo menos 100 erros e a análise dos passos intermediários.
 \end{itemize}
 
-\textbf{Próximos passos:} incluir a acurácia por degrau e a análise por tipo de história (H2), rodar o aluno pequeno de referência, repetir as variantes com mais de uma semente e com o mesmo número de questões, e seguir para a etapa~4 (perturbações controladas e \emph{probing}).
+\textbf{Próximos passos:} testar a H2 com perturbações controladas (trocar nomes de variáveis por palavras inventadas), localizar o erro depois do grafo (tipo de consulta, fórmula e contas) na amostra anotada, rodar o aluno pequeno de referência, repetir as variantes com mais de uma semente e com o mesmo número de questões, e seguir para o restante da etapa~4 (\emph{probing}).
 
 % =====================================================================
 \section*{Referências}
