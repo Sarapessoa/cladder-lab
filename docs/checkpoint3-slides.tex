@@ -1,0 +1,286 @@
+% =====================================================================
+% Slides — Checkpoint 3: Destilação para o aluno
+% Compilar:  latexmk -pdf checkpoint3-slides.tex
+% Os números vêm de checkpoint3.tex e docs/estado-do-projeto.md (02/12/2026).
+% =====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tikz}
+
+% ---------- Visual (igual ao Checkpoint 2) ----------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{azul}{RGB}{31,78,121}
+\definecolor{laranja}{RGB}{214,108,30}
+\definecolor{cinza}{RGB}{120,120,120}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamerfont{frametitle}{series=\bfseries}
+\newcommand{\destaque}[1]{\textcolor{laranja}{\textbf{#1}}}
+\newcommand{\nota}[1]{{\footnotesize\textcolor{cinza}{#1}}}
+
+\title{Checkpoint 3 --- Destilação para o aluno}
+\subtitle{Do DeepSeek-V4-Pro (professor) para o Gemma~3 4B (aluno)}
+\author{Bruna Leão, Gabriela Ferreira, Sara Pessoa e Thiago Sampaio}
+\institute{Mestrado em Informática Aplicada --- Universidade de Fortaleza (UNIFOR)\\[2pt]
+  Tópicos Avançados em PLN --- 2026.2 \\ Profa.~Dra.~Vládia Pinheiro}
+\date{2 de dezembro de 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{O que este checkpoint responde}
+\textbf{Ponto de partida (Checkpoint 2):} com CausalCoT, o DeepSeek-V4-Pro acerta 84,4\% e foi escolhido como \textbf{professor}.
+
+\vspace{0.8em}
+Um modelo pequeno (\textbf{aluno}) aprende a raciocinar imitando as explicações do professor?
+
+\vspace{0.6em}
+\begin{enumerate}
+\setlength{\itemsep}{0.7em}
+\item A destilação melhora o aluno em relação a \textbf{não treinar} e a treinar com as \textbf{explicações originais do CLadder}?
+\item \textbf{Filtrar} as explicações do professor (ficar só com as certas) ajuda?
+\item Onde o aluno ainda erra?
+\end{enumerate}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Como foi feito}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Professor:} DeepSeek-V4-Pro
+\begin{itemize}
+\item CausalCoT (6 passos + resposta) nas \textbf{4.779 questões de treino}
+\item 1h40, 8 chamadas em paralelo
+\item Nenhuma questão de teste no treino
+\end{itemize}
+
+\vspace{0.5em}
+\textbf{Aluno:} Gemma~3 4B Instruct
+\begin{itemize}
+\item QLoRA, 1 época, mesmos hiperparâmetros
+\item Avaliado nas mesmas \textbf{900 questões de teste} e com a mesma regra do Checkpoint~2
+\item Decodificação gulosa, vLLM, RTX~4090
+\end{itemize}
+\end{column}
+\begin{column}{0.52\textwidth}
+\textbf{O que entra no treino}
+
+\vspace{0.3em}
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+\textbf{Variante} & \textbf{Questões} \\
+\midrule
+CLadder original \nota{(linha de base)} & 4.568 \\
+Professor, sem filtro       & 4.774 \\
+Professor, resposta certa   & 4.103 \\
+Professor, resposta e grafo certos & 3.533 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5em}
+\raggedright
+\nota{``Grafo certo'' = idêntico ao verdadeiro (SHD $= 0$). Mais o aluno \textbf{sem treino} como segunda linha de base.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Resultado principal: acurácia com CausalCoT}
+\centering
+\begin{tikzpicture}[x=0.075cm,y=0.62cm]
+  % grade
+  \foreach \v in {0,20,40,60,80,100} {
+    \draw[gray!25] (\v,0.4) -- (\v,7.6);
+    \node[below,font=\scriptsize,gray] at (\v,0.4) {\v};
+  }
+  % barras (de baixo para cima)
+  \foreach \y/\v/\t/\c/\lab in {
+      7/50.2/{50,2}/gray!60/{Sem treino},
+      6/57.4/{57,4}/azul/{CLadder original},
+      5/58.4/{58,4}/laranja/{Professor, sem filtro},
+      4/52.6/{52,6}/laranja!55/{Professor, resposta certa},
+      3/54.4/{54,4}/laranja!55/{Professor, resposta e grafo},
+      1.6/84.4/{84,4}/gray!35/{DeepSeek-V4-Pro (professor)}} {
+    \fill[\c] (0,\y-0.35) rectangle (\v,\y+0.35);
+    \node[left,font=\scriptsize] at (0,\y) {\lab};
+    \node[right,font=\scriptsize] at (\v,\y) {\t};
+  }
+  % sempre "Yes"
+  \draw[dashed,thick,cinza] (51.3,0.4) -- (51.3,7.6);
+  \node[above,font=\tiny,cinza] at (51.3,7.6) {sempre ``Yes'' = 51,3};
+\end{tikzpicture}
+
+\vspace{0.2em}
+\raggedright
+\nota{900 questões de teste; inválidas contam como erro. Margem de erro de cerca de $\pm$3 p.p. Na pergunta direta, todos os alunos ficam entre 47,7\% e 52,4\% (chute).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{As diferenças são reais? (McNemar, CausalCoT)}
+\centering
+\small
+\begin{tabular}{llrrl}
+\toprule
+\textbf{Comparação} & & \textbf{Diferença} & \textbf{$p$} & \textbf{Significativa?} \\
+\midrule
+Professor sem filtro & $\times$ sem treino          & +8,2 p.p. & 0,0003 & \textbf{sim} \\
+CLadder original     & $\times$ sem treino          & +7,2 p.p. & 0,003  & sim \\
+Professor sem filtro & $\times$ CLadder original    & +1,0 p.p. & 0,68   & \destaque{não} \\
+Professor resposta certa & $\times$ CLadder original & $-$4,9 p.p. & 0,04 & sim (para pior) \\
+Professor resposta certa & $\times$ sem filtro      & $-$5,9 p.p. & 0,008 & sim (para pior) \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\raggedright
+\begin{itemize}
+\setlength{\itemsep}{0.5em}
+\item \textbf{Destilar ajuda} (+8,2 p.p.), \textbf{mas empata} com as explicações originais do CLadder
+\item \textbf{Filtrar piorou:} ficar só com respostas certas tira 5,9 p.p.
+\item \nota{Cuidado: as variantes filtradas também têm menos exemplos (4.103 e 3.533 contra 4.774)}
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{O maior problema: laços de repetição}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Aluno} & \textbf{Inválidas} & \textbf{Geral} & \textbf{Só válidas} \\
+\midrule
+Sem treino           & 54  & 50,2\% & 53,4\% \\
+CLadder original     & 85  & 57,4\% & 63,4\% \\
+Prof., sem filtro    & 99  & 58,4\% & \destaque{65,7\%} \\
+Prof., resp. certa   & \destaque{143} & 52,6\% & 62,5\% \\
+Prof., resp. e grafo & \destaque{142} & 54,4\% & 64,6\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5em}
+\raggedright
+\nota{Inválidas = sem ``Yes''/``No'' final (de 900). ``Só válidas'' é análise complementar.}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+\setlength{\itemsep}{0.6em}
+\item Todas as inválidas dos alunos treinados são \textbf{laços}: o aluno repete ``Final Answer: The natural direct effect is\ldots'' ou a mesma aresta até o limite de 4.096 \emph{tokens}
+\item Entre as que terminam, as variantes acertam \textbf{62,5--65,7\%}, perto da original
+\item As filtradas entram mais em laço $\rightarrow$ explica boa parte da queda
+\item \nota{As questões em laço podem ser as mais difíceis.}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{O aluno aprende a desenhar o grafo}
+\centering
+\begin{tikzpicture}[x=0.0115cm,y=0.62cm]
+  \foreach \v in {0,200,400,600,800} {
+    \draw[gray!25] (\v,0.4) -- (\v,6.6);
+    \node[below,font=\scriptsize,gray] at (\v,0.4) {\v};
+  }
+  \foreach \y/\v/\c/\lab in {
+      6/61/gray!60/{Sem treino},
+      5/522/azul/{CLadder original},
+      4/417/laranja/{Professor, sem filtro},
+      3/406/laranja!55/{Professor, resposta certa},
+      2/451/laranja!55/{Professor, resposta e grafo},
+      1/754/gray!35/{DeepSeek-V4-Pro (professor)}} {
+    \fill[\c] (0,\y-0.35) rectangle (\v,\y+0.35);
+    \node[left,font=\scriptsize] at (0,\y) {\lab};
+    \node[right,font=\scriptsize] at (\v,\y) {\v};
+  }
+\end{tikzpicture}
+
+\vspace{0.2em}
+\raggedright
+\nota{Grafos do passo 1 idênticos ao verdadeiro, de 900 questões.}
+
+\vspace{0.3em}
+\begin{itemize}
+\item Todo treino ensina a estrutura do raciocínio: de 61 para 400--520 grafos certos
+\item Mas os alunos do professor ficam \textbf{abaixo da original}, até a variante treinada só com grafos conferidos (451 $\times$ 522) --- motivo ainda não investigado
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Custo e tempo}
+\centering
+\small
+\begin{tabular}{llr}
+\toprule
+\textbf{Item} & \textbf{Detalhe} & \textbf{Custo} \\
+\midrule
+Explicações do professor & 4.779 questões, API DeepSeek (teto US\$~20) & US\$~10,23 \\
+3 variantes do professor & 3 RTX~4090 em paralelo, US\$~0,89/h & US\$~6,02 \\
+Variante original        & RTX~4090, 29/11/2026 & US\$~2,26 \\
+\midrule
+\textbf{Total da etapa 3} & & \textbf{US\$~18,51} \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\raggedright
+\begin{itemize}
+\item Treino: 1,89~h (sem filtro), 1,74~h (resposta certa), 1,42~h (resposta e grafo)
+\item Avaliação: cerca de 10 minutos por variante
+\item Mesma imagem, versões e backend (vLLM 0.11.0) em todas as variantes
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Limitações e próximos passos}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Limitações}
+\begin{itemize}
+\setlength{\itemsep}{0.4em}
+\item \textbf{Uma semente} por variante: 1,0 p.p. está dentro do ruído
+\item \textbf{Filtro e tamanho} mudam juntos
+\item \textbf{Laços} medem um defeito de geração, não só o raciocínio
+\item Faltam acurácia \textbf{por degrau} e por \textbf{tipo de história} (H2)
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Próximos passos}
+\begin{itemize}
+\setlength{\itemsep}{0.4em}
+\item Tabelas por degrau e anti-senso comum / sem sentido
+\item Aluno pequeno de referência (menor Gemma~3, sem treino)
+\item Mais sementes e mesmo número de questões (suporte comum)
+\item Etapa 4: anotar $\geq$100 erros, perturbações controladas e \emph{probing}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Resumo}
+\begin{itemize}
+\setlength{\itemsep}{0.9em}
+\item Melhor aluno: \destaque{professor sem filtro, 58,4\%} (sem treino: 50,2\%; $p = 0{,}0003$)
+\item \textbf{Empata} com o aluno treinado nas explicações originais do CLadder (57,4\%; $p = 0{,}68$)
+\item \textbf{Filtrar piorou}, em boa parte porque os alunos filtrados entram mais em laços de repetição
+\item O aluno aprende a estrutura (grafos), mas segue \textbf{26 p.p. abaixo do professor} (84,4\%)
+\end{itemize}
+\end{frame}
+
+\end{document}

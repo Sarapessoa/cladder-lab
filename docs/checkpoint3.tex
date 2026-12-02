@@ -11,7 +11,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[brazil]{babel}
 \usepackage{lmodern}
-\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[a4paper,hmargin=2.2cm,vmargin=1.8cm]{geometry}
 
 % ---------- Tabelas, listas e links ----------
 \usepackage{booktabs}
@@ -22,7 +22,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \setlist{itemsep=3pt,topsep=4pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
 
 % ---------- Atalhos ----------
@@ -42,7 +42,7 @@
 % =====================================================================
 \begin{center}
 \fbox{\parbox{0.94\linewidth}{\small
-\textbf{Resumo.} O professor (DeepSeek-V4-Pro) gerou explicações CausalCoT para as 4.779 questões de treino, e com elas treinamos o aluno (Gemma~3 4B Instruct) em três variantes: sem filtro, só resposta certa e resposta e grafo certos. Todos os alunos foram avaliados nas mesmas 900 questões de teste. \textbf{A melhor variante, a sem filtro, acerta 58,4\%} com CausalCoT, contra 50,2\% do aluno sem treino (+8,2\pp, $p = 0{,}0003$). Mas ela \textbf{não supera o aluno treinado só com as explicações originais do CLadder} (57,4\%; diferença de 1,0\pp, $p = 0{,}68$). Filtrar as explicações do professor \emph{piorou} o resultado: a variante ``resposta certa'' fica em 52,6\%. O gargalo não é o raciocínio, e sim o aluno entrar em \textbf{laços de repetição} e não terminar a resposta, o que conta como erro. Todos os alunos seguem muito abaixo do professor (84,4\%).}}
+\textbf{Resumo.} O professor (DeepSeek-V4-Pro) gerou explicações CausalCoT para as 4.779 questões de treino, e com elas treinamos o aluno (Gemma~3 4B Instruct) em três variantes: sem filtro, só resposta certa e resposta e grafo certos. Todos os alunos foram avaliados nas mesmas 900 questões de teste. \textbf{A melhor variante, a sem filtro, acerta 58,4\%} com CausalCoT, contra 50,2\% do aluno sem treino (+8,2\pp, $p = 0{,}0003$). Mas ela \textbf{não supera o aluno treinado só com as explicações originais do CLadder} (57,4\%; diferença de 1,0\pp, $p = 0{,}68$). Filtrar as explicações do professor \emph{piorou} o resultado: a variante ``resposta certa'' fica em 52,6\%. O principal problema observado é o aluno entrar em \textbf{laços de repetição} e não terminar a resposta, o que conta como erro; entre as respostas que terminam, as variantes acertam de 62,5\% a 65,7\%. Todos os alunos seguem muito abaixo do professor (84,4\%).}}
 \end{center}
 
 % =====================================================================
@@ -94,9 +94,11 @@ A questão 18739 (raciocínio de 3.771 \emph{tokens}) passou do tamanho máximo 
 
 \begin{center}
 \small
-\begin{tabular}{lrrrrr}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Aluno (CausalCoT)} & \textbf{Questões de treino} & \textbf{Geral (\%)} & \textbf{Válidas} & \textbf{Acerto nas válidas (\%)} & \textbf{Grafos certos} \\
+& \textbf{Questões} & \textbf{Geral} & & \textbf{Acerto nas} & \textbf{Grafos} \\
+\textbf{Aluno (CausalCoT)} & \textbf{de treino} & \textbf{(\%)} & \textbf{Válidas} & \textbf{válidas (\%)} & \textbf{certos} \\
 \midrule
 Sem treino                          & ---   & 50,2 & 846 & 53,4 & 61  \\
 CLadder original                    & 4.568 & 57,4 & 815 & 63,4 & \textbf{522} \\
@@ -140,7 +142,7 @@ CLadder original & contra sem treino                    & +7,2\pp & 0,003  & sim
 
 \item \textbf{Filtrar piorou o resultado.} Esperávamos que ficar só com explicações certas ajudasse. Aconteceu o contrário: ``resposta certa'' (52,6\%) fica abaixo da sem filtro (58,4\%) e da original (57,4\%). A variante ``resposta e grafo certos'' (54,4\%) fica no meio. As variantes filtradas também têm menos exemplos (4.103 e 3.533, contra 4.774), então não dá para separar o efeito do filtro do efeito do tamanho do conjunto. Ver limitações.
 
-\item \textbf{O maior problema são laços de repetição, não o raciocínio.} Todas as respostas inválidas dos alunos treinados são laços de repetição sob decodificação gulosa: o aluno repete ``Final Answer: The natural direct effect is\ldots'' ou a mesma aresta do grafo até bater o limite de 4.096 \emph{tokens} e não chega à resposta. Foram 99 questões na sem filtro e cerca de 142 em cada variante filtrada, contra 85 na original. Entre as respostas \emph{válidas}, as variantes acertam de 62,5\% a 65,7\%, perto da original (63,4\%). Essa é uma análise complementar: o resultado oficial continua contando as inválidas como erro, e as respostas que entram em laço podem ser as das questões mais difíceis.
+\item \textbf{O maior problema observado são laços de repetição.} Todas as respostas inválidas dos alunos treinados são laços de repetição sob decodificação gulosa: o aluno repete ``Final Answer: The natural direct effect is\ldots'' ou a mesma aresta do grafo até bater o limite de 4.096 \emph{tokens} e não chega à resposta. Foram 99 questões na sem filtro e cerca de 142 em cada variante filtrada, contra 85 na original. Entre as respostas \emph{válidas}, as variantes acertam de 62,5\% a 65,7\%, perto da original (63,4\%). Essa é uma análise complementar: o resultado oficial continua contando as inválidas como erro, e as respostas que entram em laço podem ser as das questões mais difíceis.
 
 \item \textbf{O aluno aprende a estrutura do raciocínio, mas o grafo do professor é menos fiel que o original.} Todos os alunos treinados desenham muito mais grafos corretos que o aluno sem treino (61 de 900). Mas as variantes do professor ficam abaixo da original (522): 417 na sem filtro, 406 na ``resposta certa'' e 451 na ``resposta e grafo certos''. Isso é esperado na última variante, que treina só com grafos conferidos, mas ela ainda não alcança a original. Ainda não investigamos o motivo.
 
@@ -176,12 +178,12 @@ O treino levou 1,89~h (sem filtro), 1,74~h (resposta certa) e 1,42~h (resposta e
 \item \textbf{Uma execução por variante.} Cada aluno foi treinado uma vez, com uma semente. A diferença de 1,0\pp{} entre a variante sem filtro e a original está bem dentro do ruído esperado.
 \item \textbf{Tamanho do conjunto muda junto com o filtro.} As variantes filtradas têm menos exemplos e menos atualizações de treino. Uma comparação justa pediria o mesmo número de questões em todas (o conjunto de suporte comum já é gerado pelo pipeline, mas não foi usado nesta rodada).
 \item \textbf{Laços de repetição.} Como o limite de 4.096 \emph{tokens} e a decodificação gulosa fazem o aluno ficar preso repetindo, uma parte do resultado mede esse defeito, não o raciocínio. Testar uma penalidade de repetição mudaria o protocolo, então só será feita como execução separada.
-\item \textbf{Subconjuntos anti-senso comum e sem sentido.} A especificação pede discutir se a destilação transfere raciocínio ou apenas padrões olhando esses dois subconjuntos. As tabelas por tipo de história de cada variante estão em \texttt{runs/stage3/stage3\_report.md}, que não está no repositório; esta discussão fica para a próxima versão deste documento.
+\item \textbf{Por degrau e por tipo de história.} A especificação pede as mesmas métricas da etapa~2 (inclusive acurácia por degrau) e a discussão, nos subconjuntos anti-senso comum e sem sentido, de se a destilação transfere raciocínio ou apenas padrões. Essas tabelas estão em \texttt{runs/stage3/stage3\_report.md}, fora do repositório, e entram na próxima versão deste documento.
 \item \textbf{Aluno pequeno de referência.} A menor versão do Gemma~3 sem treino, pedida pela professora como referência de modelo fraco, ainda não foi avaliada.
 \item \textbf{Análise manual.} Ainda faltam a anotação de pelo menos 100 erros e a análise dos passos intermediários.
 \end{itemize}
 
-\textbf{Próximos passos:} completar a análise por tipo de história (H2), rodar o aluno pequeno de referência, repetir as variantes com mais de uma semente e com o mesmo número de questões, e seguir para a etapa~4 (perturbações controladas e \emph{probing}).
+\textbf{Próximos passos:} incluir a acurácia por degrau e a análise por tipo de história (H2), rodar o aluno pequeno de referência, repetir as variantes com mais de uma semente e com o mesmo número de questões, e seguir para a etapa~4 (perturbações controladas e \emph{probing}).
 
 % =====================================================================
 \section*{Referências}
