@@ -1,0 +1,11 @@
+{
+  "automatically_completed_annotations": 0,
+  "eligible_cot_errors": 270,
+  "execution_complete": true,
+  "note": "Copy template to annotations-reviewed.jsonl before editing. Empty fields are not judgments. Each model/question is one error case.",
+  "process_cases_prepared": 200,
+  "process_questions_planned": 100,
+  "required_minimum": 100,
+  "selected_error_cases": 100,
+  "selection_method": "SHA256(seed/job_id) ordered error sample"
+}
