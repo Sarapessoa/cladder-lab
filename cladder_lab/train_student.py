@@ -5,6 +5,7 @@ import importlib.metadata
 import json
 import math
 import os
+import random
 import time
 from pathlib import Path
 
@@ -32,6 +33,35 @@ def drop_overlength(rows, encoded):
     return [rows[i] for i in keep], [encoded[i] for i in keep], excluded
 
 
+def nested_question_order(records, seed):
+    """Ordem fixa das questões de treino: os n primeiros, para qualquer n, ficam proporcionais a degrau × tipo de história.
+
+    Subconjuntos tirados como prefixos dessa ordem são aninhados (500 ⊂ 1.500 ⊂ 2.500) e, entre variantes,
+    compartilham o máximo de questões possível."""
+    strata = {}
+    for record in sorted(records, key=lambda r: r["question_id"]):
+        strata.setdefault((str(record["rung"]), record["story_type"]), []).append(record["question_id"])
+    for key, ids in strata.items():
+        random.Random(f"{seed}:{key[0]}:{key[1]}").shuffle(ids)
+    taken, order = dict.fromkeys(strata, 0), []
+    for _ in range(sum(map(len, strata.values()))):
+        key = min((k for k in strata if taken[k] < len(strata[k])), key=lambda k: ((taken[k] + 1) / len(strata[k]), k))
+        order.append(strata[key][taken[key]])
+        taken[key] += 1
+    return order
+
+
+def subsample_questions(rows, encoded, order, max_questions):
+    """Mantém as duas etapas das primeiras `max_questions` questões elegíveis na ordem aninhada."""
+    available = {row["question_id"] for row in rows}
+    require(available <= set(order), "Questão de treino fora da ordem de amostragem")
+    chosen = [qid for qid in order if qid in available][:max_questions]
+    require(len(chosen) == max_questions, f"Variante tem {len(available)} questões elegíveis; pedido: {max_questions}")
+    keep = set(chosen)
+    indices = [i for i, row in enumerate(rows) if row["question_id"] in keep]
+    return [rows[i] for i in indices], [encoded[i] for i in indices], sorted(chosen)
+
+
 def smoke_indices(rows, encoded, count_per_stage):
     indices = []
     for stage in ("reasoning", "final"):
@@ -50,22 +80,23 @@ def validate_resume(checkpoint, output_dir, previous, current):
         require(previous[key] == current[key], f"Retomada incompatível: {key}")
 
 
-def run(root, data_dir, variant, output_dir, mode, resume=None):
+def run(root, data_dir, variant, output_dir, mode, resume=None, max_questions=None):
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     lock = output_dir.with_name(output_dir.name + ".run.lock")
     descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     try:
         with os.fdopen(descriptor, "w") as stream:
             stream.write(str(os.getpid()))
-        return train_once(root, data_dir, variant, output_dir, mode, resume)
+        return train_once(root, data_dir, variant, output_dir, mode, resume, max_questions)
     finally:
         lock.unlink(missing_ok=True)
 
 
-def train_once(root, data_dir, variant, output_dir, mode, resume=None):
+def train_once(root, data_dir, variant, output_dir, mode, resume=None, max_questions=None):
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     config = json.loads((root / "config/student-local.json").read_text(encoding="utf-8"))
     require(mode in {"smoke", "full"}, "Modo inválido")
+    require(max_questions is None or (mode == "full" and max_questions > 0), "Subamostra exige treino completo e tamanho positivo")
     for name, expected in config["libraries"].items():
         require(importlib.metadata.version(name) == expected, f"Versão inesperada de {name}; usar o ambiente fixado")
     manifest = verify(root, data_dir)
@@ -100,6 +131,15 @@ def train_once(root, data_dir, variant, output_dir, mode, resume=None):
     require(rows, "Variante sem exemplos dentro de max_length")
     if excluded:
         print(f"Excluídas por exceder {config['max_length']} tokens: questões {excluded}", flush=True)
+    subsample = None
+    if max_questions is not None:
+        order = nested_question_order(read_jsonl(root / "data/processed/train.jsonl"), config["seed"])
+        available_questions = len({row["question_id"] for row in rows})
+        rows, encoded, chosen = subsample_questions(rows, encoded, order, max_questions)
+        subsample = {"strategy": "nested_prefix_stratified_by_rung_and_story_type", "seed": config["seed"],
+                     "eligible_questions": available_questions, "questions": len(chosen),
+                     "question_ids_sha256": digest(json.dumps(chosen).encode())}
+        print(f"Subamostra aninhada: {len(chosen)} de {available_questions} questões elegíveis.", flush=True)
     indices = smoke_indices(rows, encoded, config["smoke_examples_per_stage"]) if mode == "smoke" else list(range(len(rows)))
     selected = [encoded[i] for i in indices]
     total_tokens = sum(len(row["input_ids"]) for row in encoded)
@@ -108,7 +148,7 @@ def train_once(root, data_dir, variant, output_dir, mode, resume=None):
             "training_file_sha256": manifest["outputs"][relative], "code_sha256": digest(Path(__file__).read_bytes()),
             "tokenizer_chat_template_sha256": digest(tokenizer.chat_template.encode()),
             "available_rows": len(rows), "selected_rows": len(selected),
-            "excluded_over_max_length_question_ids": excluded,
+            "excluded_over_max_length_question_ids": excluded, "max_questions": max_questions, "subsample": subsample,
             "selected_examples": [{"question_id": rows[i]["question_id"], "stage": rows[i]["stage"]} for i in indices],
             "max_observed_tokens": max(len(e["input_ids"]) for e in encoded), "total_training_tokens": total_tokens,
             "gpu": torch.cuda.get_device_name(0), "cuda_version": torch.version.cuda,
@@ -199,9 +239,10 @@ def main():
     parser.add_argument("--variant", choices=("original", "unfiltered", "answer_correct", "answer_and_graph_correct"), default="original")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--resume", type=Path, help="Checkpoint desta execução completa, com protocolo inalterado")
+    parser.add_argument("--max-questions", type=int, help="Treinar só as N primeiras questões da ordem aninhada e estratificada")
     args = parser.parse_args()
     destination = args.output_dir or ROOT / "runs" / ("student-" + args.mode)
-    print(json.dumps(run(ROOT, args.data_dir, args.variant, destination, args.mode, args.resume), ensure_ascii=False, indent=2))
+    print(json.dumps(run(ROOT, args.data_dir, args.variant, destination, args.mode, args.resume, args.max_questions), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

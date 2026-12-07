@@ -58,7 +58,8 @@ class Stage3UnitTests(unittest.TestCase):
                  patch("cladder_lab.stage3.train_student.run", return_value={"status": "completed"}) as trn:
                 out = distill(ROOT, wdir, variants=("original", "unfiltered"))
                 prep.assert_called_once()
-                trn.assert_called_once_with(ROOT, wdir / "data", "unfiltered", wdir / "train-unfiltered", "full")
+                trn.assert_called_once_with(ROOT, wdir / "data", "unfiltered", wdir / "train-unfiltered", "full",
+                                            max_questions=None)
                 self.assertEqual(set(out), {"original", "unfiltered"})
             calls = []
             with patch("cladder_lab.stage3.student_baseline.run",
@@ -71,6 +72,22 @@ class Stage3UnitTests(unittest.TestCase):
                 self.assertEqual(calls[0], ("eval-base", None))
                 self.assertEqual(calls[1], ("eval-original", wdir / "custom-orig/adapter"))
                 self.assertEqual(calls[2], ("eval-unfiltered", wdir / "train-unfiltered/adapter"))
+
+    def test_train_size_routes_to_separate_train_and_eval_dirs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wdir = Path(tmp) / "stage3"
+            (wdir / "teacher").mkdir(parents=True)
+            write_json(wdir / "teacher/manifest.json", {"phase": "teacher_train"})
+            write_json(wdir / "train-unfiltered/report.json", {"status": "completed"})
+            with patch("cladder_lab.stage3.distillation.prepare"),                  patch("cladder_lab.stage3.train_student.run", return_value={"status": "completed"}) as trn:
+                distill(ROOT, wdir, variants=("unfiltered",), train_size=500)
+                trn.assert_called_once_with(ROOT, wdir / "data", "unfiltered", wdir / "train-unfiltered-n500", "full",
+                                            max_questions=500)
+            calls = []
+            with patch("cladder_lab.stage3.student_baseline.run",
+                       side_effect=lambda out_d, *a: calls.append((out_d.name, a[4]))),                  patch("cladder_lab.stage3.report", return_value={}):
+                evaluate(ROOT, wdir, variants=("base", "unfiltered"), train_size=500)
+            self.assertEqual(calls, [("eval-base", None), ("eval-unfiltered-n500", wdir / "train-unfiltered-n500/adapter")])
 
 
 @unittest.skipUnless((ROOT / "data/processed/train.jsonl").exists() and (ROOT / "runs/pilot/calls.jsonl").exists(),
@@ -163,6 +180,10 @@ class Stage3IntegrationTests(unittest.TestCase):
             make_run(wdir / "eval-base", "student_base", set(), set())
             make_run(wdir / "eval-original", "student_original", cs_ids, cs_ids)
             make_run(wdir / "eval-answer_and_graph_correct", "student_answer_and_graph_correct", all_ids, all_ids)
+            make_run(wdir / "eval-answer_and_graph_correct-n500", "student_answer_and_graph_correct", cs_ids, set())
+            write_json(wdir / "train-answer_and_graph_correct-n500/report.json", {"status": "completed", "gpu_training_hours": 0.1})
+            write_json(wdir / "train-answer_and_graph_correct-n500/plan.json",
+                       {"selected_examples": [{"question_id": i, "stage": s} for i in range(500) for s in ("reasoning", "final")]})
             # Multi-provider teacher dir filtrado via :deepseek
             t_rows = []
             for p in ("zai", TEACHER):
@@ -196,6 +217,19 @@ class Stage3IntegrationTests(unittest.TestCase):
             self.assertEqual(rep["resources"]["teacher_api_cost_usd"], "4.321000")
             self.assertEqual(rep["resources"]["train_gpu_hours"]["original"], 0.75)
             self.assertEqual(rep["resources"]["eval_gpu_seconds"]["base"], 12.0)
+
+            small = rep["mcnemar_causal_cot"]["answer_and_graph_correct-n500_vs_answer_and_graph_correct"]["overall"]
+            self.assertEqual(small["b_only_correct"], 4)
+            self.assertIn("base_vs_answer_and_graph_correct-n500", rep["mcnemar_causal_cot"])
+            curve = rep["train_size_curve"]
+            self.assertEqual([r["train_questions"] for r in curve["base"]], [0])
+            self.assertEqual([(r["label"], r["train_questions"]) for r in curve["answer_and_graph_correct"]],
+                             [("answer_and_graph_correct-n500", 500), ("answer_and_graph_correct", None)])
+            self.assertNotIn("original", curve)
+            self.assertEqual(rep["resources"]["train_gpu_hours"]["answer_and_graph_correct-n500"], 0.1)
+            md = (wdir / "stage3_report.md").read_text(encoding="utf-8")
+            self.assertIn("Curva de Tamanho do Treino", md)
+            self.assertIn("Aluno (prof. resp.+grafo), n=500", md)
 
 
 if __name__ == "__main__":

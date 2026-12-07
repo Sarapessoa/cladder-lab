@@ -20,6 +20,11 @@ python -m cladder_lab.stage3 eval --work-dir runs/stage3 \
   --variant unfiltered --variant answer_correct --variant answer_and_graph_correct \
   --backend vllm --device cuda
 
+# 4b. Curva de tamanho do treino (orientação da professora, 02/12/2026): subconjuntos aninhados
+
+python -m cladder_lab.stage3 distill --work-dir runs/stage3 --variant unfiltered --train-size 500
+python -m cladder_lab.stage3 eval --work-dir runs/stage3 --variant unfiltered --train-size 500 --backend vllm
+
 # 5. Consolidar o relatório final juntando base, original, 3 variantes e o professor
 
 python -m cladder_lab.stage3 report --work-dir runs/stage3 \
@@ -33,6 +38,7 @@ import argparse
 import json
 import math
 import os
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from decimal import Decimal, ROUND_CEILING
@@ -57,6 +63,21 @@ STRUCTURAL_FIELDS = ("sid", "ged_fixed_labels_unit_cost", "cladder_public_edge_e
 LABELS = {"base": "Aluno sem treino", "original": "Aluno (CLadder original)", "unfiltered": "Aluno (prof. sem filtro)",
           "answer_correct": "Aluno (prof. resp. certa)", "answer_and_graph_correct": "Aluno (prof. resp.+grafo)",
           "teacher": "Professor (DeepSeek-V4-Pro)"}
+SIZED = re.compile(r"^(?P<variant>[a-z_]+)-n(?P<size>[1-9][0-9]*)$")
+
+
+def run_name(variant, train_size=None):
+    return variant if train_size is None or variant == "base" else f"{variant}-n{train_size}"
+
+
+def sized(label):
+    match = SIZED.match(label)
+    return (match["variant"], int(match["size"])) if match and match["variant"] in TRAIN_VARIANTS else None
+
+
+def label_text(label):
+    parts = sized(label)
+    return f"{LABELS[parts[0]]}, n={parts[1]}" if parts else LABELS.get(label, label)
 
 
 def teacher_plan(root, run_dir, question_ids=None):
@@ -178,7 +199,7 @@ def run_teacher(root, run_dir, key="", budget_usd=None, note=None, workers=1, ma
         lock.unlink(missing_ok=True)
 
 
-def distill(root, work_dir, teacher_dir=None, variants=TRAIN_VARIANTS):
+def distill(root, work_dir, teacher_dir=None, variants=TRAIN_VARIANTS, train_size=None):
     tdir = teacher_dir or (work_dir / "teacher")
     has_teacher = (tdir / "manifest.json").is_file()
     require(has_teacher or all(v == "original" for v in variants), "Bundle completo do professor ausente; concluir 'teacher' primeiro")
@@ -186,18 +207,20 @@ def distill(root, work_dir, teacher_dir=None, variants=TRAIN_VARIANTS):
     distillation.prepare(root, data_dir, tdir if has_teacher else None)
     trained = {}
     for v in variants:
-        out, rep = work_dir / f"train-{v}", work_dir / f"train-{v}/report.json"
+        out = work_dir / f"train-{run_name(v, train_size)}"
+        rep = out / "report.json"
         trained[v] = read_json(rep) if rep.is_file() and read_json(rep).get("status") == "completed" else (
-            train_student.run(root, data_dir, v, out, "full"))
+            train_student.run(root, data_dir, v, out, "full", max_questions=train_size))
     return trained
 
 
 def evaluate(root, work_dir, variants=ALL_VARIANTS, backend="hf", device="cuda", batch_size=8, limit=None,
-             conditions=CONDITIONS, adapters=None):
+             conditions=CONDITIONS, adapters=None, train_size=None):
     adapters = adapters or {}
     for v in variants:
-        adapter = None if v == "base" else Path(adapters.get(v, work_dir / f"train-{v}/adapter"))
-        student_baseline.run(work_dir / f"eval-{v}", batch_size, device, limit, conditions, adapter, backend)
+        name = run_name(v, train_size)
+        adapter = None if v == "base" else Path(adapters.get(v, work_dir / f"train-{name}/adapter"))
+        student_baseline.run(work_dir / f"eval-{name}", batch_size, device, limit, conditions, adapter, backend)
     return report(root, work_dir)
 
 
@@ -216,6 +239,10 @@ def mcnemar_exact(scores_a, scores_b, story_type=None):
 
 def parse_runs(work_dir, specs):
     ordered = {v: (work_dir / f"eval-{v}", None) for v in ALL_VARIANTS if (work_dir / f"eval-{v}/results.jsonl").is_file()}
+    curve = [(parts, d) for d in work_dir.glob("eval-*") if (d / "results.jsonl").is_file()
+             and (parts := sized(d.name[len("eval-"):]))]
+    for (v, n), d in sorted(curve, key=lambda item: (TRAIN_VARIANTS.index(item[0][0]), item[0][1])):
+        ordered[run_name(v, n)] = (d, None)
     for spec in specs or ():
         label, target = spec.split("=", 1)
         head, sep, tail = target.rpartition(":")
@@ -268,15 +295,33 @@ def report(root, work_dir, run_specs=None):
     pairs = ([("base", v) for v in TRAIN_VARIANTS] + [("original", v) for v in distillation.VARIANTS] +
              [("unfiltered", "answer_correct"), ("unfiltered", "answer_and_graph_correct"),
               ("answer_correct", "answer_and_graph_correct")])
+    for label in cot_scores:
+        if parts := sized(label):
+            pairs += [("base", label), (label, parts[0])]
     comparisons = {f"{a}_vs_{b}": {k: mcnemar_exact(cot_scores[a], cot_scores[b], None if k == "overall" else k)
                                    for k in ("overall", "anticommonsense", "nonsense")}
                    for a, b in pairs if a in cot_scores and b in cot_scores}
     answers = [r["answer"] for r in references.values()]
-    train_hours = {v: round(read_json(work_dir / f"train-{v}/report.json")["gpu_training_hours"], 4)
-                   for v in TRAIN_VARIANTS if (work_dir / f"train-{v}/report.json").is_file()}
+    train_hours = {p.parent.name[len("train-"):]: round(read_json(p)["gpu_training_hours"], 4)
+                   for p in sorted(work_dir.glob("train-*/report.json"))
+                   if p.parent.name[len("train-"):] in TRAIN_VARIANTS or sized(p.parent.name[len("train-"):])}
+    curve = {}
+    for label in runs:
+        variant, size = sized(label) or (label, None)
+        if variant not in TRAIN_VARIANTS + ("base",) or f"{label}/{COT}" not in groups:
+            continue
+        plan_path = work_dir / f"train-{label}/plan.json"
+        questions = 0 if variant == "base" else (len(read_json(plan_path)["selected_examples"]) // 2
+                                                 if plan_path.is_file() else size)
+        curve.setdefault(variant, []).append({"label": label, "train_questions": questions,
+                                              "train_size_requested": size})
+    curve = {v: sorted(rows, key=lambda r: (r["train_questions"] is None, r["train_questions"] or 0))
+             for v, rows in curve.items() if v == "base" or any(r["train_size_requested"] for r in rows)}
+    if set(curve) <= {"base"}:
+        curve = {}
     t_manifest = read_json(work_dir / "teacher/manifest.json") if (work_dir / "teacher/manifest.json").is_file() else None
     out = {"phase": "stage3_distillation_evaluation", "generated_at_utc": now(), "groups": groups,
-           "mcnemar_causal_cot": comparisons,
+           "mcnemar_causal_cot": comparisons, "train_size_curve": curve,
            "no_model_baselines": {"always_yes": answers.count("yes") / len(answers),
                                   "always_no": answers.count("no") / len(answers), "random_expected": 0.5},
            "resources": {"teacher_api_cost_usd": t_manifest.get("estimated_cost_usd") if t_manifest else None,
@@ -293,23 +338,40 @@ def render_markdown(rep):
              "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for key, g in rep["groups"].items():
         label, cond = key.split("/")
-        lines.append(f"| {LABELS.get(label, label)} | {COND_LABELS[cond]} | {g['evaluated']} | {pct(g['accuracy'])}"
+        lines.append(f"| {label_text(label)} | {COND_LABELS[cond]} | {g['evaluated']} | {pct(g['accuracy'])}"
                      f" | {cell(g, 'by_rung', '1')} | {cell(g, 'by_rung', '2')} | {cell(g, 'by_rung', '3')}"
                      f" | {cell(g, 'by_story_type', 'commonsense')} | {cell(g, 'by_story_type', 'nonsense')}"
                      f" | {cell(g, 'by_story_type', 'anticommonsense')} | {g['invalid_answers']} |")
     lines += ["", "## CausalCoT: Estrutura, Atalho (G×A) e Transferência", "",
-              "| Variante | Grafos certos | SHD | SID | F1 arestas | F1 consulta | G✓R✓ | G✓R✗ | G✗R✓ (atalho) | Gap SC−Anti (p.p.) |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+              "| Variante | Grafos certos | SHD | SID | F1 arestas | F1 consulta | G✓R✓ | G✓R✗ | G✗R✓ (atalho) | G✗R✗ | Sem grafo R✓/R✗ | Gap SC−Anti (p.p.) |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for key, g in rep["groups"].items():
         label, cond = key.split("/")
         if cond == "direct":
             continue
         ga, td = g["graph_answer"], g["transfer_diagnostics"]
-        lines.append(f"| {LABELS.get(label, label)} | {g['graph_correct_count']}/{g['evaluated']}"
+        lines.append(f"| {label_text(label)} | {g['graph_correct_count']}/{g['evaluated']}"
                      f" | {num(g.get('mean_shd_reversal_cost_1'))} | {num(g.get('mean_sid'))} | {pct(g.get('mean_edge_f1'))}"
                      f" | {pct(g.get('query_macro_f1_10_classes'))} | {ga.get('graph_correct_answer_correct', 0)}"
                      f" | {ga.get('graph_correct_answer_incorrect', 0)} | {ga.get('graph_incorrect_answer_correct', 0)}"
+                     f" | {ga.get('graph_incorrect_answer_incorrect', 0)}"
+                     f" | {ga.get('graph_unscorable_answer_correct', 0)}/{ga.get('graph_unscorable_answer_incorrect', 0)}"
                      f" | {pct(td['commonsense_minus_anticommonsense'])} |")
+    if rep.get("train_size_curve"):
+        lines += ["", "## CausalCoT: Curva de Tamanho do Treino", "",
+                  "Subconjuntos aninhados e estratificados por degrau × tipo de história; demais hiperparâmetros fixos "
+                  "(1 época, acumulação 16), logo menos questões também significam menos atualizações.", "",
+                  "| Variante | Questões de treino | Geral | Inválidas | Cortadas no limite | Acerto nas válidas | Grafos certos | Horas de treino |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|"]
+        hours = rep["resources"]["train_gpu_hours"]
+        for variant, rows in rep["train_size_curve"].items():
+            for row in rows:
+                g = rep["groups"][f"{row['label']}/{COT}"]
+                valid = g["evaluated"] - g["invalid_answers"]
+                lines.append(f"| {LABELS.get(variant, variant)} | {row['train_questions'] if row['train_questions'] is not None else '—'}"
+                             f" | {pct(g['accuracy'])} | {g['invalid_answers']} | {g['finish_length']}"
+                             f" | {pct(g['correct'] / valid if valid else None)} | {g['graph_correct_count']}/{g['evaluated']}"
+                             f" | {num(hours.get(row['label']))} |")
     if rep["mcnemar_causal_cot"]:
         lines += ["", "## Testes Exatos de McNemar (CausalCoT)", "",
                   "| Comparação (A vs B) | Δ Geral (p.p.) | p Geral | Δ Anti-senso (p.p.) | p Anti-senso | Δ Sem sentido (p.p.) | p Sem sentido |",
@@ -341,6 +403,7 @@ def main():
     p.add_argument("--limit", type=int)
     p.add_argument("--condition", choices=CONDITIONS, action="append")
     p.add_argument("--run", action="append", help="rotulo=diretorio[:provider] para report")
+    p.add_argument("--train-size", type=int, help="Questões de treino (subconjunto aninhado); grava em train-/eval-<variante>-n<N>")
     a = p.parse_args()
     if a.command == "teacher":
         tdir = a.teacher_dir or (a.work_dir / "teacher")
@@ -349,11 +412,11 @@ def main():
     elif a.command == "distill":
         variants = tuple(a.variant or TRAIN_VARIANTS)
         require("base" not in variants, "Variante 'base' não passa por treino")
-        out = distill(ROOT, a.work_dir, a.teacher_dir, variants)
+        out = distill(ROOT, a.work_dir, a.teacher_dir, variants, a.train_size)
     elif a.command == "eval":
         adapters = dict(item.split("=", 1) for item in (a.adapter or ()))
         out = evaluate(ROOT, a.work_dir, tuple(a.variant or ALL_VARIANTS), a.backend, a.device,
-                       a.batch_size, a.limit, tuple(a.condition or CONDITIONS), adapters)
+                       a.batch_size, a.limit, tuple(a.condition or CONDITIONS), adapters, a.train_size)
     else:
         out = report(ROOT, a.work_dir, a.run)
     print(json.dumps(out, ensure_ascii=False, indent=2)[:4000])
