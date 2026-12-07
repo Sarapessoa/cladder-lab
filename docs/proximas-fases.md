@@ -2,6 +2,46 @@
 
 Registro das orientações recebidas e das decisões para as etapas 3 e 4. Estado atual das entregas: [estado-do-projeto.md](estado-do-projeto.md).
 
+## Curva de tamanho do treino (orientação da professora, Checkpoint 3, 02/12/2026)
+
+**Orientação:** treinamos com todas as ~4.700 questões de uma vez. Antes de concluir algo sobre as variantes, treinar o mesmo aluno com **menos questões** (500, 1.500 e 2.500) e ver se as respostas inválidas (laços de repetição até 4.096 tokens) **crescem com a quantidade de dados**. A outra equipe destilou um Llama de 1B com só 500 exemplos e o aluno dela não entrou em laço. Se o Gemma com 500 também quase não travar e piorar com 1.500, 2.500 e 4.700, temos um comportamento coerente entre duas famílias de modelos pequenos, que vale investigar na literatura de destilação. Variar o tamanho do aluno dentro da família Gemma também ajuda, se der tempo.
+
+**Como vamos aplicar:**
+
+- **Subconjuntos aninhados** (500 ⊂ 1.500 ⊂ 2.500 ⊂ completo), estratificados por degrau × tipo de história, semente 42 (`train_student.nested_question_order`). A mesma ordem vale para todas as variantes; a seleção é feita depois de excluir questões acima do `max_length`. Os IDs ficam em `plan.json` (`selected_examples`, `subsample`).
+- **Protocolo inalterado:** mesmos hiperparâmetros (1 época, acumulação 16, LR constante), mesma imagem do RunPod (RTX 4090), vLLM e decodificação gulosa. Menos questões também significam menos atualizações (500 questões → 62 atualizações); isso precisa ser declarado.
+- **Prioridade 1:** variante sem filtro (a melhor). **Prioridade 2:** CLadder original, como controle sem professor. As variantes filtradas ficam por último (a resposta e grafo corretos tem só 3.533 questões).
+- **Comandos** (em `runs/stage3`, depois do `distill` completo, que já preparou `data/`):
+
+  ```bash
+  python -m cladder_lab.stage3 distill --work-dir runs/stage3 --variant unfiltered --train-size 500
+  python -m cladder_lab.stage3 eval --work-dir runs/stage3 --variant unfiltered --train-size 500 --backend vllm
+  # repetir com 1500 e 2500; depois:
+  python -m cladder_lab.stage3 report --work-dir runs/stage3 --run teacher=runs/test-v2:deepseek
+  ```
+
+  Saídas em `train-unfiltered-n500/` e `eval-unfiltered-n500/`. O relatório ganha a seção "Curva de tamanho do treino" (questões, acerto geral, inválidas, cortadas no limite, acerto nas válidas, grafos certos, horas) e McNemar de cada tamanho contra o aluno sem treino e contra a variante completa.
+
+**Resultado (07/12/2026, variante sem filtro, CausalCoT, 900 questões; 2 pods RTX 4090, US$ 2,09):**
+
+| Questões de treino | Atualizações | Acerto | Inválidas (laços) | Acerto nas válidas | Grafos certos |
+|---:|---:|---:|---:|---:|---:|
+| 0 (sem treino) | — | 50,2% | 54 | 53,4% | 61 |
+| 500 | 63 | 48,8% | 129 | 56,9% | 321 |
+| 1.500 | 188 | 47,9% | 144 | 57,0% | 397 |
+| 2.500 | 313 | 52,9% | 146 | 63,1% | 378 |
+| 4.774 | 597 | 58,4% | 99 | 65,7% | 417 |
+
+- **A hipótese não se confirmou no Gemma.** Os laços não crescem com os dados: saltam com qualquer treino (54 → 129), ficam em torno de 130–146 até 2.500 questões e caem para 99 com o conjunto completo. Com 500 questões, ao contrário do Llama 1B da outra equipe, o Gemma trava bastante.
+- O acerto só passa do aluno sem treino a partir de 2.500 questões; com 500 e 1.500 fica no chute. O acerto nas válidas sobe com os dados (56,9% → 65,7%).
+- Com 2.500 questões (146 laços, 52,9%), a sem filtro fica no mesmo patamar das variantes filtradas, que têm 3.533 e 4.103 questões (142–143 laços, 52,6–54,4%). A piora atribuída ao filtro é compatível com um efeito de tamanho, mas isso ainda não está provado: há uma semente por ponto e o filtro também muda o conteúdo.
+- Todas as respostas cortadas são degeneração (repetição ou caracteres sem sentido). Na pergunta direta, os alunos parciais colapsam numa resposta fixa: 889 "Yes" com 500 questões, 883 "No" com 2.500, e com 1.500 repetem "Yes⏎⏎Yes…" ou "No." (381 inválidas).
+- Artefatos em `runs/stage3/train-unfiltered-n*/` e `eval-unfiltered-n*/`; brutos dos pods em `runs/runpod-stage3/curva-pod-a/` (500 e 1.500) e `curva-pod-b/` (2.500).
+
+**Também pedido:** a matriz G×A completa (G✓R✓, G✓R✗, G✗R✓, G✗R✗ e grafo não extraível) para o aluno sem treino, o melhor aluno (sem filtro) e o professor DeepSeek. O relatório já mostra as cinco células; a linha do professor depende de `runs/test-v2`.
+
+**Fica para depois do trabalho:** logit lens nas camadas do aluno destilado, para ver onde ele perde o grafo (artigo que a professora vai enviar); possível artigo com a outra equipe (Gemma × Llama).
+
 ## Modelo fraco de referência (orientação da professora, 25/11/2026)
 
 **Orientação:** rodar o aluno na versão **menor**, com **o mesmo prompt**, como referência de modelo fraco.

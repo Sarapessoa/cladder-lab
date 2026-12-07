@@ -1,0 +1,46 @@
+{
+  "adapter": {
+    "adapter_config_sha256": "debad08a241d2ab94122a9d8b03a4a6b4327d788ce77e4b0783e050372211bb1",
+    "adapter_model_sha256": "98aa15e2255d8e0be8b2ef79d7ce7b5926839c5a6559f22246cec6af0d614070",
+    "inference": "PEFT merge_and_unload into BF16 base weights (training used NF4 base); merged model served by vLLM",
+    "merged_at_utc": "2026-12-07T17:41:41.600412+00:00",
+    "merged_model_path": "runs/stage3/eval-unfiltered-n1500/merged-model",
+    "merged_weights_sha256": {
+      "model-00001-of-00002.safetensors": "0da7e857ac026673c3aa6c5e063bfb4d6b8e884757ba47e854f96c027829a9f3",
+      "model-00002-of-00002.safetensors": "3a0b623d15e359406eb257872af5e997dc7322c1d21fb64533490a1a545218a8"
+    },
+    "path": "runs/stage3/train-unfiltered-n1500/adapter",
+    "provider": "student_unfiltered",
+    "training_plan_sha256": "b92d960a6c7fb6dfd32a3db25ee2a88747a50fd4de6ebda30d7c08864de4a225",
+    "variant": "unfiltered"
+  },
+  "backend": "vllm",
+  "batch_size": 300,
+  "code_sha256": "1d17fc0334e544e9ba9f75786176ef2918324daa52cfc20b315278b1138ac298",
+  "decoding": "greedy",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "machine": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "max_new_tokens": {
+    "direct": 32,
+    "final": 32,
+    "reasoning": 4096
+  },
+  "model": "google/gemma-3-4b-it",
+  "padding_side": "left",
+  "parameters": 4300079472,
+  "phase": "student_adapter_test",
+  "prompts_sha256": {
+    "direct": "3b47abd5712a2bb0925562be578d9d9ad25306776ac4402e3f38cf42bb94ace5",
+    "final": "c0c74d037bad16137427f08ec04551eafb48a0ab357061cb5cea0730544d9bde",
+    "reasoning": "81076d8ae17554cfad3b8fef8a8863aa909372a1c5dc54c4a3018b2efc207f8a"
+  },
+  "provider": "student_unfiltered",
+  "python": "3.11.11",
+  "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "started_at_utc": "2026-12-07T17:41:48.749052+00:00",
+  "test_ids_sha256": "9912746d87e2fbb980d2c63a2f67d9314cdff3135c6dda757b0592be6bdd7df2",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.57.3",
+  "vllm": "0.11.0"
+}
