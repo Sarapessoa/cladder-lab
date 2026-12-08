@@ -140,9 +140,21 @@ Resultados: *pendentes do pod*.
 
 Arquivo: `runs/stage4/annotation-sample.jsonl` (100 casos: 50 do professor e 50 do aluno sem filtro, sem laços; ordem SHA-256 com a semente `stage4-annotation-v1`). Cada caso traz o enunciado, o raciocínio de referência do CLadder, o raciocínio do modelo, a sugestão automática (`suggested_category`, `suggested_evidence`) e a marcação `defective_verbalization`.
 
+**Página de anotação:** https://cladder-anotacao.vercel.app. A página mostra o enunciado, o raciocínio do modelo, a referência do CLadder e a sugestão automática, e grava cada anotação num banco compartilhado (Vercel Blob). Não há exportação: o que uma pessoa salva aparece para as outras em até um minuto, e a régua de 100 casos no topo mostra o que você revisou, o que só outra pessoa revisou e onde os revisores divergem.
+
+- Código: `tools/anotacao/` (`index.html`, função `api/annotations.js`, `package.json`). `python -m cladder_lab.stage4 annotation-site` monta `build/anotacao/` (código + `cases.json`), que é publicado no projeto Vercel `cladder-anotacao`.
+- Acesso: nome de quem anota e um código de acesso do grupo (variável `ANNOTATION_CODE` do projeto Vercel; sem ele a API responde 401). Cada pessoa tem um voto por caso; salvar de novo substitui o voto anterior.
+- Atalhos: teclas 1 a 8 escolhem a etapa, Ctrl+Enter salva como revisado e abre o próximo caso pendente, J/K andam na fila. Sem conexão, a anotação fica no navegador e é reenviada depois.
+
+Fluxo:
+
+1. Dividir os casos entre os integrantes (filtros por modelo e situação na lateral). Para medir concordância, uma parte pode ser anotada por duas pessoas.
+2. Anotar na página.
+3. Trazer para o repositório: `ANNOTATION_CODE=<código> python -m cladder_lab.stage4 pull-annotations` (ou `--code-file`). O comando grava a cópia bruta em `runs/stage4/annotations-remote.jsonl` e reconstrói `annotation-sample.jsonl`: a revisão mais antiga de cada caso é a principal, as demais ficam em `second_annotations`, e `annotation-summary.json` traz concordância e divergências (`conflicts`). O comando é idempotente; `merge-annotations <arquivos.jsonl>` aplica a mesma regra a cópias em arquivo.
+
 Para cada caso, preencher:
 
-- `first_error_step`: uma de `graph`, `query_type`, `formalization`, `data`, `estimand`, `arithmetic`, `final_decision` (ou `null` se o modelo estiver certo e o gabarito errado, explicando em `notes`);
+- `first_error_step`: uma de `graph`, `query_type`, `formalization`, `data`, `estimand`, `arithmetic`, `final_decision` ou `gold_or_question` (o modelo está certo e o enunciado ou o gabarito é defeituoso; explicar em `notes`);
 - `hypothesis_tags`: subconjunto de `H1`, `H2`, `H3`, só com evidência no texto;
 - `notes`, `reviewer` e `review_status: "reviewed"`.
 

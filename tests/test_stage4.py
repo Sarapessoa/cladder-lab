@@ -70,6 +70,54 @@ class Stage4Tests(unittest.TestCase):
         self.assertFalse(defective_verbalization(reference("ate", bad["question"])))
 
 
+class AnnotationMergeTests(unittest.TestCase):
+    def test_merge_keeps_first_review_and_records_conflicts(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from cladder_lab.dataset import read_jsonl, write_jsonl
+        from cladder_lab.stage4 import merge_annotations
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_jsonl(out / "annotation-sample.jsonl", [
+                {"case_id": "teacher/1", "model": "teacher", "review_status": "pending", "hypothesis_tags": []},
+                {"case_id": "unfiltered/2", "model": "unfiltered", "review_status": "pending", "hypothesis_tags": []}])
+            ana = {"case_id": "teacher/1", "first_error_step": "query_type", "hypothesis_tags": ["H1"], "notes": "x",
+                   "reviewer": "Ana", "review_status": "reviewed", "reviewed_at": "2026-12-08"}
+            bia = dict(ana, first_error_step="estimand", reviewer="Bia")
+            draft = {"case_id": "unfiltered/2", "first_error_step": None, "hypothesis_tags": [], "review_status": "draft"}
+            for name, rows in (("a.jsonl", [ana]), ("b.jsonl", [bia, draft])):
+                (out / name).write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+            summary = merge_annotations(out, [out / "a.jsonl", out / "b.jsonl"])
+            cases = {c["case_id"]: c for c in read_jsonl(out / "annotation-sample.jsonl")}
+        self.assertEqual(summary["merged"], 1)
+        self.assertEqual(len(summary["conflicts"]), 1)
+        self.assertEqual(cases["teacher/1"]["first_error_step"], "query_type")
+        self.assertEqual(cases["teacher/1"]["second_annotations"][0]["reviewer"], "Bia")
+        self.assertEqual(cases["unfiltered/2"]["review_status"], "pending")
+        self.assertEqual(summary["by_model_step"]["teacher"], {"query_type": 1})
+        self.assertEqual(summary["agreement"], {"pairs": 1, "first_error_step": 0, "hypothesis_tags": 1})
+
+    def test_apply_is_idempotent_and_keeps_latest_vote_per_reviewer(self):
+        import tempfile
+        from pathlib import Path
+        from cladder_lab.dataset import read_jsonl, write_jsonl
+        from cladder_lab.stage4 import apply_annotations
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_jsonl(out / "annotation-sample.jsonl", [
+                {"case_id": "teacher/1", "model": "teacher", "review_status": "pending", "hypothesis_tags": []}])
+            old = {"case_id": "teacher/1", "first_error_step": "graph", "hypothesis_tags": [], "reviewer": "Ana",
+                   "review_status": "reviewed", "reviewed_at": "2026-12-08T10:00"}
+            new = dict(old, first_error_step="data", hypothesis_tags=["H3"], reviewed_at="2026-12-08T11:00")
+            for _ in range(2):
+                summary = apply_annotations(out, [new, old])
+            case = read_jsonl(out / "annotation-sample.jsonl")[0]
+        self.assertEqual((case["first_error_step"], case["hypothesis_tags"]), ("data", ["H3"]))
+        self.assertNotIn("second_annotations", case)
+        self.assertEqual((summary["merged"], summary["conflicts"]), (1, []))
+
+
 class PerturbationTests(unittest.TestCase):
     def test_twins_and_permutations_preserve_problem(self):
         import json

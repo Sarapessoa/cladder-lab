@@ -52,3 +52,6 @@ runs/test-v2/**
 runs/stage4/**/merged-model/
 runs/stage4/**/*.npy
 runs/stage4/**/run.lock
+
+# Site de anotação gerado por stage4 annotation-site
+build/

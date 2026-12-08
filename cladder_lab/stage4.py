@@ -69,7 +69,8 @@ SAMPLE_SEED = "stage4-annotation-v1"
 # ... if the manager had signed"; "For people getting the vaccine, ... if the person had not refused the vaccine").
 # O gabarito supõe X=0, mas o texto descreve X=1. Encontrados ao revisar os erros de decisão do professor.
 DEFECTIVE_ETT_ENDINGS = ("had signed the termination letter?", "had not refused the vaccine?")
-STEP_NAMES = ("graph", "query_type", "formalization", "data", "estimand", "arithmetic", "final_decision")
+STEP_NAMES = ("graph", "query_type", "formalization", "data", "estimand", "arithmetic", "final_decision", "gold_or_question")
+ANNOTATION_FIELDS = ("first_error_step", "hypothesis_tags", "notes", "reviewer", "review_status", "reviewed_at")
 
 
 def load_meta_models(root):
@@ -580,9 +581,93 @@ def perturbation_report(root, out):
     return report
 
 
+def annotation_site(root, out, site):
+    """Página de anotação (tools/anotacao: página, função /api/annotations e package.json) mais cases.json com os 100 casos."""
+    import shutil
+    cases = read_jsonl(out / "annotation-sample.jsonl")
+    keep = ("case_id", "model", "question_id", "rung", "story_type", "query_type", "input", "gold_answer", "gold_graph",
+            "canonical_mapping", "reference_reasoning", "model_reasoning", "model_final", "model_answer", "graph_correct",
+            "defective_verbalization", "query_prediction", "suggested_category", "suggested_evidence")
+    shutil.copytree(root / "tools/anotacao", site, dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", ".vercel"))
+    (site / "cases.json").write_text(json.dumps([{k: c.get(k) for k in keep} for c in cases], ensure_ascii=False), encoding="utf-8")
+    return len(cases)
+
+
+def apply_annotations(out, rows):
+    """Reconstrói as anotações de annotation-sample.jsonl a partir de todas as revisões (idempotente).
+
+    Por caso, a revisão mais antiga é a principal; as dos outros revisores ficam em second_annotations e,
+    se divergirem na etapa ou nas hipóteses, também em conflicts. Rascunhos são ignorados."""
+    path = out / "annotation-sample.jsonl"
+    cases = read_jsonl(path)
+    index = {c["case_id"]: c for c in cases}
+    for case in cases:
+        case.update({"first_error_step": None, "hypothesis_tags": [], "notes": None, "reviewer": None,
+                     "review_status": "pending", "reviewed_at": None})
+        case.pop("second_annotations", None)
+    reviews = []
+    for row in rows:
+        require(row.get("case_id") in index, f"Caso desconhecido: {row.get('case_id')}")
+        if row.get("review_status") != "reviewed":
+            continue
+        require(row.get("first_error_step") in STEP_NAMES, f"Etapa inválida em {row['case_id']}")
+        require(set(row.get("hypothesis_tags") or []) <= {"H1", "H2", "H3"}, f"Hipótese inválida em {row['case_id']}")
+        reviews.append(dict(row, hypothesis_tags=sorted(row.get("hypothesis_tags") or [])))
+    latest = {}
+    for row in reviews:  # um voto por revisor(a) e caso: o mais recente
+        key = (row["case_id"], (row.get("reviewer") or "").strip().lower())
+        if key not in latest or (row.get("reviewed_at") or "") >= (latest[key].get("reviewed_at") or ""):
+            latest[key] = row
+    merged, conflicts = 0, []
+    for row in sorted(latest.values(), key=lambda r: (r.get("reviewed_at") or "", r.get("reviewer") or "")):
+        case = index[row["case_id"]]
+        entry = {k: row.get(k) for k in ANNOTATION_FIELDS}
+        if case["review_status"] != "reviewed":
+            case.update(entry)
+            merged += 1
+            continue
+        case.setdefault("second_annotations", []).append(entry)
+        if (case["first_error_step"], case["hypothesis_tags"]) != (entry["first_error_step"], entry["hypothesis_tags"]):
+            conflicts.append({"case_id": row["case_id"], "kept": {k: case.get(k) for k in ANNOTATION_FIELDS}, "other": entry})
+    write_jsonl(path, cases)
+    reviewed = [c for c in cases if c.get("review_status") == "reviewed"]
+    double = [c for c in reviewed if c.get("second_annotations")]
+    pairs = [(c, o) for c in double for o in c["second_annotations"]]
+    summary = {"merged": merged, "reviewed": len(reviewed), "double_annotated": len(double),
+               "agreement": {"pairs": len(pairs),
+                             "first_error_step": sum(c["first_error_step"] == o["first_error_step"] for c, o in pairs),
+                             "hypothesis_tags": sum(c["hypothesis_tags"] == o["hypothesis_tags"] for c, o in pairs)},
+               "conflicts": conflicts,
+               "by_model_step": {m: dict(Counter(c["first_error_step"] for c in reviewed if c["model"] == m)) for m in ("teacher", "unfiltered")},
+               "hypotheses": {m: dict(Counter(t for c in reviewed if c["model"] == m for t in c["hypothesis_tags"])) for m in ("teacher", "unfiltered")}}
+    write_json(out / "annotation-summary.json", summary)
+    return summary
+
+
+def merge_annotations(out, exports):
+    """Aplica anotações de arquivos JSONL (cópias de segurança ou exportações antigas da página)."""
+    return apply_annotations(out, [row for export in exports for row in read_jsonl(Path(export))])
+
+
+def pull_annotations(out, url, code):
+    """Baixa as anotações do banco da página publicada e reconstrói annotation-sample.jsonl."""
+    import urllib.request
+    request = urllib.request.Request(url.rstrip("/") + "/api/annotations", headers={"x-annotation-code": code or "",
+                                                                                     "User-Agent": "cladder-lab"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        rows = json.loads(response.read().decode("utf-8"))["annotations"]
+    write_jsonl(out / "annotations-remote.jsonl", sorted(rows, key=lambda r: (r["case_id"], r.get("reviewer_slug") or "")))
+    return apply_annotations(out, rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["analyze", "perturb", "teacher", "students", "perturb-report"])
+    parser.add_argument("command", choices=["analyze", "perturb", "teacher", "students", "perturb-report", "annotation-site",
+                                            "merge-annotations", "pull-annotations"])
+    parser.add_argument("--site-dir", type=Path, default=ROOT / "build/anotacao")
+    parser.add_argument("exports", nargs="*", help="JSONL de anotações (merge-annotations)")
+    parser.add_argument("--site-url", default="https://cladder-anotacao.vercel.app", help="página publicada (pull-annotations)")
+    parser.add_argument("--code-file", type=Path, help="arquivo com o código de acesso; senão usa ANNOTATION_CODE")
     parser.add_argument("--out", type=Path, default=ROOT / "runs/stage4")
     parser.add_argument("--variant", action="append", choices=sorted(STUDENT_ADAPTERS))
     parser.add_argument("--backend", choices=("hf", "vllm"), default="vllm")
@@ -605,6 +690,14 @@ def main():
                                      args.workers, None, args.plan_only, records=args.out / records), indent=1))
     elif args.command == "students":
         run_students(ROOT, args.out, tuple(args.variant or sorted(STUDENT_ADAPTERS)), args.backend, args.device)
+    elif args.command == "annotation-site":
+        print(f"{annotation_site(ROOT, args.out, args.site_dir)} casos em {args.site_dir}")
+    elif args.command == "merge-annotations":
+        print(json.dumps(merge_annotations(args.out, args.exports), ensure_ascii=False, indent=1))
+    elif args.command == "pull-annotations":
+        import os
+        code = args.code_file.read_text(encoding="utf-8").strip() if args.code_file else os.environ.get("ANNOTATION_CODE", "")
+        print(json.dumps(pull_annotations(args.out, args.site_url, code), ensure_ascii=False, indent=1))
     elif args.command == "perturb-report":
         perturbation_report(ROOT, args.out)
         print((args.out / "perturbation_report.md").read_text(encoding="utf-8"))
