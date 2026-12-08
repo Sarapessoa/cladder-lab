@@ -9,7 +9,7 @@ Atualizado em 08/12/2026. Código em `cladder_lab/stage4.py` (análises e pertur
 | Requisito | Como | Estado |
 |---|---|---|
 | Onde erra: etapa do CausalCoT de cada erro, com a matriz G×A | Pré-classificação determinística de todos os erros (professor, GLM e alunos) | Feito |
-| Amostra anotada manualmente com ≥ 100 erros | `runs/stage4/annotation-sample.jsonl`: 50 do professor e 50 do aluno sem filtro, com sugestão automática | **Em andamento pelo grupo** |
+| Amostra anotada manualmente com ≥ 100 erros | `runs/stage4/annotation-sample.jsonl`: 50 do professor e 50 do aluno sem filtro, revisados pelo grupo (40 por duas pessoas) | Feito |
 | ≥ 2 técnicas, ≥ 1 com acesso interno ao aluno | Perturbações contrafactuais de entrada (professor e alunos) e probing das camadas do aluno | Feito |
 | ≥ 2 hipóteses | H1 (associação × intervenção), H2 (vocabulário de senso comum) e H3 (aritmética) | Feito |
 | Comparar professor e aluno | Distribuição dos erros por etapa e sobreposição das questões erradas | Feito |
@@ -63,7 +63,7 @@ Ao revisar os erros de "decisão" do professor, encontramos questões ETT em que
 | Acerto nesses 18 | 1/18 | 2/18 | 11/18 | 9/18 | 12/18 | 5/18 |
 | Acerto geral sem eles | 86,05% | 87,07% | 63,61% | 77,10% | 76,76% | 75,74% |
 
-Os modelos grandes calculam o ETT corretamente e respondem ao texto literal. Para o artigo: reportar o acerto oficial (com os 18) e, à parte, o efeito do defeito. Os 18 itens ficam fora da análise de H1.
+A anotação manual achou mais três questões com gabarito errado (seção "Resultados da anotação"). Os modelos grandes calculam o ETT corretamente e respondem ao texto literal. Para o artigo: reportar o acerto oficial (com os 18) e, à parte, o efeito do defeito. Os 18 itens ficam fora da análise de H1.
 
 ## H1: associação no lugar de intervenção
 
@@ -180,7 +180,7 @@ Arquivo: `runs/stage4/annotation-sample.jsonl` (100 casos: 50 do professor e 50 
 - Acesso: nome de quem anota e um código de acesso do grupo (variável `ANNOTATION_CODE` do projeto Vercel; sem ele a API responde 401). Cada pessoa tem um voto por caso; salvar de novo substitui o voto anterior.
 - Atalhos: teclas 1 a 8 escolhem a etapa, Ctrl+Enter salva como revisado e abre o próximo caso pendente, J/K andam na fila. Sem conexão, a anotação fica no navegador e é reenviada depois.
 
-Fluxo:
+Fluxo (concluído em 08/12/2026):
 
 1. Dividir os casos entre os integrantes (filtros por modelo e situação na lateral). Para medir concordância, uma parte pode ser anotada por duas pessoas.
 2. Anotar na página.
@@ -193,6 +193,35 @@ Para cada caso, preencher:
 - `notes`, `reviewer` e `review_status: "reviewed"`.
 
 A sugestão automática é só um ponto de partida; as análises devem ser do grupo (regra de integridade da especificação). Depois da revisão, medir a concordância entre a sugestão e a anotação e reportar a distribuição anotada.
+
+## Resultados da anotação (08/12/2026)
+
+`python -m cladder_lab.stage4 pull-annotations` trouxe as 100 revisões (Thiago: 60 casos; Gabriela: 40, todos do professor e também revisados por Thiago). Resumo em `runs/stage4/annotation-summary.json`.
+
+**Concordância entre anotadores:** nos 40 casos com duas revisões, a primeira etapa com erro coincide em 33 (82,5%) e as hipóteses marcadas em 38 (95%). Os 7 desacordos ficam em `conflicts`; prevalece a revisão mais antiga.
+
+**Primeira etapa com erro, segundo o grupo:**
+
+| Etapa | Professor (50) | Aluno sem filtro (50) |
+|---|---:|---:|
+| Grafo | 0 | 23 |
+| Tipo de consulta | 13 | 6 |
+| Formalização | 7 | 5 |
+| Dados | 5 | 4 |
+| Estimando | 3 | 6 |
+| Aritmética | 1 | 0 |
+| Decisão final | 11 | 3 |
+| Erro no enunciado ou no gabarito | 10 | 3 |
+
+- **Professor:** 10 dos 50 erros (20%) não são do modelo. Sete são os enunciados ETT defeituosos já conhecidos. Três são novos:
+  - questão 22290 (marginal): pela lei da probabilidade total, P(xevu) = 0,54×0,64 + 0,76×0,36 = 0,62 > 0,5, logo "yes"; o gabarito "no" vem de um 0,49 da referência que não sai dos dados;
+  - questão 5966 (NIE): a pergunta é sobre a sobrevivência do pinguim, mas os dados e a referência tratam Y = 1 como morte; o gabarito aplica o sinal da morte à sobrevivência;
+  - questão 9574 (contrafactual determinístico): o texto diz que a assinatura do diretor basta para a demissão, mas as equações da referência (X = V1, V3 = não X) contradizem o enunciado; pelo texto, a resposta é "yes".
+  
+  Entre os erros reais, o professor erra mais o **tipo de consulta** (13, sobretudo ETT lida como probabilidade condicional, ATE ou contrafactual comum) e a **decisão final** (11: calcula o valor certo e responde o contrário).
+- **Aluno sem filtro:** quase metade dos erros (23) está no **grafo**. Estes 50 casos foram sorteados da avaliação anterior à correção do cache de prefixo do vLLM, quando o aluno tinha mais grafos ilegíveis; a distribuição automática do aluno corrigido (tabela "Onde erra") tem bem menos erros de formato.
+- **Hipóteses marcadas pelo grupo:** só no professor. H1 em 4 casos (ETT lida como probabilidade condicional, colisor formalizado como independência), H2 em 2 (decisão sobre "morte" e "sobrevivência" invertida pelo vocabulário) e H3 em 1. Nenhuma no aluno.
+- **Sugestão automática × grupo:** nas 87 questões em que a categoria automática tem equivalente direto, ela coincide com o grupo em 47 (54%): 15 de 39 no professor e 32 de 48 no aluno. A regra automática não detecta erros de gabarito e confunde formalização com decisão. Por isso, as conclusões sobre o professor usam a anotação manual.
 
 ## Custos
 
