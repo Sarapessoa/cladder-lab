@@ -58,7 +58,7 @@ A comparação científica exige aluno sem treino, aluno com explicações origi
 
 ## Resultados (avaliação corrigida, 08/12/2026)
 
-As avaliações do aluno com o vLLM 0.11 e o cache de prefixo padrão estavam distorcidas: o estilo das respostas do Gemma 3 mudava conforme o lote, e a maioria das respostas não batia com a referência transformers. Todas as variantes do professor e o aluno sem treino foram reavaliados com `CLADDER_VLLM_OPTIONS='{"enable_prefix_caching": false}'` (`scripts/stage3-reeval-pod.sh`, saídas em `runs/stage3-v2`, relatório com `python -m cladder_lab.stage3 report --work-dir runs/stage3-v2 --run teacher=runs/test-v2:deepseek`). Mesmas 900 questões, mesmos prompts, decodificação gulosa. A variante com as explicações originais do CLadder não foi reavaliada.
+As avaliações do aluno com o vLLM 0.11 e o cache de prefixo padrão estavam distorcidas: o estilo das respostas do Gemma 3 mudava conforme o lote, e a maioria das respostas não batia com a referência transformers. Todas as variantes do professor e o aluno sem treino foram reavaliados com `CLADDER_VLLM_OPTIONS='{"enable_prefix_caching": false}'` (`scripts/stage3-reeval-pod.sh`, saídas em `runs/stage3-v2`, relatório com `python -m cladder_lab.stage3 report --work-dir runs/stage3-v2 --run teacher=runs/test-v2:deepseek`). Mesmas 900 questões, mesmos prompts, decodificação gulosa. A variante com as explicações originais do CLadder foi reavaliada à parte, com o mesmo protocolo (RTX 4090).
 
 | Variante (CausalCoT) | Acerto | Δ sobre o sem treino (McNemar) | Inválidas | Grafos certos |
 |---|---:|---:|---:|---:|
@@ -66,9 +66,10 @@ As avaliações do aluno com o vLLM 0.11 e o cache de prefixo padrão estavam di
 | Aluno sem filtro | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 617 |
 | Aluno filtro R (resposta certa) | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 693 |
 | Aluno filtro G+R (resposta e grafo certos) | 74,8% | +11,2 p.p. (p < 0,0001) | 2 | 698 |
+| Aluno CLadder original (explicações do dataset) | 70,8% | +7,2 p.p. (p = 0,001) | 1 | 804 |
 | Aluno sem treino | 63,6% | — | 5 | 280 |
 
-Na pergunta direta, todos os alunos ficam entre 48,6% e 52,2%: a destilação só ajuda quando o aluno raciocina em passos. Entre as variantes, as diferenças não são significativas (sem filtro × filtro R: 0,0 p.p., p = 1,00; sem filtro × G+R: −1,8 p.p., p = 0,33).
+Na pergunta direta, todos os alunos ficam entre 48,6% e 52,2%: a destilação só ajuda quando o aluno raciocina em passos. Entre as variantes do professor, as diferenças não são significativas (sem filtro × filtro R: 0,0 p.p., p = 1,00; sem filtro × G+R: −1,8 p.p., p = 0,33). Todas superam o aluno treinado com as explicações do CLadder (sem filtro: +5,8 p.p., p = 0,004; G+R: +4,0, p = 0,047): o raciocínio do professor ensina mais que as explicações do dataset, embora o aluno do CLadder acerte mais grafos (804).
 
 **Curva de tamanho do treino** (aluno sem filtro, subconjuntos aninhados):
 

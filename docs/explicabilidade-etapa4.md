@@ -2,7 +2,7 @@
 
 Atualizado em 08/12/2026. Código em `cladder_lab/stage4.py` (análises e perturbações) e `cladder_lab/probing.py` (probing); saídas em `runs/stage4/` e, para os alunos reavaliados, `runs/stage4-v2/`.
 
-**Números dos alunos corrigidos.** As avaliações do aluno feitas com o vLLM e o cache de prefixo padrão estavam distorcidas (ver [estado-do-projeto.md](estado-do-projeto.md)). As análises abaixo usam a reavaliação sem o cache (`runs/stage3-v2`), feita com `python -m cladder_lab.stage4 analyze --student-evals runs/stage3-v2 --out runs/stage4-v2`. O aluno treinado no CLadder original não foi reavaliado e saiu das tabelas; seus números antigos não são comparáveis. Professor e GLM-5.3 não mudam (API).
+**Números dos alunos corrigidos.** As avaliações do aluno feitas com o vLLM e o cache de prefixo padrão estavam distorcidas (ver [estado-do-projeto.md](estado-do-projeto.md)). As análises abaixo usam a reavaliação sem o cache (`runs/stage3-v2`), feita com `python -m cladder_lab.stage4 analyze --student-evals runs/stage3-v2 --out runs/stage4-v2`. O aluno treinado no CLadder original também foi reavaliado (mesmo protocolo) e tem uma seção própria, abaixo. Professor e GLM-5.3 não mudam (API).
 
 ## O que a especificação pede e como atendemos
 
@@ -96,7 +96,7 @@ Entre os erros com grafo e tipo de consulta corretos, em consultas numéricas:
 | Aluno filtro R | 78 | 2 | 17 |
 | Aluno filtro G+R | 74 | 1 | 23 |
 
-**H3 é rejeitada em todos os modelos**: os erros depois do grafo vêm do estimando, da formalização ou da decisão final, não das contas. Na avaliação antiga, o aluno treinado no CLadder original tinha 72 de 104 erros pós-grafo com conta literal errada; ele não foi reavaliado, então esse resultado não entra nas conclusões.
+**H3 é rejeitada no professor, no GLM-5.3 e nos alunos destilados**: os erros depois do grafo vêm do estimando, da formalização ou da decisão final, não das contas. **H3 se confirma no aluno treinado no CLadder original** (seção abaixo).
 
 ## Professor × aluno
 
@@ -109,6 +109,16 @@ Entre os erros com grafo e tipo de consulta corretos, em consultas numéricas:
 | Aluno filtro G+R | 50,0% | 20,7% |
 
 Os alunos destilados erram cerca de três vezes mais onde o professor erra (50–53% contra 18–21%). O aluno sem treino também erra mais nessas questões, mas com a diferença menor (59% contra 32%): parte da dificuldade é da própria questão.
+
+## Aluno treinado no CLadder original (controle sem professor)
+
+Mesmo Gemma 3 4B e mesmo treino, mas com as explicações que vêm no próprio CLadder (4.568 questões), em vez dos raciocínios do professor. Reavaliado sem o cache de prefixo (`runs/stage3-v2/eval-original`, RTX 4090).
+
+- **Acerto com CausalCoT: 70,8%** (pergunta direta: 58,1%). Supera o aluno sem treino (+7,2 p.p., p = 0,001), mas fica abaixo de todos os alunos destilados do professor: sem filtro +5,8 p.p. (p = 0,004), filtro R +5,8 (p = 0,006), filtro G+R +4,0 (p = 0,047). **O raciocínio do professor ensina mais que as explicações do dataset.**
+- Acerta o grafo em 804 de 900 questões (o mais alto entre os alunos) e o tipo de consulta com F1 de 77,0%; o problema está depois.
+- **H3 se confirma:** 263 erros, dos quais 97 têm a aritmética como primeira etapa com erro; entre os 171 erros pós-grafo numéricos, 154 têm uma igualdade literal falsa. As explicações do CLadder dão o resultado sem as contas intermediárias (e algumas têm contas erradas); o aluno copia o formato sem aprender a calcular. Os alunos do professor, que mostra as contas, quase não erram aritmética (0 a 2).
+- **H1 também se confirma:** 83,9% nas convergentes contra 67,6% nas divergentes (−16,3 p.p., CMH p = 0,0095).
+- Depende pouco das dificuldades do professor: erra 37,1% das questões que o professor erra e 27,8% das que ele acerta.
 
 ## Técnica 1: perturbações contrafactuais de entrada (H2)
 
@@ -189,4 +199,5 @@ A sugestão automática é só um ponto de partida; as análises devem ser do gr
 - Professor nas perturbações: US$ 2,87 estimados (teto de US$ 4); reteste: US$ 1,05 estimados (teto de US$ 1,50).
 - Pods dos alunos e do probing (RTX 4090 e RTX 3090): US$ 1,48 e US$ 0,72.
 - Reavaliação sem o cache de prefixo (RTX 3090 Ti, cerca de 1h55): US$ 0,52.
+- Reavaliação do aluno CLadder original: cerca de US$ 0,16 (um pod RTX 4090 comunitário veio com a GPU defeituosa e foi desligado sem resultado; a avaliação rodou num RTX 4090 seguro).
 - Teto total autorizado para a etapa 4: US$ 10.

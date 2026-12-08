@@ -6,6 +6,7 @@
 #    a correção vale. Senão, tenta também enforce_eager. Se nenhuma corrigir, para sem reavaliar.
 # 2) Reavalia as variantes em runs/stage3-v2 (pergunta direta e CausalCoT, 900 questões), com a opção escolhida.
 # Uso: export HF_TOKEN=...; bash scripts/stage3-reeval-pod.sh
+#      SPECS="original:" VLLM_OPTIONS='{"enable_prefix_caching": false}' bash scripts/stage3-reeval-pod.sh   # só uma variante
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${HF_TOKEN:?Defina HF_TOKEN (licença do google/gemma-3-4b-it aceita)}"
@@ -41,9 +42,9 @@ print(f"{ok / max(len(rows), 1):.3f}")
 EOF
 }
 
-CHOSEN=""
+CHOSEN="${VLLM_OPTIONS:-}"  # já validado: pula o diagnóstico (ex.: VLLM_OPTIONS='{"enable_prefix_caching": false}')
 i=0
-for opts in '{"enable_prefix_caching": false}' '{"enable_prefix_caching": false, "enforce_eager": true}'; do
+[ -n "$CHOSEN" ] || for opts in '{"enable_prefix_caching": false}' '{"enable_prefix_caching": false, "enforce_eager": true}'; do
   i=$((i + 1))
   stamp "DIAG START $i $opts"
   CLADDER_VLLM_OPTIONS="$opts" .venv-vllm/bin/python -u -m cladder_lab.stage3 eval --work-dir "runs/stage3-diag$i" \
@@ -53,7 +54,7 @@ for opts in '{"enable_prefix_caching": false}' '{"enable_prefix_caching": false,
   if .venv-vllm/bin/python -c "import sys; sys.exit(0 if float('$share') >= 0.9 else 1)"; then CHOSEN="$opts"; break; fi
 done
 if [ -z "$CHOSEN" ]; then
-  tar czf runs/stage3-v2-results.tgz runs/stage3-v2 runs/stage3-diag*
+  tar czf runs/stage3-v2-results.tgz runs/stage3-v2 $(ls -d runs/stage3-diag* 2>/dev/null)
   stamp "ALL DONE SEM CORREÇÃO (baixar runs/stage3-v2-results.tgz)"
   exit 0
 fi
@@ -62,7 +63,8 @@ stamp "CHOSEN $CHOSEN"
 
 export CLADDER_VLLM_OPTIONS="$CHOSEN"
 until [ -f runs/stage3-v2/.adapters-ready ]; do sleep 30; done  # adaptadores enviados em paralelo ao setup
-for spec in "base:" "unfiltered:" "unfiltered:500" "unfiltered:1500" "unfiltered:2500" "answer_correct:" "answer_and_graph_correct:"; do
+SPECS=${SPECS:-"base: unfiltered: unfiltered:500 unfiltered:1500 unfiltered:2500 answer_correct: answer_and_graph_correct:"}
+for spec in $SPECS; do
   v=${spec%%:*}; n=${spec#*:}
   args=(--work-dir runs/stage3-v2 --variant "$v" --backend vllm)
   [ -n "$n" ] && args+=(--train-size "$n")
@@ -71,6 +73,6 @@ for spec in "base:" "unfiltered:" "unfiltered:500" "unfiltered:1500" "unfiltered
   .venv-vllm/bin/python -u -m cladder_lab.stage3 eval "${args[@]}" >> "runs/stage3-v2/eval-$name.log" 2>&1 || stamp "EVAL FAIL $name"
   rm -rf "runs/stage3-v2/eval-$name/merged-model"
   stamp "EVAL EXIT $name"
-  tar czf runs/stage3-v2-results.tgz --exclude=adapter --exclude=merged-model runs/stage3-v2 runs/stage3-diag*
+  tar czf runs/stage3-v2-results.tgz --exclude=adapter --exclude=merged-model runs/stage3-v2 $(ls -d runs/stage3-diag* 2>/dev/null)
 done
 stamp "ALL DONE (baixar runs/stage3-v2-results.tgz)"
