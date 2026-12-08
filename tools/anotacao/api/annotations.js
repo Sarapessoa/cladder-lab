@@ -8,7 +8,7 @@ const PREFIX = "v1/";
 const STEPS = new Set(["graph", "query_type", "formalization", "data", "estimand", "arithmetic", "final_decision", "gold_or_question"]);
 const HYPOTHESES = new Set(["H1", "H2", "H3"]);
 const STATUSES = new Set(["draft", "reviewed"]);
-const CASE_ID = /^(teacher|unfiltered)\/\d{1,7}$/;
+const CASE_ID = /^(teacher|unfiltered|unfiltered2)\/\d{1,7}$/;
 const LIST_TTL_MS = 8000;
 
 const contents = new Map(); // url -> anotação (os blobs são imutáveis)

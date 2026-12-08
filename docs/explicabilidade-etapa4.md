@@ -172,7 +172,7 @@ Resultados (`runs/stage4/probing_report.md`; extração no transformers, sem o v
 
 ## Anotação manual (≥ 100 erros) — tarefa do grupo
 
-Arquivo: `runs/stage4/annotation-sample.jsonl` (100 casos: 50 do professor e 50 do aluno sem filtro, sem laços; ordem SHA-256 com a semente `stage4-annotation-v1`). Os 50 casos do aluno foram sorteados da avaliação antiga, anterior à correção do cache; continuam sendo erros reais daquela execução, mas a distribuição dos erros do aluno corrigido está na tabela acima. Cada caso traz o enunciado, o raciocínio de referência do CLadder, o raciocínio do modelo, a sugestão automática (`suggested_category`, `suggested_evidence`) e a marcação `defective_verbalization`.
+Arquivo atual: `runs/stage4-v2/annotation-sample.jsonl` (100 casos: os 50 do professor e 50 do aluno sem filtro sorteados da avaliação corrigida, sem laços; ordem SHA-256 com a semente `stage4-annotation-v1`). Os casos do aluno reavaliado têm `case_id` `unfiltered2/<questão>`, para não se misturarem às anotações da primeira amostra do aluno, que foi sorteada da avaliação distorcida pelo cache e continua guardada em `runs/stage4/annotation-sample.jsonl`. Cada caso traz o enunciado, o raciocínio de referência do CLadder, o raciocínio do modelo, a sugestão automática (`suggested_category`, `suggested_evidence`) e a marcação `defective_verbalization`.
 
 **Página de anotação:** https://cladder-anotacao.vercel.app. A página mostra o enunciado, o raciocínio do modelo, a referência do CLadder e a sugestão automática, e grava cada anotação num banco compartilhado (Vercel Blob). Não há exportação: o que uma pessoa salva aparece para as outras em até um minuto, e a régua de 100 casos no topo mostra o que você revisou, o que só outra pessoa revisou e onde os revisores divergem.
 
@@ -184,7 +184,7 @@ Fluxo (concluído em 08/12/2026):
 
 1. Dividir os casos entre os integrantes (filtros por modelo e situação na lateral). Para medir concordância, uma parte pode ser anotada por duas pessoas.
 2. Anotar na página.
-3. Trazer para o repositório: `ANNOTATION_CODE=<código> python -m cladder_lab.stage4 pull-annotations` (ou `--code-file`). O comando grava a cópia bruta em `runs/stage4/annotations-remote.jsonl` e reconstrói `annotation-sample.jsonl`: a revisão mais antiga de cada caso é a principal, as demais ficam em `second_annotations`, e `annotation-summary.json` traz concordância e divergências (`conflicts`). O comando é idempotente; `merge-annotations <arquivos.jsonl>` aplica a mesma regra a cópias em arquivo.
+3. Trazer para o repositório: `ANNOTATION_CODE=<código> python -m cladder_lab.stage4 pull-annotations --out runs/stage4-v2` (ou `--code-file`). O comando grava a cópia bruta em `annotations-remote.jsonl`, ignora anotações de casos fora da amostra (`ignored_other_sample`) e reconstrói `annotation-sample.jsonl`: a revisão mais antiga de cada caso é a principal, as demais ficam em `second_annotations`, e `annotation-summary.json` traz concordância e divergências (`conflicts`). O comando é idempotente; `merge-annotations <arquivos.jsonl>` aplica a mesma regra a cópias em arquivo.
 
 Para cada caso, preencher:
 
@@ -196,32 +196,34 @@ A sugestão automática é só um ponto de partida; as análises devem ser do gr
 
 ## Resultados da anotação (08/12/2026)
 
-`python -m cladder_lab.stage4 pull-annotations` trouxe as 100 revisões (Thiago: 60 casos; Gabriela: 40, todos do professor e também revisados por Thiago). Resumo em `runs/stage4/annotation-summary.json`.
+`python -m cladder_lab.stage4 pull-annotations --out runs/stage4-v2` reúne as 100 revisões; resumo em `runs/stage4-v2/annotation-summary.json`.
 
-**Concordância entre anotadores:** nos 40 casos com duas revisões, a primeira etapa com erro coincide em 33 (82,5%) e as hipóteses marcadas em 38 (95%). Os 7 desacordos ficam em `conflicts`; prevalece a revisão mais antiga.
+- **Professor (50):** Thiago revisou os 50 e Gabriela 40 deles. Nos 40 com duas revisões, a primeira etapa com erro coincide em 33 (82,5%) e as hipóteses em 38 (95%); os 7 desacordos ficam em `conflicts`, e prevalece a revisão mais antiga.
+- **Aluno sem filtro (50, avaliação corrigida):** revisados por Sara, com uma revisão por caso. Na primeira amostra do aluno (avaliação distorcida), Thiago tinha marcado 23 erros de grafo; dessas 50 questões, só 15 continuam erradas depois da correção.
 
 **Primeira etapa com erro, segundo o grupo:**
 
 | Etapa | Professor (50) | Aluno sem filtro (50) |
 |---|---:|---:|
-| Grafo | 0 | 23 |
-| Tipo de consulta | 13 | 6 |
-| Formalização | 7 | 5 |
-| Dados | 5 | 4 |
-| Estimando | 3 | 6 |
-| Aritmética | 1 | 0 |
-| Decisão final | 11 | 3 |
+| Grafo | 0 | 1 |
+| Tipo de consulta | 13 | 3 |
+| Formalização | 7 | 7 |
+| Dados | 5 | 9 |
+| Estimando | 3 | 8 |
+| Aritmética | 1 | 2 |
+| Decisão final | 11 | 17 |
 | Erro no enunciado ou no gabarito | 10 | 3 |
 
 - **Professor:** 10 dos 50 erros (20%) não são do modelo. Sete são os enunciados ETT defeituosos já conhecidos. Três são novos:
   - questão 22290 (marginal): pela lei da probabilidade total, P(xevu) = 0,54×0,64 + 0,76×0,36 = 0,62 > 0,5, logo "yes"; o gabarito "no" vem de um 0,49 da referência que não sai dos dados;
   - questão 5966 (NIE): a pergunta é sobre a sobrevivência do pinguim, mas os dados e a referência tratam Y = 1 como morte; o gabarito aplica o sinal da morte à sobrevivência;
   - questão 9574 (contrafactual determinístico): o texto diz que a assinatura do diretor basta para a demissão, mas as equações da referência (X = V1, V3 = não X) contradizem o enunciado; pelo texto, a resposta é "yes".
-  
+
   Entre os erros reais, o professor erra mais o **tipo de consulta** (13, sobretudo ETT lida como probabilidade condicional, ATE ou contrafactual comum) e a **decisão final** (11: calcula o valor certo e responde o contrário).
-- **Aluno sem filtro:** quase metade dos erros (23) está no **grafo**. Estes 50 casos foram sorteados da avaliação anterior à correção do cache de prefixo do vLLM, quando o aluno tinha mais grafos ilegíveis; a distribuição automática do aluno corrigido (tabela "Onde erra") tem bem menos erros de formato.
-- **Hipóteses marcadas pelo grupo:** só no professor. H1 em 4 casos (ETT lida como probabilidade condicional, colisor formalizado como independência), H2 em 2 (decisão sobre "morte" e "sobrevivência" invertida pelo vocabulário) e H3 em 1. Nenhuma no aluno.
-- **Sugestão automática × grupo:** nas 87 questões em que a categoria automática tem equivalente direto, ela coincide com o grupo em 47 (54%): 15 de 39 no professor e 32 de 48 no aluno. A regra automática não detecta erros de gabarito e confunde formalização com decisão. Por isso, as conclusões sobre o professor usam a anotação manual.
+- **Aluno sem filtro:** quase não erra o grafo (1) nem o tipo de consulta (3). Os erros ficam **depois do grafo**: a decisão final (17: por exemplo, calcula 0,6722 e escreve "0,6722 < 0,5", ou acha um efeito positivo e responde que diminui), e dados, estimando e formalização (24 juntos). Três itens são do dataset: 15514 e 5081 (enunciados ETT defeituosos) e 27140 (com os números arredondados do enunciado, o estimando por variável instrumental dá 0; o gabarito depende do valor não arredondado).
+- **Professor e aluno erram parecido:** os dois quase sempre acertam o grafo, e a decisão final é a etapa mais frequente de erro real nos dois.
+- **Hipóteses marcadas:** no professor, H1 em 4 casos (ETT lida como probabilidade condicional, colisor formalizado como independência), H2 em 2 (decisão sobre "morte" e "sobrevivência" invertida pelo vocabulário) e H3 em 1. No aluno, H3 em 3 (contas ou comparações numéricas erradas), H1 em 1 (27536: usa a associação observada no lugar do efeito indireto) e H2 em 1 (20390: segue o senso comum contra a regra da história).
+- **Sugestão automática × grupo:** nas questões em que a categoria automática tem equivalente direto, ela coincide com o grupo em 15 de 39 no professor e 15 de 41 no aluno. A regra automática não detecta erros de gabarito e confunde formalização, dados e decisão. Por isso, as conclusões sobre onde os modelos erram usam a anotação manual.
 
 ## Custos
 

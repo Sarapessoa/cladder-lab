@@ -208,6 +208,7 @@ def use_student_evals(directory):
     for label, (path, provider) in list(RUNS.items()):
         if path.startswith("runs/stage3/eval-"):
             RUNS[label] = ((base / f"eval-{label}").as_posix(), provider)
+            CASE_TAG[label] = "2"  # casos do aluno reavaliado: unfiltered2/<questão>
 
 
 def load_run(root, label, references, aliases):
@@ -254,8 +255,11 @@ def stable_order(job_id):
     return hashlib.sha256(f"{SAMPLE_SEED}/{job_id}".encode()).hexdigest()
 
 
+CASE_TAG = {}  # rótulo do aluno -> sufixo no case_id (ex.: "2" na reavaliação), para não misturar anotações de execuções diferentes
+
+
 def annotation_case(label, qid, result, score, reference, category, evidence):
-    return {"case_id": f"{label}/{qid}", "model": label, "job_id": result["job_id"], "question_id": qid,
+    return {"case_id": f"{label}{CASE_TAG.get(label, '')}/{qid}", "model": label, "job_id": result["job_id"], "question_id": qid,
             "rung": reference["rung"], "story_type": reference["story_type"], "query_type": reference["query_type"],
             "input": {k: reference[k] for k in ("background", "given_info", "question")},
             "gold_answer": reference["answer"], "gold_graph": reference["gold_graph"],
@@ -649,9 +653,11 @@ def apply_annotations(out, rows):
         case.update({"first_error_step": None, "hypothesis_tags": [], "notes": None, "reviewer": None,
                      "review_status": "pending", "reviewed_at": None})
         case.pop("second_annotations", None)
-    reviews = []
+    reviews, ignored = [], 0
     for row in rows:
-        require(row.get("case_id") in index, f"Caso desconhecido: {row.get('case_id')}")
+        if row.get("case_id") not in index:  # anotação de outra amostra (ex.: casos do aluno antes da reavaliação)
+            ignored += 1
+            continue
         if row.get("review_status") != "reviewed":
             continue
         require(row.get("first_error_step") in STEP_NAMES, f"Etapa inválida em {row['case_id']}")
@@ -677,7 +683,7 @@ def apply_annotations(out, rows):
     reviewed = [c for c in cases if c.get("review_status") == "reviewed"]
     double = [c for c in reviewed if c.get("second_annotations")]
     pairs = [(c, o) for c in double for o in c["second_annotations"]]
-    summary = {"merged": merged, "reviewed": len(reviewed), "double_annotated": len(double),
+    summary = {"ignored_other_sample": ignored, "merged": merged, "reviewed": len(reviewed), "double_annotated": len(double),
                "agreement": {"pairs": len(pairs),
                              "first_error_step": sum(c["first_error_step"] == o["first_error_step"] for c, o in pairs),
                              "hypothesis_tags": sum(c["hypothesis_tags"] == o["hypothesis_tags"] for c, o in pairs)},
