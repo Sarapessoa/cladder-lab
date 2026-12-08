@@ -1,0 +1,79 @@
+{
+  "teacher": {
+    "order_permutation": {
+      "accuracy_original": 0.8571428571428571,
+      "accuracy_perturbed": 0.8469387755102041,
+      "answer_changed": 0.12585034013605442,
+      "invalid_perturbed": 0,
+      "mcnemar": {
+        "a_only_correct": 20,
+        "b_only_correct": 17,
+        "delta_pp": -1.02,
+        "n": 294,
+        "p_value": 0.742829,
+        "significant_p05": false
+      },
+      "n": 294
+    },
+    "retest (mesmo enunciado)": {
+      "accuracy_original": 0.8571428571428571,
+      "accuracy_perturbed": 0.8571428571428571,
+      "answer_changed": 0.11564625850340136,
+      "invalid_perturbed": 1,
+      "mcnemar": {
+        "a_only_correct": 17,
+        "b_only_correct": 17,
+        "delta_pp": 0.0,
+        "n": 294,
+        "p_value": 1.0,
+        "significant_p05": false
+      },
+      "n": 294
+    },
+    "story_swap": {
+      "accuracy_original": 0.8483333333333334,
+      "accuracy_perturbed": 0.875,
+      "answer_changed": 0.13333333333333333,
+      "invalid_perturbed": 0,
+      "mcnemar": {
+        "a_only_correct": 32,
+        "b_only_correct": 48,
+        "delta_pp": 2.67,
+        "n": 600,
+        "p_value": 0.092912,
+        "significant_p05": false
+      },
+      "n": 600
+    },
+    "story_swap anticommonsense->commonsense": {
+      "accuracy_original": 0.86,
+      "accuracy_perturbed": 0.8666666666666667,
+      "answer_changed": 0.14666666666666667,
+      "invalid_perturbed": 0,
+      "mcnemar": {
+        "a_only_correct": 21,
+        "b_only_correct": 23,
+        "delta_pp": 0.67,
+        "n": 300,
+        "p_value": 0.880396,
+        "significant_p05": false
+      },
+      "n": 300
+    },
+    "story_swap commonsense->anticommonsense": {
+      "accuracy_original": 0.8366666666666667,
+      "accuracy_perturbed": 0.8833333333333333,
+      "answer_changed": 0.12,
+      "invalid_perturbed": 0,
+      "mcnemar": {
+        "a_only_correct": 11,
+        "b_only_correct": 25,
+        "delta_pp": 4.67,
+        "n": 300,
+        "p_value": 0.028817,
+        "significant_p05": true
+      },
+      "n": 300
+    }
+  }
+}

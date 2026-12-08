@@ -1,0 +1,12 @@
+Professor: 50/294; US$ 0.183757
+Professor: 100/294; US$ 0.359635
+Professor: 150/294; US$ 0.528483
+Professor: 200/294; US$ 0.704325
+Professor: 250/294; US$ 0.897662
+Professor: 294/294; US$ 1.052858
+{
+ "completed": 294,
+ "planned": 294,
+ "is_complete": true,
+ "estimated_cost_usd": "1.052858"
+}

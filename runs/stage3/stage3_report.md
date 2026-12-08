@@ -20,6 +20,8 @@
 | Aluno (prof. sem filtro), n=1500 | CausalCoT | 900 | 47.89 | 51.00 | 54.67 | 38.00 | 47.33 | 42.33 | 54.00 | 144 |
 | Aluno (prof. sem filtro), n=2500 | Direta | 900 | 48.11 | 52.33 | 47.00 | 45.00 | 52.00 | 45.67 | 46.67 | 2 |
 | Aluno (prof. sem filtro), n=2500 | CausalCoT | 900 | 52.89 | 60.33 | 52.33 | 46.00 | 53.33 | 52.67 | 52.67 | 146 |
+| Professor (DeepSeek-V4-Pro) | Direta | 900 | 55.33 | 45.67 | 68.00 | 52.33 | 59.67 | 52.67 | 53.67 | 38 |
+| Professor (DeepSeek-V4-Pro) | CausalCoT | 900 | 84.44 | 96.67 | 87.00 | 69.67 | 83.67 | 83.67 | 86.00 | 0 |
 
 ## CausalCoT: Estrutura, Atalho (G×A) e Transferência
 
@@ -33,6 +35,7 @@
 | Aluno (prof. sem filtro), n=500 | 321/900 | 0.33 | 0.21 | 93.81 | 27.82 | 199 | 122 | 42 | 32 | 198/307 | -1.67 |
 | Aluno (prof. sem filtro), n=1500 | 397/900 | 0.09 | 0.03 | 98.82 | 33.70 | 257 | 140 | 15 | 10 | 159/319 | -6.67 |
 | Aluno (prof. sem filtro), n=2500 | 378/900 | 0.13 | 0.02 | 98.13 | 39.69 | 247 | 131 | 19 | 15 | 210/278 | 0.67 |
+| Professor (DeepSeek-V4-Pro) | 754/900 | 0.01 | 0.00 | 99.93 | 67.13 | 640 | 114 | 0 | 5 | 120/21 | -2.33 |
 
 ## CausalCoT: Curva de Tamanho do Treino
 

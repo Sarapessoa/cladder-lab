@@ -48,7 +48,7 @@ Registro das orientações recebidas e das decisões para as etapas 3 e 4. Estad
 
 **Como vamos aplicar:**
 
-- **Modelo:** a menor versão da família do aluno (Gemma 3), sem nenhum treino. Candidatos: `google/gemma-3-270m-it` ou `google/gemma-3-1b-it`. *A confirmar com a equipe e, se preciso, com a professora; registrar aqui a versão escolhida, a revisão e o número de parâmetros.*
+- **Modelo (decidido em 08/12/2026):** o próprio aluno, Gemma 3 4B Instruct (`google/gemma-3-4b-it`, revisão `093f9f38`), **sem nenhum treino**. Já avaliado nas 900 questões (`runs/stage3/eval-base`): 49,4% na pergunta direta e 50,2% com CausalCoT, abaixo de sempre responder "Yes" (51,3%). Não serão rodadas as versões de 270M ou 1B.
 - **Prompts:** exatamente os mesmos da etapa 2, sem nenhuma adaptação: pergunta direta ([direct.txt](../prompts/direct.txt)) e CausalCoT original de seis passos ([causal_cot_original.txt](../prompts/causal_cot_original.txt)), seguido da resposta final ([causal_cot_final.txt](../prompts/causal_cot_final.txt)).
 - **Questões:** as mesmas 900 do teste.
 - **Pontuação:** a mesma regra. Só vale "Yes" ou "No" exato; respostas fora do formato, cortadas ou recusadas contam como erro. Grafo e tipo de pergunta avaliados com o mesmo parser congelado.

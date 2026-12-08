@@ -80,13 +80,15 @@ def label_text(label):
     return f"{LABELS[parts[0]]}, n={parts[1]}" if parts else LABELS.get(label, label)
 
 
-def teacher_plan(root, run_dir, question_ids=None):
+def teacher_plan(root, run_dir, question_ids=None, records=None):
+    """records: JSONL alternativo (ex.: perturbações da etapa 4); por padrão, as 4.779 questões de treino."""
     verify_outputs(root / "data/processed", root / "config/dataset.json")
-    train_all = read_jsonl(root / "data/processed/train.jsonl")
+    phase = "teacher_train" if records is None else "teacher_records"
+    train_all = read_jsonl(root / "data/processed/train.jsonl" if records is None else Path(records))
     index = {r["question_id"]: r for r in train_all}
     if (run_dir / "plan.json").exists():
         plan = read_json(run_dir / "plan.json")
-        require(plan["phase"] == "teacher_train" and
+        require(plan["phase"] == phase and
                 digest(json_bytes({k: v for k, v in plan.items() if k != "plan_sha256"})) == plan["plan_sha256"], "Plano inválido ou alterado")
         require(plan["dataset_manifest_sha256"] == digest((root / "data/processed/manifest.json").read_bytes()) and
                 plan["models_sha256"] == digest((root / "config/models.json").read_bytes()) and
@@ -100,6 +102,8 @@ def teacher_plan(root, run_dir, question_ids=None):
     if question_ids is not None:
         require(question_ids and set(question_ids) <= set(index), "IDs solicitados fora do treino")
         train = [index[q] for q in question_ids]
+    elif records is not None:
+        train = train_all
     else:
         require(len(train_all) == 4779, "Esperadas as 4.779 questões congeladas de treino")
         train = train_all
@@ -113,7 +117,7 @@ def teacher_plan(root, run_dir, question_ids=None):
         micro = sum(finishes[c]["cost_micro_usd"] for c, s in starts.items()
                     if s["provider"] == TEACHER and f"/{COT}/" in c and c in finishes)
         projection = usd(int((Decimal(micro) * len(train) / pilot_n).to_integral_value(rounding=ROUND_CEILING)))
-    plan = {"schema_version": 1, "phase": "teacher_train", "settings": settings, "models": [model],
+    plan = {"schema_version": 1, "phase": phase, "settings": settings, "models": [model],
             "question_ids": [r["question_id"] for r in train], "max_api_calls": len(train) * 2,
             "jobs": [{"job_id": f"{TEACHER}/{COT}/{r['question_id']}", "provider": TEACHER,
                       "condition": COT, "question_id": r["question_id"]} for r in train],
@@ -123,14 +127,16 @@ def teacher_plan(root, run_dir, question_ids=None):
             "prompt_sha256": {f: digest((root / "prompts" / f).read_bytes())
                               for f in ("causal_cot_original.txt", "causal_cot_final.txt")},
             "inputs_sha256": digest(json_bytes([model_input(r) for r in train]))}
+    if records is not None:
+        plan["records_sha256"] = digest(Path(records).read_bytes())
     plan["plan_sha256"] = digest(json_bytes(plan))
     write_json(run_dir / "plan.json", plan)
     return plan, index
 
 
 def run_teacher(root, run_dir, key="", budget_usd=None, note=None, workers=1, max_jobs=None, plan_only=False,
-                transport=http_call, question_ids=None):
-    plan, index = teacher_plan(root, run_dir, question_ids)
+                transport=http_call, question_ids=None, records=None):
+    plan, index = teacher_plan(root, run_dir, question_ids, records)
     if plan_only:
         return {"plan_sha256": plan["plan_sha256"], "items": len(plan["question_ids"]),
                 "max_api_calls": plan["max_api_calls"], "estimated_cost_usd_from_pilot": plan["estimated_cost_usd_from_pilot"]}
@@ -150,7 +156,7 @@ def run_teacher(root, run_dir, key="", budget_usd=None, note=None, workers=1, ma
         ledger = CallLedger(run_dir, plan, budget, transport)
         results = checked_results(run_dir, plan, ledger.finishes)
         require(all(r.get("input_sha256") == index[r["question_id"]]["input_sha256"] for r in results),
-                "input_sha256 diverge do treino")
+                "input_sha256 diverge das questões do plano")
         completed, res_path = {r["job_id"] for r in results}, run_dir / "results.jsonl"
         model, templates, limits = plan["models"][0], load_templates(root), plan["settings"]["max_output_tokens"]
         pending = [j for j in plan["jobs"] if j["job_id"] not in completed][:max_jobs]
@@ -188,7 +194,7 @@ def run_teacher(root, run_dir, key="", budget_usd=None, note=None, workers=1, ma
         complete = len(completed) == len(plan["jobs"])
         if complete:
             write_json(run_dir / "manifest.json", {
-                "phase": "teacher_train", "model": model, "plan_sha256": plan["plan_sha256"],
+                "phase": plan["phase"], "model": model, "plan_sha256": plan["plan_sha256"],
                 "dataset_manifest_sha256": plan["dataset_manifest_sha256"], "prompt_sha256": plan["prompt_sha256"],
                 "results_sha256": digest(res_path.read_bytes()), "evaluations_completed": len(completed),
                 "estimated_cost_usd": usd(ledger.known),

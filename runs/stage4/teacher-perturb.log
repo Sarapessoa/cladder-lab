@@ -1,0 +1,23 @@
+Professor: 50/812; US$ 0.161895
+Professor: 100/812; US$ 0.336013
+Professor: 150/812; US$ 0.528909
+Professor: 200/812; US$ 0.712385
+Professor: 250/812; US$ 0.894227
+Professor: 300/812; US$ 1.067184
+Professor: 350/812; US$ 1.230102
+Professor: 400/812; US$ 1.408400
+Professor: 450/812; US$ 1.576211
+Professor: 500/812; US$ 1.760092
+Professor: 550/812; US$ 1.950814
+Professor: 600/812; US$ 2.113774
+Professor: 650/812; US$ 2.293413
+Professor: 700/812; US$ 2.461013
+Professor: 750/812; US$ 2.636847
+Professor: 800/812; US$ 2.821230
+Professor: 812/812; US$ 2.869054
+{
+ "completed": 812,
+ "planned": 812,
+ "is_complete": true,
+ "estimated_cost_usd": "2.869054"
+}

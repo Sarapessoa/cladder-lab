@@ -152,12 +152,13 @@ def vllm_generator(config, model_path):
     return generate_batch
 
 
-def run(output, batch_size, device, limit, conditions=CONDITIONS, adapter=None, backend="hf"):
+def run(output, batch_size, device, limit, conditions=CONDITIONS, adapter=None, backend="hf", questions=None):
+    """questions: JSONL alternativo com os campos do teste (ex.: perturbações da etapa 4); padrão, as 900 de teste."""
     import torch, transformers
     config = json.loads((ROOT / "config/student-local.json").read_text(encoding="utf-8"))
     templates = load_templates(ROOT)
-    records = read_jsonl(ROOT / "data/processed/test.jsonl")
-    require(len(records) == 900, "Esperadas 900 questões de teste")
+    records = read_jsonl(Path(questions) if questions else ROOT / "data/processed/test.jsonl")
+    require(questions or len(records) == 900, "Esperadas 900 questões de teste")
     inputs = {r["question_id"]: r for r in records}
     output.mkdir(parents=True, exist_ok=True)
     require(backend in {"hf", "vllm"}, "Backend inválido")
@@ -183,6 +184,8 @@ def run(output, batch_size, device, limit, conditions=CONDITIONS, adapter=None, 
             "prompts_sha256": {n: digest((ROOT / "prompts" / f).read_bytes()) for n, f in PROMPT_FILES.items()},
             "test_ids_sha256": digest((ROOT / "data/processed/ids/test.json").read_bytes()),
             "code_sha256": digest(Path(__file__).read_bytes())}
+    if questions:
+        plan["questions_sha256"] = digest(Path(questions).read_bytes())
     path = output / "plan.json"
     if path.exists():
         previous = json.loads(path.read_text(encoding="utf-8"))
