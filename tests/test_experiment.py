@@ -20,6 +20,11 @@ def fixture_response(model, text="Yes", input_tokens=20, output_tokens=10, compl
         return {"id": "fixture-openai", "model": model["model"], "status": "completed" if complete else "incomplete",
                 "output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}],
                 "usage": {"input_tokens": input_tokens, "output_tokens": output_tokens, "input_tokens_details": {"cached_tokens": 0}}}
+    if model["provider"] == "zai":
+        return {"id": "fixture-zai", "model": model["model"],
+                "choices": [{"finish_reason": "stop" if complete else "length", "message": {"role": "assistant", "content": text}}],
+                "usage": {"prompt_tokens": input_tokens, "completion_tokens": output_tokens,
+                          "prompt_tokens_details": {"cached_tokens": 0}}}
     return {"id": "fixture-deepseek", "model": model["model"],
             "choices": [{"finish_reason": "stop" if complete else "length", "message": {"role": "assistant", "content": text}}],
             "usage": {"prompt_tokens": input_tokens, "completion_tokens": output_tokens,

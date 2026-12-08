@@ -1,0 +1,27 @@
+{
+  "api_calls": 0,
+  "finished_at_utc": "2026-12-07T17:02:43.082859+00:00",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "gpu_training_hours": 0.16263721900972694,
+  "is_scientific_result": false,
+  "max_adapter_parameter_change": 0.010837830603122711,
+  "max_observed_tokens": 3629,
+  "metrics": {
+    "epoch": 1.0,
+    "train_loss": 0.31328680886635707,
+    "train_runtime": 585.2587,
+    "train_samples_per_second": 1.709,
+    "train_steps_per_second": 0.108
+  },
+  "mode": "full",
+  "note": "Smoke validates execution only; full training still requires held-out evaluation for scientific conclusions.",
+  "optimizer_steps": 63,
+  "peak_allocated_mib": 18412.55126953125,
+  "peak_reserved_mib": 22772.0,
+  "resumed_from": null,
+  "selected_rows": 1000,
+  "started_at_utc": "2026-12-07T16:52:32.073014+00:00",
+  "status": "completed",
+  "trainable_parameters": 38497792,
+  "training_seconds": 585.493988435017
+}

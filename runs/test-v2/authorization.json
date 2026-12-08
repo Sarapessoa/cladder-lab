@@ -1,0 +1,6 @@
+{
+  "budget_usd": "22.000000",
+  "plan_sha256": "1b9658bb45371a8bae6ff0aee53ecd144d7a3089f9e767ebabbf8e6800b5ed98",
+  "recorded_at_utc": "2026-11-25T19:24:00.823067+00:00",
+  "user_instruction": "Reinício autorizado na sessão de 25/11/2026 após parada por reserva insuficiente em runs/test (US$ 1,67 gastos); teto de US$ 22 para manter o total do dia em US$ 25"
+}

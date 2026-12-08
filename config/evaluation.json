@@ -1,21 +1,61 @@
 {
   "split": "test",
-  "providers": ["openai", "deepseek"],
-  "conditions": ["direct", "causal_cot_original_six_steps"],
+  "providers": [
+    "zai",
+    "deepseek"
+  ],
+  "models_config": "config/models.json",
+  "conditions": [
+    "direct",
+    "causal_cot_original_six_steps"
+  ],
   "expected_items": 900,
   "expected_items_per_stratum": 100,
-  "max_output_tokens": {"direct": 32, "reasoning": 4096, "final": 32},
-  "http_timeout_seconds": 180,
-  "pricing_checked_on": "2026-11-03",
+  "max_output_tokens": {
+    "direct": 32,
+    "reasoning": 4096,
+    "final": 32
+  },
+  "max_output_tokens_by_provider": {
+    "zai": {
+      "direct": 4096,
+      "reasoning": 8192,
+      "final": 4096
+    }
+  },
+  "max_output_tokens_note": "GLM-5.3 always reasons; max_tokens is assumed to cover hidden reasoning plus answer (not stated by Z.ai)",
+  "reservation_extra_output_tokens": {
+    "zai": 16384
+  },
+  "reservation_note": "Observed on the test run (2026-11-25): a GLM-5.3 direct call returned 4982 output tokens with max_tokens 4096, so hidden reasoning is not reliably capped. Budget reservation only; requests are unchanged.",
+  "http_timeout_seconds": 600,
+  "pricing_checked_on": {
+    "zai": "2026-11-25",
+    "deepseek": "2026-11-03"
+  },
   "pricing_usd_per_million": {
-    "openai": {"input": "2.50", "output": "15.00", "cached_input": "0.25"},
-    "deepseek": {"input": "1.32", "output": "3.96", "cached_input": "0.044"}
+    "zai": {
+      "input": "1.40",
+      "output": "4.40",
+      "cached_input": "0.26"
+    },
+    "deepseek": {
+      "input": "1.32",
+      "output": "3.96",
+      "cached_input": "0.044"
+    }
   },
   "pricing_sources": [
-    "https://developers.openai.com/api/docs/pricing",
+    "https://docs.z.ai/guides/overview/pricing",
     "https://api-docs.deepseek.com/quick_start/pricing/"
   ],
-  "pricing_basis": "Same rates as the completed pilot; DeepSeek peak rates. Recheck before executing on a later date.",
+  "pricing_basis": "DeepSeek: same peak rates as the completed pilot. Z.ai: official GLM-5.3 rates, no context tiering stated; hidden reasoning assumed billed as output. Recheck both before executing.",
+  "cost_proxy": {
+    "zai": "deepseek"
+  },
+  "assumed_hidden_reasoning_tokens_per_call": {
+    "zai": 400
+  },
   "analysis_version": "structural_v3_frozen",
   "annotation_seed": 20261103,
   "annotation_min_errors": 100,

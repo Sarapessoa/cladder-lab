@@ -1,8 +1,10 @@
-"""Avaliação do teste: protocolo congelado, custo separado do piloto e métricas v3."""
+"""Avaliação do teste (GLM-5.3 e DeepSeek-V4-Pro): protocolo congelado, custo separado do piloto e métricas v3."""
 
 import argparse
 import json
 import os
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import Counter
 from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
@@ -14,11 +16,13 @@ from .experiment import (ROOT, CONDITIONS, PROMPT_FILES, append_event, initial_m
                          ledger_state, load_plan as load_pilot, load_templates, now, read_key)
 from .graph_parser import extract_steps, parse_graph
 from .metrics import parse_query, score_item, summarize_scores
-from .providers import build_payload, http_call, money_micro, usd
+from .model_api import build_payload, http_call
+from .providers import micro_cost, money_micro, usd
 from .review_structural import score_parsed_graph
 
 
-CODE_FILES = ("evaluation.py", "execution.py", "experiment.py", "providers.py", "metrics.py",
+PROVIDERS = ("zai", "deepseek")
+CODE_FILES = ("evaluation.py", "execution.py", "experiment.py", "providers.py", "model_api.py", "metrics.py",
               "dataset.py", "graph_parser.py", "structural_metrics.py", "review_structural.py")
 STEP_NAMES = ("causal_graph", "query_type", "formal_query", "available_data", "causal_estimand", "calculation_and_answer")
 
@@ -30,13 +34,17 @@ def read_json(path):
 def protocol_hashes(root):
     names = ["cladder_lab/" + name for name in CODE_FILES]
     names += ["prompts/" + name for name in PROMPT_FILES.values()]
-    names += ["config/evaluation.json", "config/experiment-plan.json", "config/node-aliases-v3.json",
+    names += ["config/evaluation.json", "config/models.json", "config/node-aliases-v3.json",
               "config/structural-sources.json", "config/dataset.json", "data/processed/manifest.json",
               "docs/avaliacao-etapa2.md"]
     return {name: digest((root / name).read_bytes()) for name in names}
 
 
-def pilot_cost_projection(root, count):
+def output_limits(settings, provider):
+    return settings.get("max_output_tokens_by_provider", {}).get(provider, settings["max_output_tokens"])
+
+
+def pilot_cost_projection(root, count, settings):
     directory = root / "runs/pilot"
     plan, _ = load_pilot(root, directory)
     results = read_jsonl(directory / "results.jsonl")
@@ -46,13 +54,28 @@ def pilot_cost_projection(root, count):
     require(len(starts) == plan["max_api_calls"] and len(finishes) == len(starts) and not unknown,
             "Projeção exige custos conhecidos do piloto completo")
     factor = Decimal(count) / len(plan["question_ids"])
-    by_provider = {provider: usd(int((sum(finishes[c]["cost_micro_usd"] for c, start in starts.items()
-                                              if start["provider"] == provider) * factor).to_integral_value(rounding=ROUND_CEILING)))
+    scale = lambda micro: int((micro * factor).to_integral_value(rounding=ROUND_CEILING))
+    pilot_calls = {provider: [finishes[c] for c, start in starts.items() if start["provider"] == provider]
                    for provider in plan["pilot"]["providers"]}
-    return {"basis": "Linear scaling of completed validation pilot usage; not a quote or budget authorization",
-            "pilot_items": len(plan["question_ids"]), "test_items": count,
-            "pilot_cost_usd": usd(known), "estimated_total_usd": usd(int((known * factor).to_integral_value(rounding=ROUND_CEILING))),
-            "by_provider_usd": by_provider,
+    by_provider, basis = {}, {}
+    for provider in settings["providers"]:
+        if provider in pilot_calls:
+            by_provider[provider] = scale(sum(f["cost_micro_usd"] for f in pilot_calls[provider]))
+            basis[provider] = "pilot usage and cost of this provider, scaled linearly"
+            continue
+        proxy = settings["cost_proxy"][provider]
+        prices = settings["pricing_usd_per_million"][provider]
+        tokens_in = sum(f["normalized"]["input_tokens"] for f in pilot_calls[proxy])
+        tokens_out = sum(f["normalized"]["output_tokens"] for f in pilot_calls[proxy])
+        hidden = settings.get("assumed_hidden_reasoning_tokens_per_call", {}).get(provider, 0) * len(pilot_calls[proxy])
+        # Sem piloto próprio: tokens do proxy mais raciocínio oculto presumido, sem cache, às tarifas deste provedor.
+        by_provider[provider] = scale(micro_cost([(tokens_in, prices["input"]), (tokens_out + hidden, prices["output"])]))
+        basis[provider] = (f"no pilot; {proxy} pilot token counts plus an assumed {hidden // len(pilot_calls[proxy])} hidden "
+                           f"reasoning tokens per call, priced at {provider} rates without cache discount")
+    return {"basis": "Linear scaling of the completed validation pilot; not a quote or budget authorization",
+            "basis_by_provider": basis, "pilot_items": len(plan["question_ids"]), "test_items": count,
+            "pilot_cost_usd": usd(known), "estimated_total_usd": usd(sum(by_provider.values())),
+            "by_provider_usd": {p: usd(v) for p, v in by_provider.items()},
             "source_sha256": {name: digest((directory / name).read_bytes()) for name in ("plan.json", "calls.jsonl", "results.jsonl")}}
 
 
@@ -65,8 +88,9 @@ def plan_evaluation(root, run_dir):
     require(settings["split"] == "test" and settings["expected_items"] == 900 and
             settings["expected_items_per_stratum"] == 100, "Esperados os 900 itens congelados do teste")
     require(tuple(settings["conditions"]) == CONDITIONS, "Condições de prompt não especificadas")
-    require(settings["providers"] == ["openai", "deepseek"], "Esperados OpenAI e DeepSeek")
-    models = read_json(root / "config/experiment-plan.json")["large_model_candidates"]
+    require(tuple(settings["providers"]) == PROVIDERS, "Esperados Z.ai (GLM) e DeepSeek")
+    require(settings["models_config"] == "config/models.json", "Modelos do teste vêm de config/models.json")
+    models = read_json(root / settings["models_config"])["large_models"]
     require([m["provider"] for m in models] == settings["providers"], "Modelos incompatíveis")
     records = read_jsonl(root / "data/processed/test.jsonl")
     require(len(records) == settings["expected_items"], "Quantidade de teste incorreta")
@@ -74,10 +98,16 @@ def plan_evaluation(root, run_dir):
     require(strata == Counter({cell: 100 for cell in STRATA}), "Estratos de teste incorretos")
     templates = load_templates(root)
     for model in models:
-        build_payload(model, initial_messages(records[0], "direct", templates), settings["max_output_tokens"]["direct"])
+        build_payload(model, initial_messages(records[0], "direct", templates), output_limits(settings, model["provider"])["direct"])
     pilot = read_json(root / "config/pilot.json")
-    for field in ("providers", "conditions", "max_output_tokens", "pricing_usd_per_million"):
+    for field in ("conditions", "max_output_tokens"):
         require(settings[field] == pilot[field], f"Projeção do piloto incompatível com {field}")
+    for provider in settings["providers"]:
+        if provider in pilot["providers"]:
+            require(settings["pricing_usd_per_million"][provider] == pilot["pricing_usd_per_million"][provider],
+                    f"Tarifa de {provider} diverge do piloto")
+        else:
+            require(settings["cost_proxy"][provider] in pilot["providers"], f"{provider} precisa de proxy de custo do piloto")
     jobs = [{"job_id": f"{m['provider']}/{condition}/{r['question_id']}", "provider": m["provider"],
              "condition": condition, "question_id": r["question_id"]}
             for r in records for condition in CONDITIONS for m in models]
@@ -90,7 +120,7 @@ def plan_evaluation(root, run_dir):
                 key=lambda q: digest(f"{settings['annotation_seed']}/process/{q}".encode()))[:100],
             "max_api_calls": len(records) * len(models) * 3,
             "strata": [{"rung": r, "story_type": s, "count": strata[r, s]} for r, s in STRATA],
-            "cost_projection": pilot_cost_projection(root, len(records)), "hashes": protocol_hashes(root),
+            "cost_projection": pilot_cost_projection(root, len(records), settings), "hashes": protocol_hashes(root),
             "inputs_sha256": digest(json_bytes(inputs)), "preview_sha256": digest(json_bytes(preview))}
     plan["plan_sha256"] = digest(json_bytes(plan))
     write_json(run_dir / "plan.json", plan)
@@ -161,13 +191,14 @@ def checked_results(run_dir, plan, finishes):
     return results
 
 
-def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport=http_call):
+def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport=http_call, workers=1):
     plan, inputs = load_plan(root, run_dir)
     budget = load_authorization(run_dir, plan)
     selected = set(providers or plan["settings"]["providers"])
     require(selected and selected <= set(plan["settings"]["providers"]), "Provedor não autorizado")
     require(all(keys.get(p, "").strip() for p in selected), "Credenciais necessárias não fornecidas")
     require(max_jobs is None or type(max_jobs) is int and max_jobs > 0, "max_jobs deve ser positivo")
+    require(type(workers) is int and 1 <= workers <= 16, "workers deve estar entre 1 e 16")
     lock = run_dir / "run.lock"
     descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     try:
@@ -177,13 +208,19 @@ def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport
         results = checked_results(run_dir, plan, ledger.finishes)
         completed = {r["job_id"] for r in results}
         models, templates = {m["provider"]: m for m in plan["models"]}, load_templates(root)
-        limits, added = plan["settings"]["max_output_tokens"], 0
-        for job in plan["jobs"]:
+        pending = [j for j in plan["jobs"] if j["provider"] in selected and j["job_id"] not in completed]
+        if max_jobs is not None:
+            pending = pending[:max_jobs]
+        stop, record_lock, state = threading.Event(), threading.Lock(), {"added": 0}
+
+        def execute(job):
+            # Depois de qualquer falha, nenhuma avaliação nova começa; as em andamento terminam e são gravadas.
+            if stop.is_set():
+                return None
             provider, condition, job_id = job["provider"], job["condition"], job["job_id"]
-            if provider not in selected or job_id in completed:
-                continue
             messages = initial_messages(inputs[job["question_id"]], condition, templates)
             stage = "direct" if condition == "direct" else "reasoning"
+            limits = output_limits(plan["settings"], provider)
             first = ledger.call(models[provider], job_id + "/" + stage, messages, limits[stage], keys[provider])
             result = {**job, "plan_sha256": plan["plan_sha256"], "at_utc": now(), "model": models[provider]["model"]}
             if condition == "direct":
@@ -194,13 +231,38 @@ def run_evaluation(root, run_dir, keys, providers=None, max_jobs=None, transport
                 messages += [{"role": "assistant", "content": first["text"]}, {"role": "user", "content": templates["final"].strip()}]
                 final = ledger.call(models[provider], job_id + "/final", messages, limits["final"], keys[provider])
                 result.update(final=final, reasoning=first)
-            append_event(run_dir / "results.jsonl", result)
-            completed.add(job_id)
-            added += 1
-            if added % 20 == 0 or len(completed) == len(plan["jobs"]):
-                print(f"Concluídas {len(completed)}/{len(plan['jobs'])}; custo estimado US$ {usd(ledger.known)}", flush=True)
-            if max_jobs is not None and added >= max_jobs:
-                break
+            return result
+
+        def record(result):
+            with record_lock:
+                append_event(run_dir / "results.jsonl", result)
+                completed.add(result["job_id"])
+                state["added"] += 1
+                if state["added"] % 20 == 0 or len(completed) == len(plan["jobs"]):
+                    print(f"Concluídas {len(completed)}/{len(plan['jobs'])}; custo estimado US$ {usd(ledger.known)}", flush=True)
+
+        if workers == 1:
+            for job in pending:
+                record(execute(job))
+        else:
+            errors = []
+            pools = {provider: ThreadPoolExecutor(max_workers=workers) for provider in selected}
+            try:
+                futures = [pools[job["provider"]].submit(execute, job) for job in pending]
+                for future in as_completed(futures):
+                    try:
+                        result = future.result()
+                    except Exception as error:
+                        stop.set()
+                        errors.append(error)
+                        continue
+                    if result is not None:
+                        record(result)
+            finally:
+                for pool in pools.values():
+                    pool.shutdown(wait=True)
+            if errors:
+                raise errors[0]
         return {"evaluations_completed": len(completed), "evaluations_planned": len(plan["jobs"]),
                 "is_complete": len(completed) == len(plan["jobs"]), "estimated_cost_usd": usd(ledger.known),
                 "unknown_cost_reserve_usd": usd(ledger.unknown)}
@@ -316,9 +378,10 @@ def main():
     parser.add_argument("--run-dir", type=Path, default=ROOT / "runs/test")
     parser.add_argument("--budget-usd")
     parser.add_argument("--authorization-note")
-    parser.add_argument("--provider", choices=("openai", "deepseek"), action="append")
+    parser.add_argument("--provider", choices=PROVIDERS, action="append")
     parser.add_argument("--max-jobs", type=int)
-    parser.add_argument("--openai-key-file", type=Path)
+    parser.add_argument("--workers", type=int, default=1, help="Chamadas simultâneas por provedor (não altera requisições nem custo)")
+    parser.add_argument("--zai-key-file", type=Path)
     parser.add_argument("--deepseek-key-file", type=Path)
     args = parser.parse_args()
     if args.command == "plan":
@@ -329,8 +392,8 @@ def main():
         require(args.budget_usd is not None and args.authorization_note is not None, "Informar teto e instrução explícita do usuário")
         output = authorize(ROOT, args.run_dir, args.budget_usd, args.authorization_note)
     elif args.command == "run":
-        keys = {p: read_key(getattr(args, p + "_key_file"), p.upper() + "_API_KEY") for p in ("openai", "deepseek")}
-        output = run_evaluation(ROOT, args.run_dir, keys, args.provider, args.max_jobs)
+        keys = {p: read_key(getattr(args, p + "_key_file"), p.upper() + "_API_KEY") for p in PROVIDERS}
+        output = run_evaluation(ROOT, args.run_dir, keys, args.provider, args.max_jobs, workers=args.workers)
     else:
         output = report_evaluation(ROOT, args.run_dir)
     print(json.dumps(output, ensure_ascii=False, indent=2))

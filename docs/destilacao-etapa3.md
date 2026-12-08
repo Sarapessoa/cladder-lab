@@ -4,7 +4,9 @@ Instalação e comandos de execução: [primeiros-passos.md](primeiros-passos.md
 
 ## Configuração
 
-Aluno: Qwen2.5-1.5B-Instruct, revisão `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, com 1.543.714.304 parâmetros. A configuração efetiva está em [student-local.json](../config/student-local.json); o candidato de 7B nos snapshots anteriores foi substituído para as novas execuções locais.
+Aluno: Gemma 3 4B Instruct (`google/gemma-3-4b-it`), revisão `093f9f388b31de276ce2de164bdc2081324b9767`, com 4.300.079.472 parâmetros, incluindo o codificador de imagem. A configuração efetiva está em [student-local.json](../config/student-local.json). O Qwen2.5 (7B e 1.5B) é histórico.
+
+**Ambiente pendente:** o modelo é restrito. Antes do primeiro uso, é preciso aceitar a licença Gemma no Hugging Face e fazer login na máquina da GPU (`HF_TOKEN` ou `hf auth login`). As bibliotecas fixadas (Transformers 4.57.3) suportam o Gemma 3. A arquitetura, porém, é `Gemma3ForConditionalGeneration` (texto e imagem), e o carregamento só com texto via `AutoModelForCausalLM` precisa ser confirmado no teste curto. O teste BF16 descrito nesta página foi feito com o Qwen2.5-1.5B.
 
 O treinador usa QLoRA com NF4, dupla quantização, computação BF16, LoRA nas camadas lineares, lote unitário e checkpointing de gradientes. Exige as versões de bibliotecas fixadas e suporte CUDA/BF16. O professor será escolhido após a etapa 2.
 
@@ -54,8 +56,36 @@ O treino completo usa uma época, acumulação de 16 exemplos e checkpoints a ca
 
 A comparação científica exige aluno sem treino, aluno com explicações originais e as três variantes do professor, avaliados pelo protocolo da etapa 2. Um teste curto ou perda de treino não demonstra desempenho no teste.
 
+## Resultados (avaliação corrigida, 08/12/2026)
+
+As avaliações do aluno com o vLLM 0.11 e o cache de prefixo padrão estavam distorcidas: o estilo das respostas do Gemma 3 mudava conforme o lote, e a maioria das respostas não batia com a referência transformers. Todas as variantes do professor e o aluno sem treino foram reavaliados com `CLADDER_VLLM_OPTIONS='{"enable_prefix_caching": false}'` (`scripts/stage3-reeval-pod.sh`, saídas em `runs/stage3-v2`, relatório com `python -m cladder_lab.stage3 report --work-dir runs/stage3-v2 --run teacher=runs/test-v2:deepseek`). Mesmas 900 questões, mesmos prompts, decodificação gulosa. A variante com as explicações originais do CLadder foi reavaliada à parte, com o mesmo protocolo (RTX 4090).
+
+| Variante (CausalCoT) | Acerto | Δ sobre o sem treino (McNemar) | Inválidas | Grafos certos |
+|---|---:|---:|---:|---:|
+| Professor (DeepSeek-V4-Pro) | 84,4% | — | 0 | 754 |
+| Aluno sem filtro | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 617 |
+| Aluno filtro R (resposta certa) | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 693 |
+| Aluno filtro G+R (resposta e grafo certos) | 74,8% | +11,2 p.p. (p < 0,0001) | 2 | 698 |
+| Aluno CLadder original (explicações do dataset) | 70,8% | +7,2 p.p. (p = 0,001) | 1 | 804 |
+| Aluno sem treino | 63,6% | — | 5 | 280 |
+
+Na pergunta direta, todos os alunos ficam entre 48,6% e 52,2%: a destilação só ajuda quando o aluno raciocina em passos. Entre as variantes do professor, as diferenças não são significativas (sem filtro × filtro R: 0,0 p.p., p = 1,00; sem filtro × G+R: −1,8 p.p., p = 0,33). Todas superam o aluno treinado com as explicações do CLadder (sem filtro: +5,8 p.p., p = 0,004; G+R: +4,0, p = 0,047): o raciocínio do professor ensina mais que as explicações do dataset, embora o aluno do CLadder acerte mais grafos (804).
+
+**Curva de tamanho do treino** (aluno sem filtro, subconjuntos aninhados):
+
+| Questões de treino | 0 | 500 | 1.500 | 2.500 | 4.774 |
+|---|---:|---:|---:|---:|---:|
+| Acerto | 63,6% | 67,8% | 69,3% | 74,1% | 76,6% |
+| Δ sobre o sem treino | — | +4,2 (p = 0,026) | +5,8 (p = 0,003) | +10,6 (p < 0,0001) | +13,0 (p < 0,0001) |
+| Inválidas | 5 | 5 | 11 | 10 | 4 |
+| Grafos certos | 280 | 542 | 743 | 761 | 617 |
+
+O acerto cresce com os dados. De 2.500 para 4.774 questões a diferença não é significativa (+2,4 p.p., p = 0,19). Com 1.500 e 2.500 questões, o aluno acerta mais grafos do que com o conjunto completo, mas acerta menos respostas.
+
+**O que mudou em relação à avaliação anterior:** antes, o aluno sem treino tinha 50,2% e o sem filtro 58,4%, com 54 a 146 respostas inválidas por variante (laços até o limite de 4.096 tokens). Os laços eram efeito do cache de prefixo, não do aluno; sem ele, ficam entre 2 e 11. As conclusões anteriores sobre laços, sobre o filtro piorar o aluno e sobre a curva não melhorar com 500 e 1.500 questões não se sustentam.
+
 ## Referências de implementação
 
-- [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+- [Gemma 3 4B Instruct](https://huggingface.co/google/gemma-3-4b-it)
 - [Templates de chat](https://huggingface.co/docs/transformers/v4.57.3/en/chat_templating) e [Trainer](https://huggingface.co/docs/transformers/v4.57.3/en/main_classes/trainer), Transformers 4.57.3
 - [Quantização e LoRA, PEFT 0.18.0](https://huggingface.co/docs/peft/v0.18.0/developer_guides/quantization)

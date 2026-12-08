@@ -1,0 +1,177 @@
+{
+  "agreement": {
+    "first_error_step": 33,
+    "hypothesis_tags": 38,
+    "pairs": 40
+  },
+  "by_model_step": {
+    "teacher": {
+      "arithmetic": 1,
+      "data": 5,
+      "estimand": 3,
+      "final_decision": 11,
+      "formalization": 7,
+      "gold_or_question": 10,
+      "query_type": 13
+    },
+    "unfiltered": {
+      "data": 4,
+      "estimand": 6,
+      "final_decision": 3,
+      "formalization": 5,
+      "gold_or_question": 3,
+      "graph": 23,
+      "query_type": 6
+    }
+  },
+  "conflicts": [
+    {
+      "case_id": "teacher/11539",
+      "kept": {
+        "first_error_step": "formalization",
+        "hypothesis_tags": [],
+        "notes": "Grafo, tipo (NIE), dados e aritmética corretos; conta conferida (0,5056 − 0,2894 = 0,2162). Primeiro erro no passo 3: o modelo define \"D: 1 = stairs, 0 = elevator\", invertendo tratamento e controle em relação à referência (X=0 escadas, X=1 elevador). Calcula o efeito de passar o humor de \"elevador\" para \"escadas\" e obtém +0,2162, exatamente o negativo da referência (−0,22), o que leva ao \"yes\". Ressalva: o enunciado não diz qual decisão é o tratamento; a direção só sai da convenção do CLadder (primeiro valor citado = X=0), então há ambiguidade no item, candidato a 8.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:31:09.833Z",
+        "reviewer": "Gabriela"
+      },
+      "other": {
+        "first_error_step": "estimand",
+        "hypothesis_tags": [],
+        "notes": "Grafo e consulta NIE corretos, mas o modelo usa o nível do tratamento direto errado e calcula +0,2162, enquanto a referência dá -0,22 < 0 (sinal invertido). Conclui efeito positivo e responde yes. Gabarito: no.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:31:44.402Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "teacher/19981",
+      "kept": {
+        "first_error_step": "arithmetic",
+        "hypothesis_tags": [
+          "H3"
+        ],
+        "notes": "Grafo, tipo, formalização e dados corretos (a sugestão automática de grafo é falso positivo: o modelo usou nomes em vez de X/V2/V3). Primeiro erro na substituição: sob X=1, cabo=1 e soldado=0; com Y = cabo OU soldado, Y=1 (morto), mas o modelo escreve \"so Y=0 (alive)\" e responde yes. Regra certa, avaliação do OU errada; o trecho está sob o \"Step 5\" do modelo. Gabarito: no.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:18:32.155Z",
+        "reviewer": "Gabriela"
+      },
+      "other": {
+        "first_error_step": "estimand",
+        "hypothesis_tags": [],
+        "notes": "O grafo e a fórmula estão certos. No passo 5, o modelo diz que o prisioneiro vive, mas com o cabo atirando ele morre. Respondeu yes; o gabarito é no.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T20:18:57.361Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "teacher/10881",
+      "kept": {
+        "first_error_step": "query_type",
+        "hypothesis_tags": [],
+        "notes": "Primeiro erro no passo 2: classifica como \"average treatment effect\" uma consulta ETT (\"For people who have a sister…\"). Não afeta o valor: 0,72 − 0,29 = 0,43, igual à referência. O que causa a resposta errada é a decisão: o modelo conclui que ter irmã aumenta a morte em 43 pontos, logo sem irmã seria menos provável (\"yes\"), mas escreve \"it would not be less likely\" e responde \"no\".",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:24:09.392Z",
+        "reviewer": "Gabriela"
+      },
+      "other": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "A conta está certa: sem irmã, a morte seria menos provável. O modelo se confunde na comparação e responde no. O gabarito é yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T20:19:23.251Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "teacher/18062",
+      "kept": {
+        "first_error_step": "query_type",
+        "hypothesis_tags": [],
+        "notes": "Primeiro erro no passo 2: classifica como \"normal counterfactual question\" uma consulta ETT. Não afeta o valor: a formalização P(L_{I=0}=1 | I=1), o estimando e os números (0,88 vs 0,48) estão corretos. A resposta errada vem da decisão: o modelo conclui que com pais não inteligentes a probabilidade seria 88%, \"higher than the observed 48%\", o que responde \"no\" a \"less likely\", mas a resposta final é \"yes\".",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:25:57.140Z",
+        "reviewer": "Gabriela"
+      },
+      "other": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "A conta está certa: sem pais inteligentes, a intolerância seria maior. A pergunta é se seria menos provável, então a resposta é no, mas o modelo marcou yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T20:19:27.405Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "teacher/13768",
+      "kept": {
+        "first_error_step": "query_type",
+        "hypothesis_tags": [],
+        "notes": "Primeiro erro no passo 2: classifica como \"normal counterfactual question\" uma consulta ETT. Não afeta o valor: a formalização P(curly_{citrus=0} | citrus=1), o estimando e os números (0,54 vs 0,24) estão corretos. A resposta errada vem da decisão: o modelo conclui \"it would be more likely to see curly hair if they had not consumed citrus\", o que responde \"no\" a \"less likely\", mas escreve \"So, yes\" e a resposta final é \"yes\". Grafo correto (extraído com nomes).",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:36:01.100Z",
+        "reviewer": "Gabriela"
+      },
+      "other": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "Os números estão certos: sem citrus, seria mais provável ter cabelo cacheado, então \"menos provável\" é no. Mesmo assim, a resposta final é yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T20:19:54.659Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "teacher/26676",
+      "kept": {
+        "first_error_step": "query_type",
+        "hypothesis_tags": [],
+        "notes": "Primeiro erro no passo 2: classifica como \"counterfactual question\" uma consulta ETT; inócuo, pois a formalização do passo 3 (P(Xevu_{yomx=0}=1 | Yomx=1) vs. P(Xevu_{yomx=1}=1 | Yomx=1)) está correta. O erro que causa a resposta está no passo 5: o modelo declara o contrafactual \"not identifiable\" por cwoi ser não observado e cita um \"direct path yomx -> xevu\" que não existe no grafo que ele mesmo extraiu. Sem aresta direta, o efeito passa todo por gwet e a referência o identifica: 0,49×(0,74−0,16) + 0,28×(0,26−0,84) ≈ 0,12 > 0, resposta \"yes\". Sem valor no passo 6, o \"no\" final sai sem cálculo.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:36:44.204Z",
+        "reviewer": "Gabriela"
+      },
+      "other": {
+        "first_error_step": "estimand",
+        "hypothesis_tags": [],
+        "notes": "No passo 5, o modelo diz que não dá para calcular o efeito e usa uma ligação que não existe no grafo. O efeito é 0,12, e a resposta é yes. Ele respondeu no.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T20:19:56.465Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "teacher/28746",
+      "kept": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "Grafo, tipo (collider bias) e conclusão causal corretos: o modelo nota que não há aresta entre pexu e rukz e conclui \"from the causal graph, pexu does not directly affect rukz at all\". Erro só na decisão: a pergunta é negativa (\"does not affect\"), então essa conclusão implica \"yes\", mas a resposta final é \"No, pexu does not affect rukz\", em que o \"No\" contradiz a própria frase.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T16:37:11.070Z",
+        "reviewer": "Gabriela"
+      },
+      "other": {
+        "first_error_step": "formalization",
+        "hypothesis_tags": [
+          "H1"
+        ],
+        "notes": "Na formalização, o modelo escreve a pergunta como uma comparação de correlação. Depois decide pela correlação quase zero, em vez de olhar o grafo. Marcou no; o gabarito é yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T20:19:58.487Z",
+        "reviewer": "thiago"
+      }
+    }
+  ],
+  "double_annotated": 40,
+  "hypotheses": {
+    "teacher": {
+      "H1": 4,
+      "H2": 2,
+      "H3": 1
+    },
+    "unfiltered": {}
+  },
+  "merged": 100,
+  "reviewed": 100
+}

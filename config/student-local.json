@@ -1,9 +1,16 @@
 {
-  "model": "Qwen/Qwen2.5-1.5B-Instruct",
-  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
-  "parameters": 1543714304,
-  "selection_reason": "User confirmed local RTX 3050 6GB; select a smaller open student within the <=8B specification. Replaces the earlier 7B candidate for local runs only.",
-  "source": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+  "model": "google/gemma-3-4b-it",
+  "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "parameters": 4300079472,
+  "parameters_note": "Includes the SigLIP vision encoder (Hugging Face safetensors count); within the <=8B specification",
+  "selection_reason": "Student named in the Checkpoint 1 delivered to the professor (Gemma 3 4B Instruct). Replaces Qwen2.5-1.5B-Instruct",
+  "source": "https://huggingface.co/google/gemma-3-4b-it",
+  "environment_status": "not_validated",
+  "environment_pending": [
+    "Gated model: accept the Gemma license on Hugging Face and log in (HF_TOKEN or hf auth login) on the GPU machine",
+    "Architecture is Gemma3ForConditionalGeneration (text+image); pinned transformers 4.57.3 supports Gemma 3, but text-only loading via AutoModelForCausalLM must be confirmed by the smoke test",
+    "Run the 8-step smoke test on the 6GB GPU before any full training"
+  ],
   "seed": 42,
   "precision": "bfloat16",
   "max_length": 4096,

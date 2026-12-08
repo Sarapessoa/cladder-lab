@@ -3,7 +3,10 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
-from cladder_lab.train_student import encode_example, run, smoke_indices, validate_resume
+from collections import Counter
+
+from cladder_lab.train_student import (drop_overlength, encode_example, nested_question_order, run, smoke_indices,
+                                        subsample_questions, validate_resume)
 
 
 class FakeTokenizer:
@@ -37,12 +40,47 @@ class StudentMaskTests(unittest.TestCase):
                "completion": [{"role": "assistant", "content": "Long rationale"}]}
         with self.assertRaisesRegex(ValueError, "excede max_length"):
             encode_example(row, FakeTokenizer(), 10)
+        self.assertIsNone(encode_example(row, FakeTokenizer(), 10, allow_overlength=True))
         class BadTokenizer(FakeTokenizer):
             def apply_chat_template(self, messages, tokenize, add_generation_prompt):
                 values = super().apply_chat_template(messages, tokenize, add_generation_prompt)
                 return values + [999] if add_generation_prompt else values
         with self.assertRaisesRegex(ValueError, "prefixo"):
             encode_example(row, BadTokenizer(), 100)
+
+    def test_overlength_teacher_question_is_dropped_with_both_stages(self):
+        rows = [{"question_id": 1, "stage": "reasoning"}, {"question_id": 1, "stage": "final"},
+                {"question_id": 2, "stage": "reasoning"}, {"question_id": 2, "stage": "final"}]
+        encoded = [None, {"input_ids": [1]}, {"input_ids": [2]}, {"input_ids": [3]}]
+        kept, kept_encoded, excluded = drop_overlength(rows, encoded)
+        self.assertEqual(excluded, [1])
+        self.assertEqual([(r["question_id"], r["stage"]) for r in kept], [(2, "reasoning"), (2, "final")])
+        self.assertEqual(kept_encoded, [{"input_ids": [2]}, {"input_ids": [3]}])
+
+    def test_nested_order_is_deterministic_nested_and_stratified(self):
+        records = [{"question_id": i, "rung": 1 + i % 3, "story_type": ("commonsense", "nonsense", "anticommonsense")[i % 9 // 3]}
+                   for i in range(900)]
+        order = nested_question_order(records, 42)
+        self.assertEqual(order, nested_question_order(list(reversed(records)), 42))
+        self.assertNotEqual(order, nested_question_order(records, 7))
+        self.assertEqual(sorted(order), list(range(900)))
+        strata = {r["question_id"]: (r["rung"], r["story_type"]) for r in records}
+        for n in (90, 450):
+            counts = Counter(strata[q] for q in order[:n])
+            self.assertEqual(set(counts.values()), {n // 9})
+
+    def test_subsample_keeps_both_stages_of_first_eligible_questions(self):
+        rows = [{"question_id": q, "stage": st} for q in (1, 2, 3, 4) for st in ("reasoning", "final")]
+        encoded = [{"input_ids": [i]} for i in range(len(rows))]
+        kept, kept_encoded, chosen = subsample_questions(rows, encoded, [9, 3, 1, 4, 2], 2)
+        self.assertEqual(chosen, [1, 3])
+        self.assertEqual([(r["question_id"], r["stage"]) for r in kept],
+                         [(1, "reasoning"), (1, "final"), (3, "reasoning"), (3, "final")])
+        self.assertEqual(kept_encoded, [{"input_ids": [0]}, {"input_ids": [1]}, {"input_ids": [4]}, {"input_ids": [5]}])
+        with self.assertRaisesRegex(ValueError, "elegíveis"):
+            subsample_questions(rows, encoded, [1, 2, 3, 4], 5)
+        with self.assertRaisesRegex(ValueError, "fora da ordem"):
+            subsample_questions(rows, encoded, [1, 2, 3], 2)
 
     def test_smoke_tests_longest_examples_of_both_stages(self):
         rows = [{"question_id": 1, "stage": "reasoning"}, {"question_id": 1, "stage": "final"},

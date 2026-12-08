@@ -1,0 +1,46 @@
+{
+  "adapter": {
+    "adapter_config_sha256": "10305a6f761ae68136a66c606c5521dca6d52bb492a6c8763d8dcfccdc09d84f",
+    "adapter_model_sha256": "79120323e23b313e8dd448b09f20a6fc0eea0618c359ea654ab89bbb78d0fde3",
+    "inference": "PEFT merge_and_unload into BF16 base weights (training used NF4 base); merged model served by vLLM",
+    "merged_at_utc": "2026-11-30T00:03:17.067662+00:00",
+    "merged_model_path": "runs/student-original-4b/merged-model",
+    "merged_weights_sha256": {
+      "model-00001-of-00002.safetensors": "d48669c210b9a3c59f0909655acedef627bd252b96b9776df2d94eb20580c06b",
+      "model-00002-of-00002.safetensors": "5d4b229569efd2f47e55dd8b095914cf85d59dce3567d71c52373274690a43f9"
+    },
+    "path": "runs/original-full/adapter",
+    "provider": "student_original",
+    "training_plan_sha256": "04c54d7bf02e6e547b4f0db194696d252ed3c8c210a0d95e6a3dbed6c40940f8",
+    "variant": "original"
+  },
+  "backend": "vllm",
+  "batch_size": 300,
+  "code_sha256": "1d17fc0334e544e9ba9f75786176ef2918324daa52cfc20b315278b1138ac298",
+  "decoding": "greedy",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "machine": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "max_new_tokens": {
+    "direct": 32,
+    "final": 32,
+    "reasoning": 4096
+  },
+  "model": "google/gemma-3-4b-it",
+  "padding_side": "left",
+  "parameters": 4300079472,
+  "phase": "student_adapter_test",
+  "prompts_sha256": {
+    "direct": "3b47abd5712a2bb0925562be578d9d9ad25306776ac4402e3f38cf42bb94ace5",
+    "final": "c0c74d037bad16137427f08ec04551eafb48a0ab357061cb5cea0730544d9bde",
+    "reasoning": "81076d8ae17554cfad3b8fef8a8863aa909372a1c5dc54c4a3018b2efc207f8a"
+  },
+  "provider": "student_original",
+  "python": "3.11.11",
+  "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "started_at_utc": "2026-11-30T00:04:48.865798+00:00",
+  "test_ids_sha256": "9912746d87e2fbb980d2c63a2f67d9314cdff3135c6dda757b0592be6bdd7df2",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.57.3",
+  "vllm": "0.11.0"
+}

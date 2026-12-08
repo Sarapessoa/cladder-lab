@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anotação CLadder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f4f4f2; --sheet: #fbfbfa; --rule: #dadde2; --edge: #bdc1c9;
+  --ink: #393d45; --muted: #5c636f; --head: #000000;
+  --blue: #1348dc; --blue-press: #0640ac; --blue-edge: #053794; --blue-light: #e6effe;
+  --blue-wash: rgba(19, 72, 220, .06); --blue-line: rgba(19, 72, 220, .5); --focus: rgba(9, 78, 206, .5);
+  --ochre: #a98529; --ochre-wash: rgba(169, 133, 41, .09);
+  --panel: #17191d; --panel-ink: #d7dae0; --panel-muted: #8b919c; --panel-rule: #2a2e35;
+  --offset: 6px 6px 0 0 rgba(7, 77, 207, .05);
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121316; --sheet: #17191c; --rule: #2b2e34; --edge: #3d424b;
+    --ink: #c9ccd2; --muted: #8f95a0; --head: #f2f3f5;
+    --blue: #5b84ff; --blue-press: #7697ff; --blue-edge: #2a4fc0; --blue-light: #1b2440;
+    --blue-wash: rgba(91, 132, 255, .1); --blue-line: rgba(91, 132, 255, .6); --focus: rgba(91, 132, 255, .6);
+    --ochre: #d1ac4e; --ochre-wash: rgba(209, 172, 78, .1);
+    --panel: #0b0c0e; --panel-rule: #23262c; --offset: 6px 6px 0 0 rgba(91, 132, 255, .06);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.6 var(--mono); letter-spacing: -.01em; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.eyebrow { font: 500 11px/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid var(--edge); border-radius: 3px;
+  font: 500 10px/1 var(--mono); color: var(--muted); letter-spacing: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 8px 0 12px; border-radius: 4px; cursor: pointer;
+  border: 1px solid rgba(189, 193, 201, .6); background: rgba(255, 255, 255, .5); color: var(--head); box-shadow: inset 0 -2px 0 0 rgba(111, 123, 144, .1);
+  transition: background 70ms ease, transform .1s cubic-bezier(.4, 0, .2, 1); }
+.btn:hover { background: var(--blue-wash); box-shadow: none; }
+.btn:active { transform: scale(.99); box-shadow: none; }
+.btn.primary { background: var(--blue); color: #fff; border-color: transparent; box-shadow: inset 0 -2px 0 0 var(--blue-edge), 0 1px 3px 0 var(--blue-light); }
+.btn.primary:hover { background: var(--blue-press); }
+.btn.primary .kbd { border-color: rgba(255, 255, 255, .45); color: rgba(255, 255, 255, .85); }
+.btn:disabled { opacity: .5; cursor: default; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.primary) { background: rgba(255, 255, 255, .03); } }
+
+/* Barra superior: régua de 100 casos */
+header { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.bar { display: flex; align-items: center; gap: 20px; height: 52px; padding: 0 20px; }
+.mark { font: 400 16px/1.2 var(--serif); color: var(--head); white-space: nowrap; }
+.mark span { color: var(--muted); }
+.who { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.who b { color: var(--head); font-weight: 500; }
+.sync { display: inline-flex; align-items: center; gap: 6px; }
+.sync::before { content: ""; width: 7px; height: 7px; border-radius: 1px; background: var(--blue); }
+.sync.pending::before { background: var(--ochre); }
+.sync.off::before { background: var(--edge); }
+.link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--blue); text-decoration: underline; text-decoration-color: rgba(19, 72, 220, .25); text-underline-offset: 3px; }
+.link:hover { text-decoration-color: var(--blue); }
+.ruler { position: relative; display: grid; grid-template-columns: repeat(100, minmax(0, 1fr)); gap: 2px; padding: 8px 20px 10px; border-top: 1px solid var(--rule); }
+.ruler::before, .ruler::after { content: ""; position: absolute; top: -4px; width: 7px; height: 7px; border: 1px solid var(--edge); background: var(--paper); transform: rotate(45deg); }
+.ruler::before { left: 16px; } .ruler::after { right: 16px; }
+.tick { min-width: 0; height: 14px; border: 0; padding: 0; border-radius: 1px; background: var(--rule); cursor: pointer; }
+.tick:nth-child(10n) { margin-right: 4px; }
+.tick.draft { background: transparent; box-shadow: inset 0 0 0 1px var(--blue-line); }
+.tick.others { background: var(--blue-line); opacity: .45; }
+.tick.mine { background: var(--blue); }
+.tick.split { background: var(--ochre); }
+.tick.current { outline: 2px solid var(--head); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0 20px 10px; color: var(--muted); font-size: 12px; }
+.legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 1px; vertical-align: -1px; background: var(--rule); }
+.legend i.mine { background: var(--blue); } .legend i.others { background: var(--blue-line); opacity: .45; }
+.legend i.split { background: var(--ochre); } .legend i.draft { background: transparent; box-shadow: inset 0 0 0 1px var(--blue-line); }
+
+/* Três colunas: fila, leitura, folha de anotação */
+.desk { display: grid; grid-template-columns: 272px minmax(0, 1fr) 380px; min-width: 0; height: calc(100vh - var(--head-h, 120px)); }
+.desk > * { min-height: 0; overflow-y: auto; }
+.queue { border-right: 1px solid var(--rule); }
+.filters { display: grid; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--paper); z-index: 1; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; border-right: 1px solid var(--rule); background: transparent; height: 28px; font-size: 12px; cursor: pointer; color: var(--muted); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--blue-wash); color: var(--blue); }
+select { height: 30px; border: 1px solid var(--rule); border-radius: 4px; background: transparent; padding: 0 6px; font-size: 12px; }
+.count { font-size: 12px; color: var(--muted); }
+.items { list-style: none; margin: 0; padding: 0; }
+.items button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; text-align: left; padding: 9px 16px 9px 15px; border: 0;
+  border-left: 1px solid transparent; border-bottom: 1px solid var(--rule); background: transparent; cursor: pointer; font-size: 12.5px; }
+.items button:hover { background: var(--blue-wash); }
+.items button[aria-current="true"] { border-left-color: var(--blue-line); background: var(--blue-wash); }
+.items .id { color: var(--head); }
+.items .sub { grid-column: 1; color: var(--muted); font-size: 11.5px; }
+.items .state { grid-row: 1 / span 2; grid-column: 2; align-self: center; display: flex; gap: 3px; }
+.dot { width: 8px; height: 8px; border-radius: 1px; background: var(--rule); }
+.dot.mine { background: var(--blue); } .dot.others { background: var(--blue-line); opacity: .45; } .dot.split { background: var(--ochre); }
+.dot.draft { background: transparent; box-shadow: inset 0 0 0 1px var(--blue-line); }
+
+.read { padding: 28px 40px 64px; }
+.read > * { max-width: 780px; }
+h1 { font: 400 clamp(1.3rem, 1rem + 1vw, 1.6rem)/1.25 var(--serif); color: var(--head); margin: 6px 0 18px; text-wrap: balance; }
+.matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin-bottom: 26px; }
+.matrix > div { padding: 10px 14px; box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule); }
+.matrix .v { color: var(--head); font-size: 13.5px; overflow-wrap: break-word; }
+.matrix .v.wrong { text-decoration: line-through; text-decoration-color: var(--ochre); text-decoration-thickness: 2px; }
+.flag { display: inline-block; margin: -14px 0 22px; padding: 3px 8px; background: var(--ochre-wash); color: var(--ochre); font-size: 12px; border-radius: 2px; }
+.block { border-top: 1px solid var(--rule); padding: 18px 0 22px; }
+.block > .eyebrow { margin-bottom: 10px; }
+.story p { margin: 0 0 10px; }
+.story .q { color: var(--head); font-weight: 500; }
+.graph { color: var(--muted); font-size: 13px; }
+.graph code { color: var(--head); }
+.screen { border: 1px solid var(--rule); border-radius: 2px; padding: 5px; background: var(--sheet); }
+.screen .chrome { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; background: var(--panel); color: var(--panel-muted);
+  font-size: 11px; letter-spacing: .05em; text-transform: uppercase; border-bottom: 1px solid var(--panel-rule); }
+.screen pre { margin: 0; padding: 14px 16px; background: var(--panel); color: var(--panel-ink); font: 13px/1.6 var(--mono); white-space: pre-wrap;
+  overflow-wrap: anywhere; max-height: 70vh; overflow-y: auto; }
+.screen pre strong { color: #fff; font-weight: 500; }
+.screen .foot { padding: 8px 12px; font-size: 12px; color: var(--muted); }
+.steps { margin: 0; border: 1px solid var(--rule); border-radius: 4px; }
+.steps > div { display: grid; grid-template-columns: 120px 1fr; border-bottom: 1px solid var(--rule); }
+.steps > div:last-child { border-bottom: 0; }
+.steps dt { padding: 9px 12px; color: var(--muted); font-size: 12px; border-right: 1px solid var(--rule); }
+.steps dd { margin: 0; padding: 9px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; color: var(--head); }
+
+.sheet { border-left: 1px solid var(--rule); background: var(--sheet); padding: 22px 22px 48px; }
+.hint-box { padding: 12px 14px; background: var(--ochre-wash); border-radius: 2px; margin-bottom: 22px; }
+.hint-box .eyebrow { color: var(--ochre); margin-bottom: 4px; }
+.hint-box p { margin: 0; font-size: 13px; }
+.hint-box small { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+fieldset { border: 0; margin: 0 0 20px; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; }
+.opts { border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+.opt { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 8px 10px 8px 9px; border-bottom: 1px solid var(--rule);
+  border-left: 1px solid transparent; cursor: pointer; }
+.opt:last-child { border-bottom: 0; }
+.opt:hover { background: var(--blue-wash); }
+.opt:has(input:checked) { border-left-color: var(--blue-line); background: var(--blue-wash); }
+.opt input { margin: 3px 0 0; accent-color: var(--blue); }
+.opt b { display: block; font-weight: 500; color: var(--head); font-size: 13px; }
+.opt small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.opt:has(input:checked) b { color: var(--blue); }
+textarea { width: 100%; min-height: 92px; resize: vertical; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); font-size: 13px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.status { margin-top: 10px; font-size: 12px; color: var(--muted); min-height: 1.6em; }
+.status.err { color: var(--ochre); }
+.peers { margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.peer { border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px; margin-top: 8px; background: var(--paper); font-size: 12.5px; }
+.peer.diverge { border-color: var(--ochre); box-shadow: -6px -6px 0 0 var(--ochre-wash); }
+.peer header { position: static; background: none; border: 0; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.peer header b { color: var(--head); font-weight: 500; }
+.peer p { margin: 4px 0 0; color: var(--muted); }
+.empty { color: var(--muted); font-size: 13px; }
+
+/* Portão de entrada */
+.gate { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: var(--paper); }
+.gate form { width: min(440px, 100%); border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); padding: 28px; box-shadow: var(--offset); }
+.gate h2 { font: 400 25.6px/1.25 var(--serif); color: var(--head); margin: 6px 0 8px; }
+.gate p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+.gate label { display: block; margin-bottom: 14px; }
+.gate input { display: block; width: 100%; height: 38px; margin-top: 6px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+.gate .err { color: var(--ochre); font-size: 12px; min-height: 1.5em; margin: 0 0 8px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 1180px) {
+  .desk { grid-template-columns: 240px minmax(0, 1fr); height: auto; }
+  .desk > * { overflow: visible; }
+  .queue { max-height: calc(100vh - var(--head-h, 120px)); overflow-y: auto; position: sticky; top: var(--head-h, 120px); }
+  .sheet { grid-column: 2; border-left: 0; border-top: 1px solid var(--rule); }
+}
+.fold > summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; margin-bottom: 10px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "+"; font: 400 16px/1 var(--mono); color: var(--muted); }
+.fold[open] > summary::after { content: "−"; }
+@media (min-width: 761px) { .m-only { display: none !important; } }
+@media (max-width: 760px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .bar { height: 52px; padding: 0 16px; gap: 10px; }
+  .mark span, .legend, .ruler, .who > span:nth-child(2), .who b, .who .link { display: none; }
+  .mark { font-size: 15px; }
+  .mpos { font-size: 13px; color: var(--head); }
+  #mqueue { height: 32px; margin-left: auto; }
+  .who { margin-left: 0; }
+  .mtabs { position: sticky; top: var(--head-h, 52px); z-index: 4; display: grid; grid-template-columns: 1fr 1fr; padding: 8px 16px;
+    background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .mtabs button { height: 36px; border: 1px solid var(--rule); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .mtabs button:first-child { border-radius: 4px 0 0 4px; } .mtabs button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+  .mtabs button[aria-pressed="true"] { background: var(--blue-wash); color: var(--blue); border-color: var(--blue-line); }
+  .desk { display: block; height: auto; }
+  .desk > * { overflow: visible; }
+  .desk[data-view="read"] .sheet, .desk[data-view="annotate"] .read { display: none; }
+  .queue { display: none; }
+  body.queue-open { overflow: hidden; }
+  body.queue-open .queue { display: block; position: fixed; inset: 0; z-index: 20; max-height: none; overflow-y: auto; background: var(--paper); border: 0; }
+  .qhead { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 2; background: var(--paper); }
+  .qhead b { font: 400 18px/1.2 var(--serif); color: var(--head); }
+  .qhead span { color: var(--muted); font-size: 12px; }
+  .qhead .btn { margin-left: auto; height: 32px; }
+  .filters { position: static; }
+  .seg button { height: 36px; font-size: 13px; }
+  select { height: 40px; font-size: 14px; }
+  .items button { padding: 14px 16px; font-size: 14px; }
+  .read { padding: 20px 16px 24px; }
+  .sheet { padding: 20px 16px 24px; border: 0; }
+  .screen pre { max-height: none; font-size: 12.5px; padding: 12px; }
+  .opt { padding: 12px 12px 12px 11px; min-height: 52px; }
+  .opt input { width: 18px; height: 18px; margin-top: 1px; }
+  .opt b { font-size: 14px; }
+  .opt .kbd, .actions .btn.primary { display: none; }
+  .steps > div { grid-template-columns: 1fr; } .steps dt { border-right: 0; padding-bottom: 0; }
+  .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+  .mbar .btn { height: 48px; padding: 0; font-size: 15px; }
+  .mbar .btn.arrow { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <form id="gateform" autocomplete="on">
+    <p class="eyebrow">CLadder · etapa 4</p>
+    <h2>Anotação de erros</h2>
+    <p>100 respostas erradas do professor e do aluno destilado. As anotações ficam salvas no servidor e aparecem para todo o grupo.</p>
+    <label class="eyebrow">Seu nome<input id="gname" name="name" required maxlength="60" autocomplete="name"></label>
+    <label class="eyebrow">Código de acesso<input id="gcode" name="code" type="password" required autocomplete="current-password"></label>
+    <p class="err" id="gerr" role="alert"></p>
+    <button class="btn primary" type="submit">Entrar <span class="kbd">↵</span></button>
+  </form>
+</div>
+
+<header id="top">
+  <div class="bar">
+    <div class="mark">CLadder <span>· anotação de erros, etapa 4</span></div>
+    <span class="mpos m-only" id="mpos"></span><button class="btn m-only" id="mqueue" type="button">Casos</button>
+    <div class="who"><span class="sync off" id="sync">conectando</span><span>·</span><b id="me">—</b><button class="link" id="logout" type="button">trocar</button></div>
+  </div>
+  <div class="ruler" id="ruler" aria-label="Os 100 casos"></div>
+  <div class="legend"><span><i class="mine"></i>revisado por você</span><span><i class="others"></i>só por outra pessoa</span>
+    <span><i class="split"></i>revisores divergem</span><span><i class="draft"></i>seu rascunho</span><span><i></i>ninguém ainda</span>
+    <span id="totals"></span></div>
+</header>
+<div class="mtabs m-only" role="group" aria-label="Modo"><button type="button" data-view="read" aria-pressed="true">Ler o caso</button><button type="button" data-view="annotate" aria-pressed="false">Anotar</button></div>
+
+<div class="desk" id="desk" data-view="read">
+  <nav class="queue" aria-label="Fila de casos">
+    <div class="qhead m-only"><b>Casos</b><span id="mtotals"></span><button class="btn" id="mclose" type="button">Fechar</button></div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Modelo">
+        <button type="button" data-model="" aria-pressed="true">Todos</button><button type="button" data-model="teacher" aria-pressed="false">Professor</button><button type="button" data-model="unfiltered" aria-pressed="false">Aluno</button>
+      </div>
+      <select id="fstatus" aria-label="Situação">
+        <option value="">Todas as situações</option><option value="todo">Falta você revisar</option><option value="nobody">Ninguém revisou</option>
+        <option value="mine">Revisados por você</option><option value="split">Com divergência</option>
+      </select>
+      <select id="fcat" aria-label="Sugestão automática"><option value="">Qualquer sugestão automática</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <ul class="items" id="list"></ul>
+  </nav>
+  <main class="read" id="read"><p class="empty">Carregando casos…</p></main>
+  <aside class="sheet" id="sheet" aria-label="Sua anotação"></aside>
+</div>
+<div class="mbar m-only"><button class="btn arrow" id="mprev" type="button" aria-label="Caso anterior">‹</button>
+  <button class="btn primary" id="mmain" type="button">Anotar este caso</button><button class="btn arrow" id="mnext" type="button" aria-label="Próximo caso">›</button></div>
+
+<script>
+const STEPS = [
+  ["graph", "Grafo", "arestas erradas, faltando ou invertidas"],
+  ["query_type", "Tipo de consulta", "ex.: ETT tratado como ATE, backdoor como ATE"],
+  ["formalization", "Formalização", "expressão formal errada (do(), contrafactual)"],
+  ["data", "Coleta de dados", "probabilidade lida ou atribuída errada"],
+  ["estimand", "Estimando", "fórmula de ajuste ou identificação errada"],
+  ["arithmetic", "Aritmética", "conta errada com a fórmula certa"],
+  ["final_decision", "Decisão final", "valor certo, Sim/Não errado"],
+  ["gold_or_question", "Gabarito ou enunciado", "o modelo acerta; o item é defeituoso"],
+];
+const STEP_LABEL = Object.fromEntries(STEPS.map(([v, l], i) => [v, `${i + 1} · ${l}`]));
+const HYP = [["H1", "Associação no lugar de intervenção", "usa P(Y|X) onde deveria usar P(Y|do(X))"],
+  ["H2", "Senso comum acima dos dados", "decide pelo que é plausível, não pelos números"],
+  ["H3", "Erro aritmético", "a conta não fecha"]];
+const CATS = {cut: "Laço ou corte", format: "Grafo não extraível", graph: "Grafo", query: "Tipo de consulta", decision: "Valor certo, decisão errada",
+  sign: "Sinal invertido", associational: "Valor = associação (H1)", arithmetic: "Aritmética (H3)", estimand: "Passos 3 a 5", no_value: "Sem valor",
+  non_numeric: "Pós-grafo sem valor numérico"};
+const REF = {step0: "Mapeamento", step1: "Grafo", step2: "Consulta formal", step3: "Estimando", step4: "Dados", step5: "Cálculo", end: "Resultado"};
+const KEY = "cladder-anotacao-v2";
+const POLL_MS = 60000;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const slug = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(`${KEY}-${k}`); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(`${KEY}-${k}`, JSON.stringify(v)); } catch (e) {} },
+};
+
+let cases = [], byId = {}, current = null, dirty = false;
+let session = store.get("session", null);          // {name, code}
+let remote = {};                                   // case_id -> {reviewer_slug: anotação}
+let pending = store.get("pending", {});             // case_id -> anotação ainda não enviada
+const filters = {model: "", status: "", cat: ""};
+const mobile = matchMedia("(max-width: 760px)");
+function setView(v) {
+  $("desk").dataset.view = v;
+  document.querySelectorAll(".mtabs [data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === v));
+  $("mmain").textContent = v === "read" ? "Anotar este caso" : "Revisar e seguir";
+  if (mobile.matches) scrollTo(0, 0);
+}
+function step(delta) {
+  const list = visible(), i = list.findIndex((x) => x.case_id === current.case_id);
+  const n = list[i + delta]; if (n) go(n.case_id);
+}
+
+function setHeadHeight() { document.documentElement.style.setProperty("--head-h", $("top").offsetHeight + "px"); }
+addEventListener("resize", setHeadHeight);
+
+/* ---------- servidor ---------- */
+async function api(method, body) {
+  const response = await fetch("/api/annotations", {method, headers: {"content-type": "application/json", "x-annotation-code": session?.code || ""},
+    body: body ? JSON.stringify(body) : undefined});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) { const err = new Error(data.error || `HTTP ${response.status}`); err.status = response.status; throw err; }
+  return data;
+}
+function setSync(kind, text) { $("sync").className = "sync " + kind; $("sync").textContent = text; }
+function ingest(rows) {
+  const next = {};
+  for (const a of rows) (next[a.case_id] ||= {})[a.reviewer_slug] = a;
+  remote = next;
+}
+async function pull() {
+  if (!session) return;
+  try {
+    const data = await api("GET");
+    ingest(data.annotations);
+    await flush();
+    setSync(Object.keys(pending).length ? "pending" : "", Object.keys(pending).length ? `${Object.keys(pending).length} por enviar` : "sincronizado");
+    render(false);
+  } catch (e) {
+    if (e.status === 401) return showGate("O código de acesso mudou ou está errado.");
+    setSync("off", "sem conexão");
+  }
+}
+async function flush() {
+  for (const [id, entry] of Object.entries(pending)) {
+    try {
+      const {annotation} = await api("POST", entry);
+      (remote[id] ||= {})[annotation.reviewer_slug] = annotation;
+      delete pending[id];
+    } catch (e) { if (e.status === 400) delete pending[id]; else break; }
+  }
+  store.set("pending", pending);
+}
+async function submit(entry) {
+  pending[entry.case_id] = entry; store.set("pending", pending);
+  (remote[entry.case_id] ||= {})[slug(entry.reviewer)] = {...entry, reviewer_slug: slug(entry.reviewer)};
+  setSync("pending", "salvando…");
+  await flush();
+  const left = Object.keys(pending).length;
+  setSync(left ? "pending" : "", left ? `${left} por enviar` : "salvo");
+  return !pending[entry.case_id];
+}
+
+/* ---------- estado por caso ---------- */
+const mineSlug = () => slug(session?.name);
+function mine(id) { return pending[id] || (remote[id] || {})[mineSlug()] || null; }
+function reviewedBy(id) { return Object.values(remote[id] || {}).filter((a) => a.review_status === "reviewed"); }
+function signature(a) { return a.first_error_step + "|" + (a.hypothesis_tags || []).slice().sort().join(","); }
+function caseState(id) {
+  const done = reviewedBy(id), me = mine(id);
+  if (new Set(done.map(signature)).size > 1) return "split";
+  if (me && me.review_status === "reviewed") return "mine";
+  if (done.length) return "others";
+  if (me && me.review_status === "draft") return "draft";
+  return "";
+}
+function visible() {
+  return cases.filter((c) => {
+    const st = caseState(c.case_id), me = mine(c.case_id);
+    if (filters.model && c.model !== filters.model) return false;
+    if (filters.cat && c.suggested_category !== filters.cat) return false;
+    if (filters.status === "todo") return !(me && me.review_status === "reviewed");
+    if (filters.status === "nobody") return !reviewedBy(c.case_id).length;
+    if (filters.status === "mine") return me && me.review_status === "reviewed";
+    if (filters.status === "split") return st === "split";
+    return true;
+  });
+}
+
+/* ---------- desenho ---------- */
+function render(full = true) {
+  const done = cases.filter((c) => reviewedBy(c.case_id).length).length;
+  const minesDone = cases.filter((c) => mine(c.case_id)?.review_status === "reviewed").length;
+  const splits = cases.filter((c) => caseState(c.case_id) === "split").length;
+  $("totals").textContent = `${done}/100 com revisão · você ${minesDone} · ${splits} em divergência`;
+  $("mtotals").textContent = `${done}/100 revisados · você ${minesDone}`;
+  if (current) $("mpos").textContent = `Caso ${cases.indexOf(current) + 1}/${cases.length}`;
+  $("ruler").innerHTML = cases.map((c, i) => `<button type="button" class="tick ${caseState(c.case_id)} ${current && c.case_id === current.case_id ? "current" : ""}"
+    data-id="${esc(c.case_id)}" title="${i + 1} · ${c.model === "teacher" ? "professor" : "aluno"} ${esc(c.question_id)}" aria-label="caso ${i + 1}"></button>`).join("");
+  const list = visible();
+  $("count").textContent = `${list.length} de ${cases.length} casos`;
+  $("list").innerHTML = list.map((c) => {
+    const st = caseState(c.case_id), n = reviewedBy(c.case_id).length;
+    return `<li><button type="button" data-id="${esc(c.case_id)}" aria-current="${current && c.case_id === current.case_id}">
+      <span class="id">${c.model === "teacher" ? "PROF" : "ALUNO"} · ${esc(c.question_id)}</span>
+      <span class="state">${st ? `<i class="dot ${st}"></i>` : '<i class="dot"></i>'}${n > 1 ? `<span class="count">${n}</span>` : ""}</span>
+      <span class="sub">${esc(c.query_type)} · ${esc(CATS[c.suggested_category] || c.suggested_category)}</span></button></li>`;
+  }).join("") || '<li class="empty" style="padding:16px">Nenhum caso com esses filtros.</li>';
+  if (current) { if (full) renderCase(current); renderSheet(current, full); }
+  setHeadHeight();
+}
+function markdownish(text) {
+  return esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/^-{3,}$/gm, "────────");
+}
+function renderCase(c) {
+  const index = cases.indexOf(c) + 1;
+  const wrong = String(c.model_answer ?? "").toLowerCase() !== String(c.gold_answer).toLowerCase();
+  const refs = c.reference_reasoning ? Object.keys(REF).filter((k) => c.reference_reasoning[k]) : [];
+  $("read").innerHTML = `
+    <p class="eyebrow">Caso ${index} de ${cases.length} · ${c.model === "teacher" ? "professor DeepSeek-V4-Pro" : "aluno Gemma 3 4B destilado, sem filtro"}</p>
+    <h1>${esc(c.input.question)}</h1>
+    <div class="matrix">
+      <div><p class="eyebrow">Gabarito</p><div class="v">${esc(c.gold_answer)}</div></div>
+      <div><p class="eyebrow">Modelo</p><div class="v ${wrong ? "wrong" : ""}">${esc(c.model_answer ?? "inválida")}</div></div>
+      <div><p class="eyebrow">Degrau</p><div class="v">${esc(c.rung)}</div></div>
+      <div><p class="eyebrow">Consulta</p><div class="v">${esc(c.query_type)}</div></div>
+      <div><p class="eyebrow">História</p><div class="v">${c.story_type === "anticommonsense" ? "anti-senso comum" : esc(c.story_type)}</div></div>
+    </div>
+    ${c.defective_verbalization ? '<p class="flag">ETT com enunciado defeituoso: o texto troca o grupo tratado</p>' : ""}
+    <section class="block story"><p class="eyebrow">Enunciado</p>
+      <p>${esc(c.input.background)}</p><p>${esc(c.input.given_info)}</p><p class="q">${esc(c.input.question)}</p>
+      <p class="graph">Grafo correto <code>${esc(c.gold_graph)}</code><br>${Object.entries(c.canonical_mapping || {}).map(([k, v]) => `${esc(k)} = ${esc(v)}`).join(" · ")}</p>
+    </section>
+    <details class="block fold" ${mobile.matches ? "" : "open"}><summary class="eyebrow">Raciocínio do modelo</summary>
+      <div class="screen"><div class="chrome"><span>${c.model === "teacher" ? "deepseek-v4-pro" : "gemma-3-4b · sem filtro"}</span><span>causalcot · 6 passos</span></div>
+        <pre>${markdownish(c.model_reasoning)}</pre>
+        <div class="foot">Resposta final ${esc(c.model_final || "—")} · grafo ${c.graph_correct ? "correto" : "errado ou não extraído"} · consulta lida ${esc(c.query_prediction ?? "—")}</div></div>
+    </details>
+    <details class="block fold" ${mobile.matches ? "" : "open"}><summary class="eyebrow">Referência do CLadder</summary>
+      ${refs.length ? `<dl class="steps">${refs.map((k) => `<div><dt>${REF[k]}</dt><dd>${esc(c.reference_reasoning[k])}</dd></div>`).join("")}</dl>` : '<p class="empty">Sem raciocínio de referência.</p>'}
+    </details>`;
+  $("read").scrollTop = 0;
+}
+function evidence(c) {
+  const ev = c.suggested_evidence || {};
+  const parts = [];
+  if (ev.model_value !== undefined) parts.push(`valor do modelo ${ev.model_value} · causal ${ev.causal_value} · associacional ${ev.associational_value}`);
+  if (ev.arithmetic_flags?.length) parts.push("contas suspeitas: " + ev.arithmetic_flags.map((f) => `${f.expression} = ${f.stated} (certo: ${f.computed})`).join("; "));
+  if (ev.predicted_query) parts.push(`consulta prevista: ${ev.predicted_query}`);
+  return parts.join(" · ");
+}
+function renderSheet(c, full) {
+  const a = mine(c.case_id) || {};
+  const others = Object.values(remote[c.case_id] || {}).filter((x) => x.reviewer_slug !== mineSlug());
+  const peers = others.length ? others.map((o) => {
+    const diverge = o.review_status === "reviewed" && a.review_status === "reviewed" && signature(o) !== signature(a);
+    return `<div class="peer ${diverge ? "diverge" : ""}"><header><b>${esc(o.reviewer)}</b><span>${o.review_status === "reviewed" ? (diverge ? "diverge de você" : "revisado") : "rascunho"}</span></header>
+      <div>${esc(STEP_LABEL[o.first_error_step] || "sem etapa")}${o.hypothesis_tags?.length ? " · " + o.hypothesis_tags.map(esc).join(", ") : ""}</div>
+      ${o.notes ? `<p>${esc(o.notes)}</p>` : ""}</div>`;
+  }).join("") : '<p class="empty">Ninguém mais anotou este caso.</p>';
+  if (!full && dirty) { $("peers").innerHTML = peers; return; }
+  const ev = evidence(c);
+  $("sheet").innerHTML = `
+    <div class="hint-box"><p class="eyebrow">Sugestão automática</p><p>${esc(CATS[c.suggested_category] || c.suggested_category)}</p>
+      ${ev ? `<small>${esc(ev)}</small>` : ""}<small>Ponto de partida apenas; confira no texto.</small></div>
+    <form id="form">
+      <fieldset><legend class="eyebrow">Primeira etapa com erro</legend><div class="opts">
+        ${STEPS.map(([v, l, h], i) => `<label class="opt"><input type="radio" name="step" value="${v}" ${a.first_error_step === v ? "checked" : ""}>
+          <span><b>${l}</b><small>${h}</small></span><span class="kbd">${i + 1}</span></label>`).join("")}
+      </div></fieldset>
+      <fieldset><legend class="eyebrow">Hipóteses com evidência no texto</legend><div class="opts">
+        ${HYP.map(([v, l, h]) => `<label class="opt"><input type="checkbox" name="hyp" value="${v}" ${(a.hypothesis_tags || []).includes(v) ? "checked" : ""}>
+          <span><b>${v} · ${l}</b><small>${h}</small></span><span></span></label>`).join("")}
+      </div></fieldset>
+      <label><span class="eyebrow">Notas</span><textarea id="notes" placeholder="O que está errado, com o trecho do raciocínio">${esc(a.notes || "")}</textarea></label>
+      <div class="actions">
+        <button class="btn primary" type="submit">Revisar e seguir <span class="kbd">Ctrl ↵</span></button>
+        <button class="btn" type="button" id="draft">Rascunho</button>
+      </div>
+      <p class="status" id="status" role="status">${a.review_status === "reviewed" ? `Você revisou em ${esc((a.reviewed_at || "").slice(0, 16).replace("T", " "))}.` : a.review_status === "draft" ? "Rascunho salvo." : ""}</p>
+    </form>
+    <section class="peers"><p class="eyebrow">Outras pessoas</p><div id="peers">${peers}</div></section>`;
+  dirty = false;
+  $("form").addEventListener("input", () => { dirty = true; });
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); save("reviewed"); });
+  $("draft").addEventListener("click", () => save("draft"));
+}
+function collect(status) {
+  const step = document.querySelector("input[name=step]:checked");
+  return {case_id: current.case_id, reviewer: session.name, review_status: status, first_error_step: step ? step.value : null,
+    hypothesis_tags: [...document.querySelectorAll("input[name=hyp]:checked")].map((x) => x.value), notes: $("notes").value.trim() || null,
+    reviewed_at: new Date().toISOString()};
+}
+async function save(status) {
+  const entry = collect(status);
+  if (status === "reviewed" && !entry.first_error_step) { $("status").className = "status err"; $("status").textContent = mobile.matches ? "Escolha a primeira etapa com erro." : "Escolha a primeira etapa com erro (teclas 1 a 8)."; $("status").scrollIntoView({block: "center"}); return; }
+  dirty = false;
+  const ok = await submit(entry);
+  if (status === "reviewed") {
+    const list = visible(), i = list.findIndex((x) => x.case_id === entry.case_id);
+    const todo = (x) => mine(x.case_id)?.review_status !== "reviewed";
+    const next = list.slice(i + 1).find(todo) || list.find(todo);
+    if (next) return go(next.case_id);
+  }
+  render(false);
+  renderSheet(current, true);
+  $("status").className = "status" + (ok ? "" : " err");
+  $("status").textContent = ok ? (status === "draft" ? "Rascunho salvo." : "Revisão salva.") : "Sem conexão: guardado neste navegador e reenviado depois.";
+}
+function go(id) {
+  const c = byId[id]; if (!c) return;
+  current = c; history.replaceState(null, "", "#" + encodeURIComponent(id));
+  document.body.classList.remove("queue-open"); render(true); setView("read");
+  document.querySelector(".items [aria-current=true]")?.scrollIntoView({block: "nearest"});
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-id]"); if (t && (t.closest("#list") || t.closest("#ruler"))) go(t.dataset.id);
+  const m = e.target.closest("[data-model]");
+  if (m) { filters.model = m.dataset.model; document.querySelectorAll("[data-model]").forEach((b) => b.setAttribute("aria-pressed", b === m)); render(false); }
+});
+$("fstatus").addEventListener("change", (e) => { filters.status = e.target.value; render(false); });
+$("fcat").addEventListener("change", (e) => { filters.cat = e.target.value; render(false); });
+document.addEventListener("keydown", (e) => {
+  if (!current || !session || !$("gate").hidden) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); save("reviewed"); return; }
+  if (e.target.closest("input[type=text], input:not([type]), textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[1-8]$/.test(e.key)) { const r = document.querySelectorAll("input[name=step]")[+e.key - 1]; r.checked = true; dirty = true; r.focus(); }
+  if (e.key === "j" || e.key === "k") step(e.key === "j" ? 1 : -1);
+});
+$("logout").addEventListener("click", () => showGate(""));
+document.querySelectorAll(".mtabs [data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+$("mmain").addEventListener("click", () => ($("desk").dataset.view === "read" ? setView("annotate") : save("reviewed")));
+$("mprev").addEventListener("click", () => step(-1));
+$("mnext").addEventListener("click", () => step(1));
+$("mqueue").addEventListener("click", () => { document.body.classList.add("queue-open"); document.querySelector(".items [aria-current=true]")?.scrollIntoView({block: "nearest"}); });
+$("mclose").addEventListener("click", () => document.body.classList.remove("queue-open"));
+function showGate(message) {
+  $("gate").hidden = false; $("gerr").textContent = message || "";
+  $("gname").value = session?.name || ""; $("gcode").value = "";
+  ($("gname").value ? $("gcode") : $("gname")).focus();
+}
+$("gateform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const candidate = {name: $("gname").value.trim(), code: $("gcode").value};
+  if (!slug(candidate.name)) { $("gerr").textContent = "Use um nome com letras ou números."; return; }
+  const previous = session; session = candidate;
+  try { ingest((await api("GET")).annotations); }
+  catch (err) { session = previous; $("gerr").textContent = err.status === 401 ? "Código de acesso inválido." : "Não foi possível falar com o servidor."; return; }
+  store.set("session", session); $("gate").hidden = true; $("me").textContent = session.name;
+  setSync("", "sincronizado"); render(true);
+});
+
+fetch("cases.json").then((r) => r.json()).then((data) => {
+  cases = data; byId = Object.fromEntries(cases.map((c) => [c.case_id, c]));
+  const cats = [...new Set(cases.map((c) => c.suggested_category))].sort((x, y) => (CATS[x] || x).localeCompare(CATS[y] || y));
+  $("fcat").innerHTML += cats.map((c) => `<option value="${esc(c)}">${esc(CATS[c] || c)}</option>`).join("");
+  current = byId[decodeURIComponent(location.hash.slice(1))] || cases[0];
+  render(true);
+  if (session) { $("me").textContent = session.name; pull(); } else showGate("");
+  setInterval(() => { if (document.visibilityState === "visible") pull(); }, POLL_MS);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
+});
+</script>
+</body>
+</html>

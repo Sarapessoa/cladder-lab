@@ -28,6 +28,8 @@ Um teste de auditoria pode ser pulado por depender do XLSX privado. Os demais te
 - [Modelos e recursos](docs/modelos-e-recursos.md)
 - [Etapa 2: piloto](docs/piloto-etapa2.md), [avaliação principal](docs/avaliacao-etapa2.md) e [métricas estruturais](docs/metricas-estruturais.md)
 - [Etapa 3: dados e treino](docs/destilacao-etapa3.md)
+- [Checkpoint 2: resultados](docs/checkpoint2.md) e [diretrizes das próximas fases](docs/proximas-fases.md)
+- [Etapa 4: explicabilidade](docs/explicabilidade-etapa4.md)
 
 ## Organização
 
