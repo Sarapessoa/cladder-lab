@@ -22,21 +22,20 @@ Registro das orientações recebidas e das decisões para as etapas 3 e 4. Estad
 
   Saídas em `train-unfiltered-n500/` e `eval-unfiltered-n500/`. O relatório ganha a seção "Curva de tamanho do treino" (questões, acerto geral, inválidas, cortadas no limite, acerto nas válidas, grafos certos, horas) e McNemar de cada tamanho contra o aluno sem treino e contra a variante completa.
 
-**Resultado (07/12/2026, variante sem filtro, CausalCoT, 900 questões; 2 pods RTX 4090, US$ 2,09):**
+**Resultado corrigido (08/12/2026, variante sem filtro, CausalCoT, 900 questões, vLLM sem cache de prefixo):** os modelos foram treinados em 07/12/2026 (2 pods RTX 4090, US$ 2,09) e reavaliados em `runs/stage3-v2`, depois de descobrirmos que o cache de prefixo do vLLM distorcia as respostas do Gemma 3 (ver [destilacao-etapa3.md](destilacao-etapa3.md)).
 
-| Questões de treino | Atualizações | Acerto | Inválidas (laços) | Acerto nas válidas | Grafos certos |
-|---:|---:|---:|---:|---:|---:|
-| 0 (sem treino) | — | 50,2% | 54 | 53,4% | 61 |
-| 500 | 63 | 48,8% | 129 | 56,9% | 321 |
-| 1.500 | 188 | 47,9% | 144 | 57,0% | 397 |
-| 2.500 | 313 | 52,9% | 146 | 63,1% | 378 |
-| 4.774 | 597 | 58,4% | 99 | 65,7% | 417 |
+| Questões de treino | Atualizações | Acerto | Inválidas | Grafos certos |
+|---:|---:|---:|---:|---:|
+| 0 (sem treino) | — | 63,6% | 5 | 280 |
+| 500 | 63 | 67,8% | 5 | 542 |
+| 1.500 | 188 | 69,3% | 11 | 743 |
+| 2.500 | 313 | 74,1% | 10 | 761 |
+| 4.774 | 597 | 76,6% | 4 | 617 |
 
-- **A hipótese não se confirmou no Gemma.** Os laços não crescem com os dados: saltam com qualquer treino (54 → 129), ficam em torno de 130–146 até 2.500 questões e caem para 99 com o conjunto completo. Com 500 questões, ao contrário do Llama 1B da outra equipe, o Gemma trava bastante.
-- O acerto só passa do aluno sem treino a partir de 2.500 questões; com 500 e 1.500 fica no chute. O acerto nas válidas sobe com os dados (56,9% → 65,7%).
-- Com 2.500 questões (146 laços, 52,9%), a sem filtro fica no mesmo patamar das variantes filtradas, que têm 3.533 e 4.103 questões (142–143 laços, 52,6–54,4%). A piora atribuída ao filtro é compatível com um efeito de tamanho, mas isso ainda não está provado: há uma semente por ponto e o filtro também muda o conteúdo.
-- Todas as respostas cortadas são degeneração (repetição ou caracteres sem sentido). Na pergunta direta, os alunos parciais colapsam numa resposta fixa: 889 "Yes" com 500 questões, 883 "No" com 2.500, e com 1.500 repetem "Yes⏎⏎Yes…" ou "No." (381 inválidas).
-- Artefatos em `runs/stage3/train-unfiltered-n*/` e `eval-unfiltered-n*/`; brutos dos pods em `runs/runpod-stage3/curva-pod-a/` (500 e 1.500) e `curva-pod-b/` (2.500).
+- **A hipótese não se confirma no Gemma, e por outro motivo:** os laços não crescem com os dados, porque quase não existem (4 a 11 por tamanho). Os 129–146 laços da avaliação anterior eram efeito do cache de prefixo.
+- O acerto cresce com os dados e já supera o aluno sem treino com 500 questões (+4,2 p.p., p = 0,026). De 2.500 para 4.774 o ganho não é significativo (+2,4 p.p., p = 0,19).
+- Com 1.500 e 2.500 questões, o aluno acerta mais grafos (743 e 761) do que com o conjunto completo (617), mas acerta menos respostas.
+- Artefatos em `runs/stage3/train-unfiltered-n*/` (adaptadores) e `runs/stage3-v2/eval-unfiltered-n*/` (avaliação corrigida). A avaliação anterior, distorcida, fica em `runs/stage3/eval-unfiltered-n*/`.
 
 **Também pedido:** a matriz G×A completa (G✓R✓, G✓R✗, G✗R✓, G✗R✗ e grafo não extraível) para o aluno sem treino, o melhor aluno (sem filtro) e o professor DeepSeek. O relatório já mostra as cinco células; a linha do professor depende de `runs/test-v2`.
 

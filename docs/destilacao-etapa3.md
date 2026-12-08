@@ -56,6 +56,33 @@ O treino completo usa uma época, acumulação de 16 exemplos e checkpoints a ca
 
 A comparação científica exige aluno sem treino, aluno com explicações originais e as três variantes do professor, avaliados pelo protocolo da etapa 2. Um teste curto ou perda de treino não demonstra desempenho no teste.
 
+## Resultados (avaliação corrigida, 08/12/2026)
+
+As avaliações do aluno com o vLLM 0.11 e o cache de prefixo padrão estavam distorcidas: o estilo das respostas do Gemma 3 mudava conforme o lote, e a maioria das respostas não batia com a referência transformers. Todas as variantes do professor e o aluno sem treino foram reavaliados com `CLADDER_VLLM_OPTIONS='{"enable_prefix_caching": false}'` (`scripts/stage3-reeval-pod.sh`, saídas em `runs/stage3-v2`, relatório com `python -m cladder_lab.stage3 report --work-dir runs/stage3-v2 --run teacher=runs/test-v2:deepseek`). Mesmas 900 questões, mesmos prompts, decodificação gulosa. A variante com as explicações originais do CLadder não foi reavaliada.
+
+| Variante (CausalCoT) | Acerto | Δ sobre o sem treino (McNemar) | Inválidas | Grafos certos |
+|---|---:|---:|---:|---:|
+| Professor (DeepSeek-V4-Pro) | 84,4% | — | 0 | 754 |
+| Aluno sem filtro | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 617 |
+| Aluno filtro R (resposta certa) | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 693 |
+| Aluno filtro G+R (resposta e grafo certos) | 74,8% | +11,2 p.p. (p < 0,0001) | 2 | 698 |
+| Aluno sem treino | 63,6% | — | 5 | 280 |
+
+Na pergunta direta, todos os alunos ficam entre 48,6% e 52,2%: a destilação só ajuda quando o aluno raciocina em passos. Entre as variantes, as diferenças não são significativas (sem filtro × filtro R: 0,0 p.p., p = 1,00; sem filtro × G+R: −1,8 p.p., p = 0,33).
+
+**Curva de tamanho do treino** (aluno sem filtro, subconjuntos aninhados):
+
+| Questões de treino | 0 | 500 | 1.500 | 2.500 | 4.774 |
+|---|---:|---:|---:|---:|---:|
+| Acerto | 63,6% | 67,8% | 69,3% | 74,1% | 76,6% |
+| Δ sobre o sem treino | — | +4,2 (p = 0,026) | +5,8 (p = 0,003) | +10,6 (p < 0,0001) | +13,0 (p < 0,0001) |
+| Inválidas | 5 | 5 | 11 | 10 | 4 |
+| Grafos certos | 280 | 542 | 743 | 761 | 617 |
+
+O acerto cresce com os dados. De 2.500 para 4.774 questões a diferença não é significativa (+2,4 p.p., p = 0,19). Com 1.500 e 2.500 questões, o aluno acerta mais grafos do que com o conjunto completo, mas acerta menos respostas.
+
+**O que mudou em relação à avaliação anterior:** antes, o aluno sem treino tinha 50,2% e o sem filtro 58,4%, com 54 a 146 respostas inválidas por variante (laços até o limite de 4.096 tokens). Os laços eram efeito do cache de prefixo, não do aluno; sem ele, ficam entre 2 e 11. As conclusões anteriores sobre laços, sobre o filtro piorar o aluno e sobre a curva não melhorar com 500 e 1.500 questões não se sustentam.
+
 ## Referências de implementação
 
 - [Gemma 3 4B Instruct](https://huggingface.co/google/gemma-3-4b-it)

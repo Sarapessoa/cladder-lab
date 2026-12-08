@@ -1,23 +1,26 @@
 # Etapa 4 — Explicabilidade: onde e por que os modelos erram
 
-Atualizado em 08/12/2026. Código em `cladder_lab/stage4.py` (análises e perturbações) e `cladder_lab/probing.py` (probing); saídas em `runs/stage4/`.
+Atualizado em 08/12/2026. Código em `cladder_lab/stage4.py` (análises e perturbações) e `cladder_lab/probing.py` (probing); saídas em `runs/stage4/` e, para os alunos reavaliados, `runs/stage4-v2/`.
+
+**Números dos alunos corrigidos.** As avaliações do aluno feitas com o vLLM e o cache de prefixo padrão estavam distorcidas (ver [estado-do-projeto.md](estado-do-projeto.md)). As análises abaixo usam a reavaliação sem o cache (`runs/stage3-v2`), feita com `python -m cladder_lab.stage4 analyze --student-evals runs/stage3-v2 --out runs/stage4-v2`. O aluno treinado no CLadder original não foi reavaliado e saiu das tabelas; seus números antigos não são comparáveis. Professor e GLM-5.3 não mudam (API).
 
 ## O que a especificação pede e como atendemos
 
 | Requisito | Como | Estado |
 |---|---|---|
 | Onde erra: etapa do CausalCoT de cada erro, com a matriz G×A | Pré-classificação determinística de todos os erros (professor, GLM e alunos) | Feito |
-| Amostra anotada manualmente com ≥ 100 erros | `runs/stage4/annotation-sample.jsonl`: 50 do professor e 50 do aluno sem filtro, com sugestão automática | **Falta a revisão do grupo** |
-| ≥ 2 técnicas, ≥ 1 com acesso interno ao aluno | Perturbações contrafactuais de entrada (professor e alunos) e probing das camadas do aluno | Professor: em execução; alunos e probing: pod |
-| ≥ 2 hipóteses | H1 (associação × intervenção), H2 (vocabulário de senso comum) e H3 (aritmética) | H1 e H3 feitas; H2 depende das perturbações |
+| Amostra anotada manualmente com ≥ 100 erros | `runs/stage4/annotation-sample.jsonl`: 50 do professor e 50 do aluno sem filtro, com sugestão automática | **Em andamento pelo grupo** |
+| ≥ 2 técnicas, ≥ 1 com acesso interno ao aluno | Perturbações contrafactuais de entrada (professor e alunos) e probing das camadas do aluno | Feito |
+| ≥ 2 hipóteses | H1 (associação × intervenção), H2 (vocabulário de senso comum) e H3 (aritmética) | Feito |
 | Comparar professor e aluno | Distribuição dos erros por etapa e sobreposição das questões erradas | Feito |
 
-Modelo fraco de referência: Gemma 3 4B sem treino (decisão de 08/12/2026), já avaliado na etapa 3.
+Modelo fraco de referência: Gemma 3 4B sem treino (decisão de 08/12/2026), avaliado na etapa 3.
 
 ## Comandos
 
 ```bash
 python -m cladder_lab.stage4 analyze            # onde erra, H1, H3, professor × aluno, amostra de anotação (sem custo)
+python -m cladder_lab.stage4 analyze --student-evals runs/stage3-v2 --out runs/stage4-v2   # o mesmo, com os alunos reavaliados
 python -m cladder_lab.stage4 perturb            # gera runs/stage4/perturbations.jsonl (sem custo)
 python -m cladder_lab.stage4 teacher --budget-usd 4 --authorization-note "..." --workers 8   # professor (API paga)
 bash scripts/stage4-pod.sh                      # pod: alunos nas perturbações + extração e ajuste das sondas
@@ -28,34 +31,37 @@ python -m cladder_lab.stage4 perturb-report     # relatório pareado das perturb
 
 Cada resposta errada com CausalCoT recebe a **primeira** etapa com erro, na ordem do CausalCoT: (1) laço ou corte no limite de tokens; (2) grafo não extraível; (3) grafo errado (passo 1); (4) tipo de consulta errado (passo 2); depois disso, nas consultas numéricas, o valor final do modelo é comparado com o valor causal do CLadder (tolerância 0,02): valor certo e resposta errada (decisão), sinal invertido, valor igual ao contraste associacional (H1), erro aritmético literal (passo 6) ou outro valor (passos 3–5: formalização, dados ou estimando). Consultas sem valor numérico (backdoor, colisor, contrafactual determinístico) ficam como "pós-grafo".
 
-| Primeira etapa com erro | Professor | GLM-5.3 | Aluno sem treino | Aluno original | Aluno sem filtro |
-|---|---:|---:|---:|---:|---:|
-| Laço ou corte | 0 | 44 | 54 | 85 | 99 |
-| Grafo não extraível | 21 | 27 | 286 | 100 | 127 |
-| Passo 1: grafo | 5 | 0 | 80 | 26 | 14 |
-| Passo 2: tipo de consulta | 43 | 17 | 26 | 56 | 49 |
-| Valor certo, resposta errada | 20 | 2 | 0 | 24 | 2 |
-| Sinal invertido | 9 | 2 | 0 | 15 | 4 |
-| Valor = associação | 3 | 0 | 0 | 1 | 6 |
-| Passo 6: aritmética | 0 | 0 | 0 | 47 | 4 |
-| Passos 3–5 | 10 | 19 | 2 | 17 | 55 |
-| Pós-grafo (outros) | 29 | 19 | 0 | 12 | 14 |
-| **Total** | **140** | **130** | **448** | **383** | **374** |
+| Primeira etapa com erro | Professor | GLM-5.3 | Aluno sem treino | Aluno sem filtro | Aluno filtro R | Aluno filtro G+R |
+|---|---:|---:|---:|---:|---:|---:|
+| Laço ou corte | 0 | 44 | 5 | 3 | 4 | 2 |
+| Grafo não extraível | 21 | 27 | 101 | 59 | 36 | 42 |
+| Passo 1: grafo | 5 | 0 | 118 | 8 | 6 | 4 |
+| Passo 2: tipo de consulta | 43 | 17 | 70 | 44 | 53 | 61 |
+| Valor certo, resposta errada | 20 | 2 | 1 | 18 | 17 | 23 |
+| Sinal invertido | 9 | 2 | 0 | 3 | 11 | 8 |
+| Valor = associação | 3 | 0 | 0 | 5 | 2 | 3 |
+| Passo 6: aritmética | 0 | 0 | 0 | 0 | 2 | 1 |
+| Passos 3–5 | 10 | 19 | 14 | 23 | 46 | 39 |
+| Pós-grafo (outros) | 29 | 19 | 19 | 48 | 34 | 44 |
+| **Total** | **140** | **130** | **328** | **211** | **211** | **227** |
+
+Filtro R: só racionais com resposta certa; filtro G+R: resposta e grafo certos.
 
 Leitura:
 
 - **Professor:** quase nunca erra o grafo (5). Os erros se concentram no **tipo de consulta** (43: 21 ETT lidas como probabilidade condicional, contrafactual ou ATE, e 20 perguntas de backdoor lidas como ATE ou NDE, a dificuldade com backdoor já vista no Checkpoint 2) e **depois do grafo** (71). Ele acerta só 53,6% das ETT, contra 77,3% do GLM.
-- **Aluno destilado (sem filtro):** herda o grafo (14 erros de grafo, contra 80 do aluno sem treino), mas não o cálculo. 55 erros estão nos passos 3–5 (formalização ou estimando), contra 10 do professor. Os 99 laços e os 127 grafos não extraíveis são a maior parte dos erros.
-- **Aluno com o CLadder original:** erra a **aritmética** (47 erros com igualdade literal falsa, como `0.40*0.58 - 0.60*0.16 = 0.28`). As explicações do CLadder dão o resultado sem as contas intermediárias; o aluno copia o formato sem saber calcular. Os alunos destilados do professor, que mostra as contas, quase não erram aritmética (3–4).
+- **Aluno sem treino:** erra o próprio grafo (118) e o formato (101 grafos não extraíveis); quase não chega às contas.
+- **Aluno destilado (sem filtro):** herda o grafo (8 erros de grafo, contra 118 do aluno sem treino). Como no professor, a maior parte dos erros vem **depois do grafo** (97 de 211, 46%) e no tipo de consulta (44). O formato ainda responde por 62 erros (29%), e laços quase não existem (3). Acerta 71,1% das ETT, acima do professor (53,6%).
+- **Alunos filtrados:** a mesma distribuição, com mais erros nos passos 3–5 (39–46) e quase nenhum de aritmética (1–2).
 
 ### Enunciados ETT defeituosos no CLadder
 
 Ao revisar os erros de "decisão" do professor, encontramos questões ETT em que o enunciado repete o fato no contrafactual: "For managers who sign termination letters, would it be more likely to see employee being fired if the manager **had signed** the termination letter?" e "For people getting the vaccine, … if the person **had not refused** the vaccine?". O gabarito supõe X = 0, mas o texto descreve X = 1. São **18 das 97 ETT do teste** (64 das 1.263 ETT do CLadder v1.5).
 
-| | Professor | GLM-5.3 | Aluno sem treino | Aluno original | Aluno sem filtro |
-|---|---:|---:|---:|---:|---:|
-| Acerto nesses 18 | 1/18 | 2/18 | 8/18 | 11/18 | 5/18 |
-| Acerto geral sem eles | 86,05% | 87,07% | 50,34% | 57,37% | 59,07% |
+| | Professor | GLM-5.3 | Aluno sem treino | Aluno sem filtro | Aluno filtro R | Aluno filtro G+R |
+|---|---:|---:|---:|---:|---:|---:|
+| Acerto nesses 18 | 1/18 | 2/18 | 11/18 | 9/18 | 12/18 | 5/18 |
+| Acerto geral sem eles | 86,05% | 87,07% | 63,61% | 77,10% | 76,76% | 75,74% |
 
 Os modelos grandes calculam o ETT corretamente e respondem ao texto literal. Para o artigo: reportar o acerto oficial (com os 18) e, à parte, o efeito do defeito. Os 18 itens ficam fora da análise de H1.
 
@@ -67,14 +73,15 @@ Os modelos causais completos do CLadder trazem, para cada questão, o efeito cau
 |---|---:|---:|---:|---:|
 | Professor | 87,4% | 81,7% | −5,7 p.p. | 0,24 |
 | GLM-5.3 | 89,9% | 67,6% | −22,3 p.p. | **0,0001** |
-| Aluno sem treino | 49,8% | 62,0% | +12,1 p.p. | 0,046 |
-| Aluno original | 63,7% | 64,8% | +1,1 p.p. | 0,69 |
-| Aluno sem filtro | 61,5% | 53,5% | −8,0 p.p. | 0,25 |
+| Aluno sem treino | 68,5% | 57,7% | −10,7 p.p. | **0,048** |
+| Aluno sem filtro | 77,9% | 71,8% | −6,1 p.p. | 0,46 |
+| Aluno filtro R | 76,3% | 64,8% | −11,6 p.p. | 0,058 |
+| Aluno filtro G+R | 78,5% | 73,2% | −5,3 p.p. | 0,43 |
 
 - **H1 se confirma no GLM-5.3**, concentrada em NIE (32/44 convergentes contra 3/17 divergentes) e ETT (67/70 contra 6/9).
 - **No professor, não há evidência significativa** depois de retirar os enunciados defeituosos. Antes de retirá-los, a diferença parecia significativa (−11,2 p.p., p = 0,02): metade das ETT divergentes eram os enunciados da vacina. A mesma armadilha vale para outros grupos.
-- Nos alunos, o efeito não aparece. O aluno destilado tem a direção esperada (−8,0 p.p.), sem significância. O aluno sem treino acerta mais as divergentes, o que não indica raciocínio causal, porque ele fica no nível do chute. Com 71 divergentes, o poder é limitado.
-- Evidência direta (valor final igual ao contraste associacional): 3 erros do professor e 6 do aluno sem filtro.
+- **No aluno sem treino, H1 se confirma por pouco** (−10,7 p.p., p = 0,048). Nos alunos destilados, a direção é a mesma, sem significância; o filtro R fica no limite (p = 0,058). Com 71 divergentes, o poder é limitado.
+- Evidência direta (valor final igual ao contraste associacional): 3 erros do professor e 5 do aluno sem filtro.
 
 ## H3: o erro está na aritmética?
 
@@ -84,21 +91,24 @@ Entre os erros com grafo e tipo de consulta corretos, em consultas numéricas:
 |---|---:|---:|---:|
 | Professor | 42 | 0 | 20 |
 | GLM-5.3 | 23 | 0 | 2 |
-| Aluno original | 104 | 72 | 24 |
-| Aluno sem filtro | 71 | 4 | 2 |
+| Aluno sem treino | 15 | 0 | 1 |
+| Aluno sem filtro | 49 | 0 | 18 |
+| Aluno filtro R | 78 | 2 | 17 |
+| Aluno filtro G+R | 74 | 1 | 23 |
 
-**H3 é rejeitada para o professor e para o aluno destilado**: os erros depois do grafo vêm do estimando ou da formalização (aluno) e da leitura da pergunta ou da decisão final (professor), não das contas. **H3 se confirma para o aluno treinado no CLadder original**: 72 dos 104 erros pós-grafo têm uma conta literal errada.
+**H3 é rejeitada em todos os modelos**: os erros depois do grafo vêm do estimando, da formalização ou da decisão final, não das contas. Na avaliação antiga, o aluno treinado no CLadder original tinha 72 de 104 erros pós-grafo com conta literal errada; ele não foi reavaliado, então esse resultado não entra nas conclusões.
 
 ## Professor × aluno
 
 | Modelo | P(erra \| professor erra) | P(erra \| professor acerta) |
 |---|---:|---:|
 | GLM-5.3 | 41,4% | 9,5% |
-| Aluno sem treino | 66,4% | 46,7% |
-| Aluno original | 47,1% | 41,7% |
-| Aluno sem filtro | 65,0% | 37,2% |
+| Aluno sem treino | 58,6% | 32,4% |
+| Aluno sem filtro | 52,9% | 18,0% |
+| Aluno filtro R | 49,3% | 18,7% |
+| Aluno filtro G+R | 50,0% | 20,7% |
 
-O aluno destilado erra mais onde o professor erra (65% contra 37%). O aluno treinado no CLadder original quase não depende disso (47% contra 42%). A destilação transfere também o padrão de dificuldade do professor, não só o formato.
+Os alunos destilados erram cerca de três vezes mais onde o professor erra (50–53% contra 18–21%). O aluno sem treino também erra mais nessas questões, mas com a diferença menor (59% contra 32%): parte da dificuldade é da própria questão.
 
 ## Técnica 1: perturbações contrafactuais de entrada (H2)
 
@@ -125,7 +135,16 @@ Professor (DeepSeek-V4-Pro, 08/12/2026; US$ 2,87 nas perturbações e US$ 1,05 n
 - **A ordem dos dados não importa** (−1,0 p.p., p = 0,74).
 - Para o artigo: a não determinística da API com temperatura 0 também afeta a reprodutibilidade da etapa 2. Uma repetição da avaliação troca cerca de uma em cada nove respostas; neste reteste, o acerto médio não mudou.
 
-Alunos (sem treino, original e sem filtro; vLLM com decodificação gulosa, determinística): *pendentes do pod* (`scripts/stage4-pod.sh`).
+Alunos (vLLM, decodificação gulosa): a primeira execução avaliou só as perturbadas e comparou com a avaliação da etapa 3, mas essas duas execuções diferiam também pelo efeito do cache de prefixo. O controle válido é a **execução pareada** (`stage4 students --paired`, `runs/stage4/student-*-paired`), com originais e perturbadas no mesmo lote; nela, 97% das respostas têm o estilo da referência transformers.
+
+| Aluno | Troca de história (600) | Ordem dos dados (294) |
+|---|---:|---:|
+| Sem treino | −3,7 p.p. (p = 0,13) | +0,7 p.p. (p = 0,91) |
+| Sem filtro | −0,8 p.p. (p = 0,73) | +2,0 p.p. (p = 0,55) |
+| CLadder original | −2,2 p.p. (p = 0,17) | −7,5 p.p. (**p = 0,003**) |
+
+- **H2 não se confirma em nenhum aluno:** trocar o vocabulário não muda o acerto de forma significativa.
+- A ordem dos dados só afeta o aluno treinado no CLadder original (−7,5 p.p.), que fica fora das conclusões principais.
 
 ## Técnica 2: probing das representações do aluno (acesso interno)
 
@@ -134,11 +153,16 @@ Alunos (sem treino, original e sem filtro; vLLM com decodificação gulosa, dete
 1. **Degrau e tipo de consulta por camada.** O saco de palavras do enunciado já decodifica o degrau (99,7%) e o tipo de consulta (98,6%). Portanto, o interessante é **em que camada** a informação fica linearmente disponível e se a destilação muda isso. Controle: rótulos permutados.
 2. **H1 interna:** sonda da resposta correta nas consultas causais. Comparamos o acerto nas questões convergentes e divergentes. Se a sonda acerta as convergentes e erra as divergentes, a representação codifica a associação e não o efeito causal.
 
-Resultados: *pendentes do pod*.
+Resultados (`runs/stage4/probing_report.md`; extração no transformers, sem o vLLM, logo sem o problema do cache):
+
+- **Degrau:** a sonda passa de 93% a partir da camada 7 nos três alunos (controle com rótulos permutados: 29–37%). Tipo de consulta: 95% ou mais a partir da camada 7 (94,9% no aluno sem treino).
+- **Mas o saco de palavras do enunciado já chega a 99,7% (degrau) e 98,6% (consulta):** a informação está no texto, e a sonda não prova raciocínio.
+- **Resposta causal:** a sonda fica entre 48% e 62% em todas as camadas, perto do chute. Não há sinal linear de que a representação codifique a associação no lugar do efeito causal (H1 interna inconclusiva).
+- Nas camadas 31–33 do aluno CLadder original, ativações acima do limite do float16 viravam ±inf na extração antiga; agora são salvas em float32, e os valores antigos são saturados em ±65504 antes do ajuste.
 
 ## Anotação manual (≥ 100 erros) — tarefa do grupo
 
-Arquivo: `runs/stage4/annotation-sample.jsonl` (100 casos: 50 do professor e 50 do aluno sem filtro, sem laços; ordem SHA-256 com a semente `stage4-annotation-v1`). Cada caso traz o enunciado, o raciocínio de referência do CLadder, o raciocínio do modelo, a sugestão automática (`suggested_category`, `suggested_evidence`) e a marcação `defective_verbalization`.
+Arquivo: `runs/stage4/annotation-sample.jsonl` (100 casos: 50 do professor e 50 do aluno sem filtro, sem laços; ordem SHA-256 com a semente `stage4-annotation-v1`). Os 50 casos do aluno foram sorteados da avaliação antiga, anterior à correção do cache; continuam sendo erros reais daquela execução, mas a distribuição dos erros do aluno corrigido está na tabela acima. Cada caso traz o enunciado, o raciocínio de referência do CLadder, o raciocínio do modelo, a sugestão automática (`suggested_category`, `suggested_evidence`) e a marcação `defective_verbalization`.
 
 **Página de anotação:** https://cladder-anotacao.vercel.app. A página mostra o enunciado, o raciocínio do modelo, a referência do CLadder e a sugestão automática, e grava cada anotação num banco compartilhado (Vercel Blob). Não há exportação: o que uma pessoa salva aparece para as outras em até um minuto, e a régua de 100 casos no topo mostra o que você revisou, o que só outra pessoa revisou e onde os revisores divergem.
 
@@ -163,5 +187,6 @@ A sugestão automática é só um ponto de partida; as análises devem ser do gr
 ## Custos
 
 - Professor nas perturbações: US$ 2,87 estimados (teto de US$ 4); reteste: US$ 1,05 estimados (teto de US$ 1,50).
-- Pod RTX 4090 para alunos e probing: cerca de 1,5 h (≈ US$ 1,40).
+- Pods dos alunos e do probing (RTX 4090 e RTX 3090): US$ 1,48 e US$ 0,72.
+- Reavaliação sem o cache de prefixo (RTX 3090 Ti, cerca de 1h55): US$ 0,52.
 - Teto total autorizado para a etapa 4: US$ 10.

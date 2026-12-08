@@ -1,6 +1,8 @@
 # Estado do projeto
 
-Atualizado em 07/12/2026.
+Atualizado em 08/12/2026.
+
+**Atenção:** os números do aluno nos itens de 29/11, 02/12 e 07/12 vêm de avaliações distorcidas pelo cache de prefixo do vLLM. Os números válidos estão no item "Correção do vLLM e reavaliação da etapa 3" e em [destilacao-etapa3.md](destilacao-etapa3.md).
 
 - **Etapa 1 concluída:** 4.779 questões de treino, 180 de validação e 900 de teste, com grupos história–grafo disjuntos. Estatísticas e hashes publicados. Falta preencher os integrantes e finalizar a apresentação do checkpoint de uma página.
 - **Etapa 2 concluída (avaliação automática):** avaliação dos 900 itens de teste em 25/11/2026 (`runs/test-v2`, 3.600 avaliações, US$ 10,58). Com CausalCoT: GLM-5.3 85,6% e DeepSeek-V4-Pro 84,4%, sem diferença significativa (McNemar, p = 0,47). Resultados, comparação com o artigo e escolha do professor em [checkpoint2.md](checkpoint2.md), [checkpoint2.pdf](checkpoint2.pdf) e [slides](checkpoint2-slides.pdf). Faltam as análises manuais (amostra de 100 erros e passos intermediários). O piloto de validação usou GPT-5.4 e DeepSeek-V4-Pro (36 questões); o GLM-5.3 teve piloto próprio (`runs/glm-pilot`, US$ 0,31). A tentativa interrompida (`runs/test`, US$ 1,67) foi preservada.
