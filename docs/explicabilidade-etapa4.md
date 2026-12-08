@@ -65,6 +65,22 @@ Ao revisar os erros de "decisão" do professor, encontramos questões ETT em que
 
 A anotação manual achou mais três questões com gabarito errado (seção "Resultados da anotação"). Os modelos grandes calculam o ETT corretamente e respondem ao texto literal. Para o artigo: reportar o acerto oficial (com os 18) e, à parte, o efeito do defeito. Os 18 itens ficam fora da análise de H1.
 
+## Grafo × resposta por degrau
+
+Matriz G×A quebrada por degrau (300 questões por degrau, CausalCoT). Cada célula é condicional: das questões com grafo certo, quantas terminam com resposta errada; das com grafo errado, quantas terminam com resposta certa (atalho). A última coluna conta as questões sem grafo avaliável em cada degrau.
+
+| Modelo | Grafo certo → resposta errada: degrau 1 | degrau 2 | degrau 3 | Grafo errado → resposta certa: degrau 1 | degrau 2 | degrau 3 | Sem grafo (1/2/3) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Professor | 7/263 (3%) | 37/260 (14%) | 70/231 (30%) | — | — | 0/5 (0%) | 37/40/64 |
+| GLM-5.3 | 8/229 (3%) | 9/206 (4%) | 42/168 (25%) | — | — | 3/3 (100%) | 71/94/129 |
+| Aluno sem treino | 29/79 (37%) | 37/101 (37%) | 38/100 (38%) | 83/137 (61%) | 90/120 (75%) | 46/80 (58%) | 84/79/120 |
+| Aluno sem filtro | 23/222 (10%) | 50/211 (24%) | 68/184 (37%) | 24/25 (96%) | 14/19 (74%) | 10/12 (83%) | 53/70/104 |
+| Aluno filtro R | 33/243 (14%) | 59/243 (24%) | 73/207 (35%) | 10/11 (91%) | 6/7 (86%) | 2/6 (33%) | 46/50/87 |
+| Aluno filtro G+R | 40/231 (17%) | 60/249 (24%) | 79/218 (36%) | 10/11 (91%) | 3/4 (75%) | 3/5 (60%) | 58/47/77 |
+
+- **Grafo certo → resposta errada cresce com o degrau** em todos os modelos treinados: no professor, 3% → 14% → 30%; no aluno sem filtro, 10% → 24% → 37%. No degrau 3 (contrafactuais), acertar o grafo garante menos: o erro migra para o estimando e a decisão. No aluno sem treino, a taxa é alta e plana (~37%) em todos os degraus.
+- **Grafo errado → resposta certa** quase não existe nos modelos grandes (0 casos no professor nos degraus 1 e 2; 5 casos no degrau 3, todos errados). Nos alunos destilados, os casos são poucos (11–25 por degrau) e a maioria acerta mesmo assim; com respostas sim/não, parte disso é sorte. No aluno sem treino, é o padrão mais comum (137, 120 e 80 questões), o que confirma o atalho: ele acerta sem montar o grafo certo.
+
 ## H1: associação no lugar de intervenção
 
 Os modelos causais completos do CLadder trazem, para cada questão, o efeito causal e o contraste associacional P(Y=1|X=1) − P(Y=1|X=0). Nas questões **divergentes** (sinais opostos), quem usa a associação erra; nas **convergentes**, acerta de qualquer jeito. Consultas ATE, ETT, NDE e NIE, sem os 18 enunciados defeituosos; Fisher no agregado e Cochran–Mantel–Haenszel estratificado por tipo de consulta × gabarito (controla o viés de "Yes"/"No" dos alunos).
