@@ -202,6 +202,14 @@ def cmh_test(tables):
     return {"chi2": chi2, "p": math.erfc(math.sqrt(chi2 / 2)), "odds_ratio_mh": num / den if den else None}
 
 
+def use_student_evals(directory):
+    """Aponta os alunos de RUNS para outro diretório de avaliações; variantes ausentes ficam fora da análise."""
+    base = Path(directory)
+    for label, (path, provider) in list(RUNS.items()):
+        if path.startswith("runs/stage3/eval-"):
+            RUNS[label] = ((base / f"eval-{label}").as_posix(), provider)
+
+
 def load_run(root, label, references, aliases):
     directory, provider = RUNS[label]
     path = root / directory / "results.jsonl"
@@ -715,7 +723,11 @@ def main():
     parser.add_argument("--plan-only", action="store_true")
     parser.add_argument("--retest", action="store_true", help="professor nas questões originais da permutação (reteste)")
     parser.add_argument("--paired", action="store_true", help="alunos: originais e perturbadas na mesma execução")
+    parser.add_argument("--student-evals", type=Path,
+                        help="analyze: diretório com eval-<variante> dos alunos (ex.: runs/stage3-v2, reavaliação sem cache de prefixo)")
     args = parser.parse_args()
+    if args.student_evals:
+        use_student_evals(args.student_evals)
     if args.command == "perturb":
         print(json.dumps(build_perturbations(ROOT, args.out), indent=1))
     elif args.command == "teacher":
