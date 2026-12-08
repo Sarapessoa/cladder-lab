@@ -173,19 +173,50 @@ textarea { width: 100%; min-height: 92px; resize: vertical; padding: 8px 10px; b
   .queue { max-height: calc(100vh - var(--head-h, 120px)); overflow-y: auto; position: sticky; top: var(--head-h, 120px); }
   .sheet { grid-column: 2; border-left: 0; border-top: 1px solid var(--rule); }
 }
+.fold > summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; margin-bottom: 10px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "+"; font: 400 16px/1 var(--mono); color: var(--muted); }
+.fold[open] > summary::after { content: "−"; }
+@media (min-width: 761px) { .m-only { display: none !important; } }
 @media (max-width: 760px) {
-  .bar { padding: 0 16px; gap: 12px; }
-  .mark span, .legend { display: none; }
-  .ruler { padding: 8px 16px 10px; gap: 1px; }
-  .tick:nth-child(10n) { margin-right: 0; }
-  .ruler { gap: 1px; }
-  .who > span:nth-child(2), .who b { display: none; }
-  .desk { grid-template-columns: minmax(0, 1fr); }
-  .queue { position: static; max-height: 300px; border-right: 0; border-bottom: 1px solid var(--rule); }
-  .sheet { grid-column: 1; }
-  .read { padding: 22px 16px 32px; }
-  .sheet { padding: 22px 16px 40px; }
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .bar { height: 52px; padding: 0 16px; gap: 10px; }
+  .mark span, .legend, .ruler, .who > span:nth-child(2), .who b, .who .link { display: none; }
+  .mark { font-size: 15px; }
+  .mpos { font-size: 13px; color: var(--head); }
+  #mqueue { height: 32px; margin-left: auto; }
+  .who { margin-left: 0; }
+  .mtabs { position: sticky; top: var(--head-h, 52px); z-index: 4; display: grid; grid-template-columns: 1fr 1fr; padding: 8px 16px;
+    background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .mtabs button { height: 36px; border: 1px solid var(--rule); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .mtabs button:first-child { border-radius: 4px 0 0 4px; } .mtabs button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+  .mtabs button[aria-pressed="true"] { background: var(--blue-wash); color: var(--blue); border-color: var(--blue-line); }
+  .desk { display: block; height: auto; }
+  .desk > * { overflow: visible; }
+  .desk[data-view="read"] .sheet, .desk[data-view="annotate"] .read { display: none; }
+  .queue { display: none; }
+  body.queue-open { overflow: hidden; }
+  body.queue-open .queue { display: block; position: fixed; inset: 0; z-index: 20; max-height: none; overflow-y: auto; background: var(--paper); border: 0; }
+  .qhead { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 2; background: var(--paper); }
+  .qhead b { font: 400 18px/1.2 var(--serif); color: var(--head); }
+  .qhead span { color: var(--muted); font-size: 12px; }
+  .qhead .btn { margin-left: auto; height: 32px; }
+  .filters { position: static; }
+  .seg button { height: 36px; font-size: 13px; }
+  select { height: 40px; font-size: 14px; }
+  .items button { padding: 14px 16px; font-size: 14px; }
+  .read { padding: 20px 16px 24px; }
+  .sheet { padding: 20px 16px 24px; border: 0; }
+  .screen pre { max-height: none; font-size: 12.5px; padding: 12px; }
+  .opt { padding: 12px 12px 12px 11px; min-height: 52px; }
+  .opt input { width: 18px; height: 18px; margin-top: 1px; }
+  .opt b { font-size: 14px; }
+  .opt .kbd, .actions .btn.primary { display: none; }
   .steps > div { grid-template-columns: 1fr; } .steps dt { border-right: 0; padding-bottom: 0; }
+  .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+  .mbar .btn { height: 48px; padding: 0; font-size: 15px; }
+  .mbar .btn.arrow { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -206,6 +237,7 @@ textarea { width: 100%; min-height: 92px; resize: vertical; padding: 8px 10px; b
 <header id="top">
   <div class="bar">
     <div class="mark">CLadder <span>· anotação de erros, etapa 4</span></div>
+    <span class="mpos m-only" id="mpos"></span><button class="btn m-only" id="mqueue" type="button">Casos</button>
     <div class="who"><span class="sync off" id="sync">conectando</span><span>·</span><b id="me">—</b><button class="link" id="logout" type="button">trocar</button></div>
   </div>
   <div class="ruler" id="ruler" aria-label="Os 100 casos"></div>
@@ -213,9 +245,11 @@ textarea { width: 100%; min-height: 92px; resize: vertical; padding: 8px 10px; b
     <span><i class="split"></i>revisores divergem</span><span><i class="draft"></i>seu rascunho</span><span><i></i>ninguém ainda</span>
     <span id="totals"></span></div>
 </header>
+<div class="mtabs m-only" role="group" aria-label="Modo"><button type="button" data-view="read" aria-pressed="true">Ler o caso</button><button type="button" data-view="annotate" aria-pressed="false">Anotar</button></div>
 
-<div class="desk">
+<div class="desk" id="desk" data-view="read">
   <nav class="queue" aria-label="Fila de casos">
+    <div class="qhead m-only"><b>Casos</b><span id="mtotals"></span><button class="btn" id="mclose" type="button">Fechar</button></div>
     <div class="filters">
       <div class="seg" role="group" aria-label="Modelo">
         <button type="button" data-model="" aria-pressed="true">Todos</button><button type="button" data-model="teacher" aria-pressed="false">Professor</button><button type="button" data-model="unfiltered" aria-pressed="false">Aluno</button>
@@ -232,6 +266,8 @@ textarea { width: 100%; min-height: 92px; resize: vertical; padding: 8px 10px; b
   <main class="read" id="read"><p class="empty">Carregando casos…</p></main>
   <aside class="sheet" id="sheet" aria-label="Sua anotação"></aside>
 </div>
+<div class="mbar m-only"><button class="btn arrow" id="mprev" type="button" aria-label="Caso anterior">‹</button>
+  <button class="btn primary" id="mmain" type="button">Anotar este caso</button><button class="btn arrow" id="mnext" type="button" aria-label="Próximo caso">›</button></div>
 
 <script>
 const STEPS = [
@@ -268,6 +304,17 @@ let session = store.get("session", null);          // {name, code}
 let remote = {};                                   // case_id -> {reviewer_slug: anotação}
 let pending = store.get("pending", {});             // case_id -> anotação ainda não enviada
 const filters = {model: "", status: "", cat: ""};
+const mobile = matchMedia("(max-width: 760px)");
+function setView(v) {
+  $("desk").dataset.view = v;
+  document.querySelectorAll(".mtabs [data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === v));
+  $("mmain").textContent = v === "read" ? "Anotar este caso" : "Revisar e seguir";
+  if (mobile.matches) scrollTo(0, 0);
+}
+function step(delta) {
+  const list = visible(), i = list.findIndex((x) => x.case_id === current.case_id);
+  const n = list[i + delta]; if (n) go(n.case_id);
+}
 
 function setHeadHeight() { document.documentElement.style.setProperty("--head-h", $("top").offsetHeight + "px"); }
 addEventListener("resize", setHeadHeight);
@@ -351,6 +398,8 @@ function render(full = true) {
   const minesDone = cases.filter((c) => mine(c.case_id)?.review_status === "reviewed").length;
   const splits = cases.filter((c) => caseState(c.case_id) === "split").length;
   $("totals").textContent = `${done}/100 com revisão · você ${minesDone} · ${splits} em divergência`;
+  $("mtotals").textContent = `${done}/100 revisados · você ${minesDone}`;
+  if (current) $("mpos").textContent = `Caso ${cases.indexOf(current) + 1}/${cases.length}`;
   $("ruler").innerHTML = cases.map((c, i) => `<button type="button" class="tick ${caseState(c.case_id)} ${current && c.case_id === current.case_id ? "current" : ""}"
     data-id="${esc(c.case_id)}" title="${i + 1} · ${c.model === "teacher" ? "professor" : "aluno"} ${esc(c.question_id)}" aria-label="caso ${i + 1}"></button>`).join("");
   const list = visible();
@@ -387,14 +436,14 @@ function renderCase(c) {
       <p>${esc(c.input.background)}</p><p>${esc(c.input.given_info)}</p><p class="q">${esc(c.input.question)}</p>
       <p class="graph">Grafo correto <code>${esc(c.gold_graph)}</code><br>${Object.entries(c.canonical_mapping || {}).map(([k, v]) => `${esc(k)} = ${esc(v)}`).join(" · ")}</p>
     </section>
-    <section class="block"><p class="eyebrow">Raciocínio do modelo</p>
+    <details class="block fold" ${mobile.matches ? "" : "open"}><summary class="eyebrow">Raciocínio do modelo</summary>
       <div class="screen"><div class="chrome"><span>${c.model === "teacher" ? "deepseek-v4-pro" : "gemma-3-4b · sem filtro"}</span><span>causalcot · 6 passos</span></div>
         <pre>${markdownish(c.model_reasoning)}</pre>
         <div class="foot">Resposta final ${esc(c.model_final || "—")} · grafo ${c.graph_correct ? "correto" : "errado ou não extraído"} · consulta lida ${esc(c.query_prediction ?? "—")}</div></div>
-    </section>
-    <section class="block"><p class="eyebrow">Referência do CLadder</p>
+    </details>
+    <details class="block fold" ${mobile.matches ? "" : "open"}><summary class="eyebrow">Referência do CLadder</summary>
       ${refs.length ? `<dl class="steps">${refs.map((k) => `<div><dt>${REF[k]}</dt><dd>${esc(c.reference_reasoning[k])}</dd></div>`).join("")}</dl>` : '<p class="empty">Sem raciocínio de referência.</p>'}
-    </section>`;
+    </details>`;
   $("read").scrollTop = 0;
 }
 function evidence(c) {
@@ -449,7 +498,7 @@ function collect(status) {
 }
 async function save(status) {
   const entry = collect(status);
-  if (status === "reviewed" && !entry.first_error_step) { $("status").className = "status err"; $("status").textContent = "Escolha a primeira etapa com erro (teclas 1 a 8)."; return; }
+  if (status === "reviewed" && !entry.first_error_step) { $("status").className = "status err"; $("status").textContent = mobile.matches ? "Escolha a primeira etapa com erro." : "Escolha a primeira etapa com erro (teclas 1 a 8)."; $("status").scrollIntoView({block: "center"}); return; }
   dirty = false;
   const ok = await submit(entry);
   if (status === "reviewed") {
@@ -465,7 +514,8 @@ async function save(status) {
 }
 function go(id) {
   const c = byId[id]; if (!c) return;
-  current = c; history.replaceState(null, "", "#" + encodeURIComponent(id)); render(true);
+  current = c; history.replaceState(null, "", "#" + encodeURIComponent(id));
+  document.body.classList.remove("queue-open"); render(true); setView("read");
   document.querySelector(".items [aria-current=true]")?.scrollIntoView({block: "nearest"});
 }
 
@@ -482,12 +532,15 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); save("reviewed"); return; }
   if (e.target.closest("input[type=text], input:not([type]), textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (/^[1-8]$/.test(e.key)) { const r = document.querySelectorAll("input[name=step]")[+e.key - 1]; r.checked = true; dirty = true; r.focus(); }
-  if (e.key === "j" || e.key === "k") {
-    const list = visible(), i = list.findIndex((x) => x.case_id === current.case_id);
-    const n = list[i + (e.key === "j" ? 1 : -1)]; if (n) go(n.case_id);
-  }
+  if (e.key === "j" || e.key === "k") step(e.key === "j" ? 1 : -1);
 });
 $("logout").addEventListener("click", () => showGate(""));
+document.querySelectorAll(".mtabs [data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+$("mmain").addEventListener("click", () => ($("desk").dataset.view === "read" ? setView("annotate") : save("reviewed")));
+$("mprev").addEventListener("click", () => step(-1));
+$("mnext").addEventListener("click", () => step(1));
+$("mqueue").addEventListener("click", () => { document.body.classList.add("queue-open"); document.querySelector(".items [aria-current=true]")?.scrollIntoView({block: "nearest"}); });
+$("mclose").addEventListener("click", () => document.body.classList.remove("queue-open"));
 function showGate(message) {
   $("gate").hidden = false; $("gerr").textContent = message || "";
   $("gname").value = session?.name || ""; $("gcode").value = "";
