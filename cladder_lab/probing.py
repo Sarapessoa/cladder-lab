@@ -57,7 +57,7 @@ def extract(variant, out, batch_size=8, device="cuda"):
                                                   return_dict=True, padding=True).to(device)
             output = model(**batch, output_hidden_states=True, use_cache=False)
             # padding à esquerda: a última posição é o último token do prompt em todas as linhas
-            states = torch.stack(output.hidden_states, dim=1)[:, :, -1, :].float().cpu().numpy().astype(np.float16)
+            states = torch.stack(output.hidden_states, dim=1)[:, :, -1, :].float().cpu().numpy()
             hidden.extend(zip(idx, states))
             lengths.extend(zip(idx, batch["attention_mask"].sum(dim=1).tolist()))
             print(f"{variant}: {min(start + batch_size, len(order))}/{len(order)}", flush=True)
@@ -65,7 +65,7 @@ def extract(variant, out, batch_size=8, device="cuda"):
     np.save(out / "hidden_last.npy", hidden)
     write_json(out / "meta.json", {
         "variant": variant, "adapter": adapter_info(adapter) if adapter else None, "model": config["model"],
-        "revision": config["revision"], "dtype": "bfloat16 (salvo em float16)", "position": "último token do prompt",
+        "revision": config["revision"], "dtype": "bfloat16 (salvo em float32)", "position": "último token do prompt",
         "prompt": COT, "question_ids": [r["question_id"] for r in records], "shape": list(hidden.shape),
         "prompt_tokens": [n for _, n in sorted(lengths)], "hidden_sha256": digest((out / "hidden_last.npy").read_bytes()),
         "torch": torch.__version__, "transformers": transformers.__version__, "extracted_at_utc": now()})
@@ -146,6 +146,10 @@ def fit(root, probe_dir, variants=("base", "original", "unfiltered"), device="cp
         if not path.is_file():
             continue
         hidden = np.load(path).astype(np.float32)
+        # Extrações antigas foram salvas em float16: ativações acima de 65504 viraram ±inf. Satura no limite
+        # do float16 (a direção do canal se mantém) e registra quantos valores foram afetados por camada.
+        saturated = {str(l): int(n) for l, n in enumerate(np.isinf(hidden).sum(axis=(0, 2))) if n}
+        hidden = np.nan_to_num(hidden, nan=0.0, posinf=65504.0, neginf=-65504.0)
         meta = json.loads((path.parent / "meta.json").read_text(encoding="utf-8"))
         require(meta["question_ids"] == [r["question_id"] for r in records], f"IDs divergentes em {path}")
         layers = {}
@@ -162,7 +166,8 @@ def fit(root, probe_dir, variants=("base", "original", "unfiltered"), device="cp
             layers[str(layer)] = row
             print(f"{variant} camada {layer}: degrau {row['rung']:.3f} consulta {row['query_type']:.3f} "
                   f"resposta conv/div {row['answer_causal']['convergent']:.2f}/{row['answer_causal']['divergent']:.2f}", flush=True)
-        report["variants"][variant] = {"layers": layers, "hidden_sha256": meta["hidden_sha256"], "shape": meta["shape"]}
+        report["variants"][variant] = {"layers": layers, "hidden_sha256": meta["hidden_sha256"], "shape": meta["shape"],
+                                       "float16_saturated": saturated}
     write_json(probe_dir / "probing_report.json", report)
     (probe_dir / "probing_report.md").write_text(render(report), encoding="utf-8")
     return report
@@ -176,7 +181,11 @@ def render(rep):
     for name, b in rep["baselines"].items():
         lines.append(f"| {name} | {100 * b['majority']:.1f}% | {100 * b['bag_of_words']:.1f}% |")
     for variant, data in rep["variants"].items():
-        lines += ["", f"## {variant}", "",
+        lines += ["", f"## {variant}", ""]
+        if data.get("float16_saturated"):
+            lines += ["Valores saturados no float16 (±inf → ±65504) por camada: " +
+                      ", ".join(f"{k}: {v}" for k, v in data["float16_saturated"].items()) + ".", ""]
+        lines += [
                   "| Camada | Degrau | Controle | Tipo de consulta | Controle | Resposta causal: convergentes | Divergentes |",
                   "|---:|---:|---:|---:|---:|---:|---:|"]
         for layer, row in data["layers"].items():

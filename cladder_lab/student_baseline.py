@@ -26,6 +26,7 @@ em <output>/merged-model e carregado como um modelo comum, sem o suporte a LoRA 
 
 import argparse
 import json
+import os
 import platform
 import time
 from pathlib import Path
@@ -124,6 +125,15 @@ def generate(tokenizer, model, conversations, max_new_tokens, device):
     return results
 
 
+def vllm_options():
+    """Opções extras do vLLM via CLADDER_VLLM_OPTIONS (JSON), ex.: {"enable_prefix_caching": false}.
+
+    Diagnóstico de 08/12/2026: com o cache de prefixo padrão, o Gemma 3 no vLLM 0.11 muda o estilo das respostas
+    conforme o lote, e o início das gerações deixa de bater com o transformers. Registradas no plan.json."""
+    raw = os.environ.get("CLADDER_VLLM_OPTIONS")
+    return json.loads(raw) if raw else {}
+
+
 def vllm_generator(config, model_path):
     """Gerador com a mesma interface e saída de generate(), usando vLLM com lote contínuo."""
     from transformers import AutoTokenizer, GenerationConfig
@@ -134,7 +144,7 @@ def vllm_generator(config, model_path):
     eos = GenerationConfig.from_pretrained(str(snapshot)).eos_token_id
     stops = set(eos if isinstance(eos, list) else [eos])
     llm = LLM(model=str(model_path), tokenizer=str(snapshot), dtype="bfloat16", seed=config["seed"], max_model_len=8192,
-              gpu_memory_utilization=0.88, limit_mm_per_prompt={"image": 0})
+              gpu_memory_utilization=0.88, limit_mm_per_prompt={"image": 0}, **vllm_options())
 
     def generate_batch(conversations, max_new_tokens):
         prompts = [TokensPrompt(prompt_token_ids=tokenizer.apply_chat_template(c, add_generation_prompt=True, tokenize=True))
@@ -184,6 +194,8 @@ def run(output, batch_size, device, limit, conditions=CONDITIONS, adapter=None, 
             "prompts_sha256": {n: digest((ROOT / "prompts" / f).read_bytes()) for n, f in PROMPT_FILES.items()},
             "test_ids_sha256": digest((ROOT / "data/processed/ids/test.json").read_bytes()),
             "code_sha256": digest(Path(__file__).read_bytes())}
+    if backend == "vllm" and vllm_options():
+        plan["vllm_options"] = vllm_options()
     if questions:
         plan["questions_sha256"] = digest(Path(questions).read_bytes())
     path = output / "plan.json"

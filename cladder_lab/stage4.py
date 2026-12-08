@@ -509,15 +509,39 @@ STUDENT_ADAPTERS = {"base": None, "original": "runs/stage3/train-original/adapte
                     "unfiltered": "runs/stage3/train-unfiltered/adapter"}
 PERTURBED_RUNS = {"teacher": "teacher-perturb", **{v: f"student-{v}-perturb" for v in STUDENT_ADAPTERS}}
 RETEST_RUN = "teacher-retest"
+PAIRED_RUNS = {v: f"student-{v}-paired" for v in STUDENT_ADAPTERS}
+PAIRED_QUESTIONS = "students-paired.jsonl"
 
 
-def run_students(root, out, variants, backend="vllm", device="cuda", batch_size=8):
+def paired_questions(root, out):
+    """Originais e perturbadas no mesmo arquivo, cada original seguida das suas versões, para rodar o aluno numa só execução.
+
+    A comparação com a avaliação da etapa 3 mistura o efeito da perturbação com o da execução (outro pod, outros lotes)."""
+    references = {r["question_id"]: r for r in read_jsonl(root / "data/processed/test.jsonl")}
+    manifest = json.loads((out / "perturbations-manifest.json").read_text(encoding="utf-8"))
+    children = defaultdict(list)
+    for p in read_jsonl(out / "perturbations.jsonl"):
+        children[p["perturbation"]["source_question_id"]].append(p)
+    for e in manifest["story_swap_twins_already_in_test"]:
+        children[e["source_question_id"]].append(references[e["twin_test_question_id"]])
+    rows, seen = [], set()
+    for source in sorted(children):
+        for record in [references[source], *sorted(children[source], key=lambda r: r["question_id"])]:
+            if record["question_id"] not in seen:
+                seen.add(record["question_id"])
+                rows.append(record)
+    write_jsonl(out / PAIRED_QUESTIONS, rows)
+    return len(rows)
+
+
+def run_students(root, out, variants, backend="vllm", device="cuda", batch_size=8, paired=False):
     from . import student_baseline
-    questions = out / "perturbations.jsonl"
-    require(questions.is_file(), "Gerar perturbations.jsonl antes (stage4 perturb)")
+    questions = out / (PAIRED_QUESTIONS if paired else "perturbations.jsonl")
+    require(questions.is_file(), "Gerar o arquivo de questões antes (stage4 perturb / stage4 paired-questions)")
     for v in variants:
         adapter = root / STUDENT_ADAPTERS[v] if STUDENT_ADAPTERS[v] else None
-        student_baseline.run(out / PERTURBED_RUNS[v], batch_size, device, None, (COT,), adapter, backend, questions)
+        run_dir = out / (PAIRED_RUNS[v] if paired else PERTURBED_RUNS[v])
+        student_baseline.run(run_dir, batch_size, device, None, (COT,), adapter, backend, questions)
 
 
 def perturbation_report(root, out):
@@ -538,22 +562,32 @@ def perturbation_report(root, out):
         path = out / directory / "results.jsonl"
         if not path.is_file():
             continue
-        original = load_run(root, label, references, aliases)
+        original = {q: v[1] for q, v in load_run(root, label, references, aliases).items()}
         results = [r for r in read_jsonl(path) if r["condition"] == COT]
         scores = {int(r["question_id"]): score_v3(r, perturbed[int(r["question_id"])], aliases) for r in results}
+        paired_path = out / PAIRED_RUNS.get(label, "-") / "results.jsonl"
         groups = defaultdict(list)
+        if paired_path.is_file():  # originais e perturbadas na mesma execução
+            same = {}
+            for r in read_jsonl(paired_path):
+                qid = int(r["question_id"])
+                if r["condition"] == COT:
+                    same[qid] = score_v3(r, perturbed.get(qid) or references[qid], aliases)
+            for qid in sorted(q for q in same if q in references):
+                groups["reexecução (mesmo enunciado, outra execução)"].append((qid, original[qid], same[qid]))
+            original, scores = same, same
         for source, target, kind, direction in pairs:
-            after = scores.get(target) if target in perturbed else original[target][1]
-            if after is None:
+            after = scores.get(target) if target in perturbed else original.get(target)
+            before = original.get(source)
+            if after is None or before is None:
                 continue
-            before = original[source][1]
             for key in {kind, f"{kind} {direction}".strip()}:
                 groups[key].append((source, before, after))
         retest_path = out / RETEST_RUN / "results.jsonl"
         if label == "teacher" and retest_path.is_file():
             for r in read_jsonl(retest_path):
                 qid = int(r["question_id"])
-                groups["retest (mesmo enunciado)"].append((qid, original[qid][1], score_v3(r, references[qid], aliases)))
+                groups["retest (mesmo enunciado)"].append((qid, original[qid], score_v3(r, references[qid], aliases)))
         report[label] = {}
         for key, items in sorted(groups.items()):
             a = [{"question_id": q, "correct": b["correct"], "story_type": ""} for q, b, _ in items]
@@ -567,7 +601,9 @@ def perturbation_report(root, out):
     lines = ["# Perturbações controladas (CausalCoT)", "",
              "Troca de história: gêmeo oficial do CLadder em outro tipo de história, com o mesmo grafo, os mesmos números e "
              "o mesmo gabarito (só o vocabulário muda). Ordem: as frases de dados do enunciado em outra ordem. Reteste: o mesmo "
-             "enunciado reenviado, que mede a instabilidade da própria API com temperatura 0. Um modelo "
+             "enunciado reenviado, que mede a instabilidade da própria API com temperatura 0. Alunos: originais e perturbadas "
+             "rodadas na mesma execução (vLLM, gulosa); a linha de reexecução compara a avaliação da etapa 3 com essa nova "
+             "execução das mesmas questões. Um modelo "
              "que raciocina sobre o grafo e os números não deveria mudar a resposta. McNemar exato pareado.", "",
              "| Modelo | Perturbação | n | Acerto original | Acerto perturbado | Δ (p.p.) | p | Resposta mudou | Inválidas |",
              "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
@@ -663,7 +699,7 @@ def pull_annotations(out, url, code):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["analyze", "perturb", "teacher", "students", "perturb-report", "annotation-site",
-                                            "merge-annotations", "pull-annotations"])
+                                            "merge-annotations", "pull-annotations", "paired-questions"])
     parser.add_argument("--site-dir", type=Path, default=ROOT / "build/anotacao")
     parser.add_argument("exports", nargs="*", help="JSONL de anotações (merge-annotations)")
     parser.add_argument("--site-url", default="https://cladder-anotacao.vercel.app", help="página publicada (pull-annotations)")
@@ -678,6 +714,7 @@ def main():
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--plan-only", action="store_true")
     parser.add_argument("--retest", action="store_true", help="professor nas questões originais da permutação (reteste)")
+    parser.add_argument("--paired", action="store_true", help="alunos: originais e perturbadas na mesma execução")
     args = parser.parse_args()
     if args.command == "perturb":
         print(json.dumps(build_perturbations(ROOT, args.out), indent=1))
@@ -689,7 +726,9 @@ def main():
         print(json.dumps(run_teacher(ROOT, args.out / run_dir, key, args.budget_usd, args.authorization_note,
                                      args.workers, None, args.plan_only, records=args.out / records), indent=1))
     elif args.command == "students":
-        run_students(ROOT, args.out, tuple(args.variant or sorted(STUDENT_ADAPTERS)), args.backend, args.device)
+        run_students(ROOT, args.out, tuple(args.variant or sorted(STUDENT_ADAPTERS)), args.backend, args.device, paired=args.paired)
+    elif args.command == "paired-questions":
+        print(f"{paired_questions(ROOT, args.out)} questões em {args.out / PAIRED_QUESTIONS}")
     elif args.command == "annotation-site":
         print(f"{annotation_site(ROOT, args.out, args.site_dir)} casos em {args.site_dir}")
     elif args.command == "merge-annotations":

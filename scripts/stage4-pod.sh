@@ -2,7 +2,8 @@
 # Etapa 4 no RunPod (RTX 4090, Ubuntu 22.04, Python 3.11): perturbações nos alunos e probing.
 # Uso, na raiz do clone (branch com runs/stage4/perturbations.jsonl e os adaptadores via Git LFS):
 #   export HF_TOKEN=...   # conta com a licença do Gemma aceita
-#   bash scripts/stage4-pod.sh
+#   bash scripts/stage4-pod.sh          # perturbações e probing
+#   bash scripts/stage4-pod.sh paired   # controle: originais e perturbadas na mesma execução (students-paired.jsonl)
 # Retomável: execuções concluídas são puladas pelos próprios comandos. Não chama APIs pagas.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +31,18 @@ nvidia-smi > runs/stage4/pod-nvidia-smi.txt
 .venv/bin/python -m pip freeze > runs/stage4/pod-pip-freeze.txt 2>/dev/null || uv pip freeze --python .venv/bin/python > runs/stage4/pod-pip-freeze.txt
 uv pip freeze --python .venv-vllm/bin/python > runs/stage4/pod-vllm-freeze.txt
 stamp "SETUP OK"
+
+if [ "${1:-full}" = paired ]; then
+  for v in base unfiltered original; do
+    stamp "PAIRED START $v"
+    .venv-vllm/bin/python -u -m cladder_lab.stage4 students --paired --variant "$v" --backend vllm >> "runs/stage4/students-paired-$v.log" 2>&1
+    rm -rf "runs/stage4/student-$v-paired/merged-model"
+    stamp "PAIRED EXIT $v"
+  done
+  tar czf runs/stage4-paired-results.tgz runs/stage4/student-*-paired runs/stage4/students-paired-*.log runs/stage4/pod-*.txt "$LOG"
+  stamp "ALL DONE (baixar runs/stage4-paired-results.tgz)"
+  exit 0
+fi
 
 for v in base unfiltered original; do
   stamp "PERTURB START $v"
