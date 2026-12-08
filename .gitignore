@@ -24,7 +24,8 @@ data/processed/*
 !data/processed/group_assignments.json
 !data/processed/ids/
 
-# Novas execuções são locais; o piloto consolidado é parte da evidência científica.
+# Novas execuções são locais; o piloto consolidado e o teste final (test-v2)
+# são parte da evidência científica.
 runs/*
 !runs/pilot/
 runs/pilot/**
@@ -34,6 +35,14 @@ runs/pilot/**
 !runs/pilot/**/*.csv
 !runs/pilot/**/*.md
 !runs/pilot/**/*.html
+!runs/test-v2/
+runs/test-v2/**
+!runs/test-v2/**/
+!runs/test-v2/**/*.json
+!runs/test-v2/**/*.jsonl
+!runs/test-v2/**/*.csv
+!runs/test-v2/**/*.md
+!runs/test-v2/**/*.html
 
 # Evidencias da etapa 3; arquivos volumosos usam Git LFS.
 !runs/stage3/
