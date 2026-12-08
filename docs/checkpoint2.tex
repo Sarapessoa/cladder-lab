@@ -32,7 +32,7 @@
 \author{Bruna Leão, Gabriela Ferreira, Sara Pessoa e Thiago Sampaio\\[4pt]
   \small Mestrado em Informática Aplicada --- Universidade de Fortaleza (UNIFOR)\\
   \small Tópicos Avançados em PLN --- 2026.2 --- Profa.~Dra.~Vládia Pinheiro}
-\date{25 de novembro de 2026}
+\date{25 de novembro de 2026 --- atualizado em 29 de novembro de 2026}
 
 \begin{document}
 \maketitle
@@ -41,7 +41,8 @@
 % =====================================================================
 \begin{center}
 \fbox{\parbox{0.94\linewidth}{\small
-\textbf{Resumo.} Avaliamos GLM-5.3 e DeepSeek-V4-Pro nas 900 questões de teste do CLadder, com pergunta direta e com o roteiro CausalCoT. \textbf{Com CausalCoT, os dois acertam cerca de 85\%} (GLM-5.3: 85,6\%; DeepSeek-V4-Pro: 84,4\%), bem acima dos 70,4\% do GPT-4 no artigo original. A diferença entre os dois não é estatisticamente significativa. Nos dois, o acerto cai do degrau~1 (associação) para o degrau~3 (contrafactual), como no artigo. Os modelos quase sempre desenham o grafo causal correto, mas ainda erram a resposta em parte desses casos: o erro está \emph{depois} do grafo. \textbf{Professor escolhido: DeepSeek-V4-Pro.} Pelo critério definido antes do experimento, o empate técnico foi desfeito pelo número de grafos corretos.}}
+\textbf{Resumo.} Avaliamos GLM-5.3 e DeepSeek-V4-Pro nas 900 questões de teste do CLadder, com pergunta direta e com o roteiro CausalCoT. \textbf{Com CausalCoT, os dois acertam cerca de 85\%} (GLM-5.3: 85,6\%; DeepSeek-V4-Pro: 84,4\%), bem acima dos 70,4\% do GPT-4 no artigo original. A diferença entre os dois não é estatisticamente significativa. Nos dois, o acerto cai do degrau~1 (associação) para o degrau~3 (contrafactual), como no artigo. Os modelos quase sempre desenham o grafo causal correto, mas ainda erram a resposta em parte desses casos: o erro está \emph{depois} do grafo. \textbf{Professor escolhido: DeepSeek-V4-Pro.} Pelo critério definido antes do experimento, o empate técnico foi desfeito pelo número de grafos corretos.\\[4pt]
+\textbf{Atualização (29/11/2026).} O aluno, Gemma~3 4B Instruct, acerta 50,2\% com CausalCoT sem treino, praticamente o mesmo que responder sempre ``Yes'' (51,3\%). Depois do ajuste com as explicações originais do CLadder, chega a 57,4\%, um ganho significativo ($p = 0{,}003$), mas ainda longe dos modelos grandes (seção~\ref{sec:aluno}).}}
 \end{center}
 
 % =====================================================================
@@ -271,6 +272,39 @@ Os números acima \emph{não} são diretamente comparáveis aos do artigo, por t
 \item \textbf{Custo:} avaliação final US\$~10,58 (3.600 avaliações); piloto do GLM-5.3 US\$~0,31; tentativa interrompida US\$~1,67. Total: \textbf{US\$~12,56}.
 \item \textbf{Limite do determinismo:} mesmo com a aleatoriedade desligada, os serviços não garantem respostas idênticas em todas as execuções.
 \end{itemize}
+
+% =====================================================================
+\section{Atualização: primeiros resultados do aluno (29/11/2026)}
+\label{sec:aluno}
+% =====================================================================
+
+Depois do checkpoint, treinamos o aluno, o \textbf{Gemma~3 4B Instruct}, com QLoRA nas explicações originais do CLadder (variante \texttt{original}, 4.779 questões de treino). As explicações do professor ainda não foram geradas, então este é o ponto de partida da etapa~3, não a destilação. O aluno sem treino e o treinado foram avaliados nas mesmas 900 questões de teste, com os mesmos prompts e a mesma regra de correção da seção~2. Os dois rodaram na mesma máquina (RTX~4090 alugada), com vLLM e decodificação gulosa.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Modelo} & \textbf{Direta} & \textbf{CausalCoT} \\
+\midrule
+Sempre responder ``Yes''                     & 51,3 & 51,3 \\
+Gemma 3 4B sem treino                        & 49,4 & 50,2 \\
+Gemma 3 4B treinado (variante \texttt{original}) & 50,2 & \textbf{57,4} \\
+DeepSeek-V4-Pro (professor, seção~3)         & 55,3 & 84,4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{O que os resultados mostram:}
+\begin{enumerate}
+\item \textbf{Sem treino, o aluno não supera o chute.} Nas duas formas de perguntar, ele fica abaixo de responder sempre ``Yes''.
+\item \textbf{O treino ajuda só com CausalCoT.} O acerto sobe 7,2\pp{} (50,2\% $\rightarrow$ 57,4\%), uma diferença significativa (McNemar exato, $p = 0{,}003$). Na pergunta direta, a diferença não é significativa (49,4\% $\rightarrow$ 50,2\%; $p = 0{,}83$).
+\item \textbf{O aluno aprendeu a estrutura do raciocínio.} Depois do treino, ele desenha o grafo correto em 522 das 900 questões (sem treino: 61) e identifica o tipo de pergunta em 467 (sem treino: 91). Mesmo assim, o acerto final continua longe dos $\sim$85\% dos modelos grandes.
+\item \textbf{Repetições contam como erro.} Em 85 questões (9\%), o aluno treinado repete passos (``Step90, Step91\ldots'') até o limite de 4.096 \emph{tokens} e não chega à resposta. Pela regra da seção~2, essas questões contam como erro.
+\end{enumerate}
+
+\textbf{Custo e máquina.} O treino completo levou 48 minutos e as duas avaliações, 45 minutos, numa RTX~4090 alugada no RunPod (US\$~0,89/h): US\$~0,85 de treino e US\$~1,41 de avaliação. O treino precisou de 9,9~GB de memória, mais do que os 6~GB da GPU local da equipe.
+
+\textbf{Próximos passos do aluno:} gerar as explicações do professor, treinar e avaliar as três variantes (sem filtro, só resposta correta, resposta e grafo corretos) e rodar a menor versão do Gemma~3 sem treino como referência de modelo fraco, como pediu a professora.
 
 % =====================================================================
 \section*{Referências}

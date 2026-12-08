@@ -43,3 +43,15 @@ runs/test-v2/**
 !runs/test-v2/**/*.csv
 !runs/test-v2/**/*.md
 !runs/test-v2/**/*.html
+
+# Evidencias da etapa 3; arquivos volumosos usam Git LFS.
+!runs/stage3/
+
+# Evidências da etapa 4; estados ocultos (.npy) e modelos incorporados ficam fora do Git.
+!runs/stage4/
+runs/stage4/**/merged-model/
+runs/stage4/**/*.npy
+runs/stage4/**/run.lock
+
+# Site de anotação gerado por stage4 annotation-site
+build/

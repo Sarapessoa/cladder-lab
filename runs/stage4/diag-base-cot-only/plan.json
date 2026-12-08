@@ -1,0 +1,32 @@
+{
+  "adapter": null,
+  "backend": "vllm",
+  "batch_size": 300,
+  "code_sha256": "f4e3e30a87f102ef211b2ac212966d205b0f7580ca551e5f9ebc9db5fdc365ed",
+  "decoding": "greedy",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "machine": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "max_new_tokens": {
+    "direct": 32,
+    "final": 32,
+    "reasoning": 4096
+  },
+  "model": "google/gemma-3-4b-it",
+  "padding_side": "left",
+  "parameters": 4300079472,
+  "phase": "student_base_test",
+  "prompts_sha256": {
+    "direct": "3b47abd5712a2bb0925562be578d9d9ad25306776ac4402e3f38cf42bb94ace5",
+    "final": "c0c74d037bad16137427f08ec04551eafb48a0ab357061cb5cea0730544d9bde",
+    "reasoning": "81076d8ae17554cfad3b8fef8a8863aa909372a1c5dc54c4a3018b2efc207f8a"
+  },
+  "provider": "student_base",
+  "python": "3.11.10",
+  "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "started_at_utc": "2026-12-08T18:00:10.684391+00:00",
+  "test_ids_sha256": "9912746d87e2fbb980d2c63a2f67d9314cdff3135c6dda757b0592be6bdd7df2",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.57.3",
+  "vllm": "0.11.0"
+}

@@ -1,0 +1,351 @@
+{
+  "kinds": {
+    "order_permutation": 294,
+    "story_swap": 518
+  },
+  "order_by_rung": {
+    "1": 102,
+    "2": 94,
+    "3": 98
+  },
+  "records": 812,
+  "retest": {
+    "records": 294,
+    "sha256": "20dfe1b8125d402546839fcff2284f9e422249c1e7f0fb99fc183b18acd2f1d1"
+  },
+  "sha256": "abff544bff73cf253f1af896923bc7c5ae93c95dbef991e860c9d41fdd465354",
+  "story_swap_directions": {
+    "anticommonsense->commonsense": 300,
+    "commonsense->anticommonsense": 300
+  },
+  "story_swap_twins_already_in_test": [
+    {
+      "source_question_id": 289,
+      "twin_test_question_id": 10681
+    },
+    {
+      "source_question_id": 318,
+      "twin_test_question_id": 10710
+    },
+    {
+      "source_question_id": 321,
+      "twin_test_question_id": 10713
+    },
+    {
+      "source_question_id": 323,
+      "twin_test_question_id": 10715
+    },
+    {
+      "source_question_id": 336,
+      "twin_test_question_id": 10728
+    },
+    {
+      "source_question_id": 342,
+      "twin_test_question_id": 10734
+    },
+    {
+      "source_question_id": 364,
+      "twin_test_question_id": 10756
+    },
+    {
+      "source_question_id": 396,
+      "twin_test_question_id": 10788
+    },
+    {
+      "source_question_id": 447,
+      "twin_test_question_id": 10839
+    },
+    {
+      "source_question_id": 527,
+      "twin_test_question_id": 10919
+    },
+    {
+      "source_question_id": 1027,
+      "twin_test_question_id": 11414
+    },
+    {
+      "source_question_id": 2828,
+      "twin_test_question_id": 13220
+    },
+    {
+      "source_question_id": 2890,
+      "twin_test_question_id": 13289
+    },
+    {
+      "source_question_id": 3117,
+      "twin_test_question_id": 13509
+    },
+    {
+      "source_question_id": 3344,
+      "twin_test_question_id": 13736
+    },
+    {
+      "source_question_id": 5120,
+      "twin_test_question_id": 15512
+    },
+    {
+      "source_question_id": 5131,
+      "twin_test_question_id": 15523
+    },
+    {
+      "source_question_id": 5143,
+      "twin_test_question_id": 15535
+    },
+    {
+      "source_question_id": 5151,
+      "twin_test_question_id": 15543
+    },
+    {
+      "source_question_id": 5278,
+      "twin_test_question_id": 15670
+    },
+    {
+      "source_question_id": 5953,
+      "twin_test_question_id": 16345
+    },
+    {
+      "source_question_id": 7425,
+      "twin_test_question_id": 17817
+    },
+    {
+      "source_question_id": 7435,
+      "twin_test_question_id": 17827
+    },
+    {
+      "source_question_id": 7503,
+      "twin_test_question_id": 17895
+    },
+    {
+      "source_question_id": 7599,
+      "twin_test_question_id": 17991
+    },
+    {
+      "source_question_id": 7813,
+      "twin_test_question_id": 18205
+    },
+    {
+      "source_question_id": 8157,
+      "twin_test_question_id": 18549
+    },
+    {
+      "source_question_id": 8630,
+      "twin_test_question_id": 19022
+    },
+    {
+      "source_question_id": 8717,
+      "twin_test_question_id": 19109
+    },
+    {
+      "source_question_id": 8750,
+      "twin_test_question_id": 19142
+    },
+    {
+      "source_question_id": 9572,
+      "twin_test_question_id": 19964
+    },
+    {
+      "source_question_id": 9588,
+      "twin_test_question_id": 19980
+    },
+    {
+      "source_question_id": 9672,
+      "twin_test_question_id": 20064
+    },
+    {
+      "source_question_id": 9922,
+      "twin_test_question_id": 20314
+    },
+    {
+      "source_question_id": 9957,
+      "twin_test_question_id": 20349
+    },
+    {
+      "source_question_id": 10136,
+      "twin_test_question_id": 20528
+    },
+    {
+      "source_question_id": 10147,
+      "twin_test_question_id": 20539
+    },
+    {
+      "source_question_id": 10681,
+      "twin_test_question_id": 289
+    },
+    {
+      "source_question_id": 10710,
+      "twin_test_question_id": 318
+    },
+    {
+      "source_question_id": 10713,
+      "twin_test_question_id": 321
+    },
+    {
+      "source_question_id": 10715,
+      "twin_test_question_id": 323
+    },
+    {
+      "source_question_id": 10728,
+      "twin_test_question_id": 336
+    },
+    {
+      "source_question_id": 10734,
+      "twin_test_question_id": 342
+    },
+    {
+      "source_question_id": 10756,
+      "twin_test_question_id": 364
+    },
+    {
+      "source_question_id": 10788,
+      "twin_test_question_id": 396
+    },
+    {
+      "source_question_id": 10839,
+      "twin_test_question_id": 447
+    },
+    {
+      "source_question_id": 10919,
+      "twin_test_question_id": 527
+    },
+    {
+      "source_question_id": 11414,
+      "twin_test_question_id": 1027
+    },
+    {
+      "source_question_id": 13072,
+      "twin_test_question_id": 7503
+    },
+    {
+      "source_question_id": 13220,
+      "twin_test_question_id": 2828
+    },
+    {
+      "source_question_id": 13289,
+      "twin_test_question_id": 2890
+    },
+    {
+      "source_question_id": 13509,
+      "twin_test_question_id": 3117
+    },
+    {
+      "source_question_id": 13736,
+      "twin_test_question_id": 3344
+    },
+    {
+      "source_question_id": 15512,
+      "twin_test_question_id": 5120
+    },
+    {
+      "source_question_id": 15523,
+      "twin_test_question_id": 5131
+    },
+    {
+      "source_question_id": 15535,
+      "twin_test_question_id": 5143
+    },
+    {
+      "source_question_id": 15543,
+      "twin_test_question_id": 5151
+    },
+    {
+      "source_question_id": 15670,
+      "twin_test_question_id": 5278
+    },
+    {
+      "source_question_id": 16289,
+      "twin_test_question_id": 1027
+    },
+    {
+      "source_question_id": 16345,
+      "twin_test_question_id": 5953
+    },
+    {
+      "source_question_id": 17817,
+      "twin_test_question_id": 7425
+    },
+    {
+      "source_question_id": 17827,
+      "twin_test_question_id": 7435
+    },
+    {
+      "source_question_id": 17829,
+      "twin_test_question_id": 2647
+    },
+    {
+      "source_question_id": 17895,
+      "twin_test_question_id": 7503
+    },
+    {
+      "source_question_id": 17991,
+      "twin_test_question_id": 7599
+    },
+    {
+      "source_question_id": 18066,
+      "twin_test_question_id": 2890
+    },
+    {
+      "source_question_id": 18191,
+      "twin_test_question_id": 2988
+    },
+    {
+      "source_question_id": 18205,
+      "twin_test_question_id": 7813
+    },
+    {
+      "source_question_id": 18329,
+      "twin_test_question_id": 3140
+    },
+    {
+      "source_question_id": 18549,
+      "twin_test_question_id": 8157
+    },
+    {
+      "source_question_id": 19022,
+      "twin_test_question_id": 8630
+    },
+    {
+      "source_question_id": 19064,
+      "twin_test_question_id": 3927
+    },
+    {
+      "source_question_id": 19109,
+      "twin_test_question_id": 8717
+    },
+    {
+      "source_question_id": 19142,
+      "twin_test_question_id": 8750
+    },
+    {
+      "source_question_id": 19737,
+      "twin_test_question_id": 4624
+    },
+    {
+      "source_question_id": 19964,
+      "twin_test_question_id": 9572
+    },
+    {
+      "source_question_id": 19980,
+      "twin_test_question_id": 9588
+    },
+    {
+      "source_question_id": 20064,
+      "twin_test_question_id": 9672
+    },
+    {
+      "source_question_id": 20314,
+      "twin_test_question_id": 9922
+    },
+    {
+      "source_question_id": 20349,
+      "twin_test_question_id": 9957
+    },
+    {
+      "source_question_id": 20528,
+      "twin_test_question_id": 10136
+    },
+    {
+      "source_question_id": 20539,
+      "twin_test_question_id": 10147
+    }
+  ]
+}

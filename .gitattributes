@@ -1,2 +1,5 @@
 # Preserve exact bytes: experiment manifests contain SHA-256 of these files.
 * -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+runs/stage3/**/*.safetensors filter=lfs diff=lfs merge=lfs -text
+runs/stage3/**/tokenizer.json filter=lfs diff=lfs merge=lfs -text
+runs/stage3/teacher/calls.jsonl filter=lfs diff=lfs merge=lfs -text

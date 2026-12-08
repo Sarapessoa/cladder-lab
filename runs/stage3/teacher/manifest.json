@@ -1,0 +1,29 @@
+{
+  "dataset_manifest_sha256": "6f5d2f27529fea3fd6e95cb282818b5877b609ee7fea92e537b3451c7ba87adc",
+  "estimated_cost_usd": "17.153292",
+  "evaluations_completed": 4779,
+  "model": {
+    "compatibility_source": "https://api-docs.deepseek.com/api/create-chat-completion/",
+    "endpoint": "chat_completions",
+    "model": "deepseek-v4-pro",
+    "model_version_documented": "DeepSeek-V4-Pro-0813",
+    "provider": "deepseek",
+    "reasoning_effort": "none",
+    "response_model_ids": [
+      "deepseek-v4-pro",
+      "deepseek-v4-pro-0813"
+    ],
+    "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "temperature": 0,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "phase": "teacher_train",
+  "plan_sha256": "251e29a070e0c1430c81bb81c2b51ce9a9dcd50ec56f19b08cbc805c2422433c",
+  "prompt_sha256": {
+    "causal_cot_final.txt": "c0c74d037bad16137427f08ec04551eafb48a0ab357061cb5cea0730544d9bde",
+    "causal_cot_original.txt": "81076d8ae17554cfad3b8fef8a8863aa909372a1c5dc54c4a3018b2efc207f8a"
+  },
+  "results_sha256": "6994aab444f762d94211a4de1374b5e71c843fc8bfa3a35e1d8c7fc07bca1fab"
+}

@@ -2,13 +2,52 @@
 
 Registro das orientações recebidas e das decisões para as etapas 3 e 4. Estado atual das entregas: [estado-do-projeto.md](estado-do-projeto.md).
 
+## Curva de tamanho do treino (orientação da professora, Checkpoint 3, 02/12/2026)
+
+**Orientação:** treinamos com todas as ~4.700 questões de uma vez. Antes de concluir algo sobre as variantes, treinar o mesmo aluno com **menos questões** (500, 1.500 e 2.500) e ver se as respostas inválidas (laços de repetição até 4.096 tokens) **crescem com a quantidade de dados**. A outra equipe destilou um Llama de 1B com só 500 exemplos e o aluno dela não entrou em laço. Se o Gemma com 500 também quase não travar e piorar com 1.500, 2.500 e 4.700, temos um comportamento coerente entre duas famílias de modelos pequenos, que vale investigar na literatura de destilação. Variar o tamanho do aluno dentro da família Gemma também ajuda, se der tempo.
+
+**Como vamos aplicar:**
+
+- **Subconjuntos aninhados** (500 ⊂ 1.500 ⊂ 2.500 ⊂ completo), estratificados por degrau × tipo de história, semente 42 (`train_student.nested_question_order`). A mesma ordem vale para todas as variantes; a seleção é feita depois de excluir questões acima do `max_length`. Os IDs ficam em `plan.json` (`selected_examples`, `subsample`).
+- **Protocolo inalterado:** mesmos hiperparâmetros (1 época, acumulação 16, LR constante), mesma imagem do RunPod (RTX 4090), vLLM e decodificação gulosa. Menos questões também significam menos atualizações (500 questões → 62 atualizações); isso precisa ser declarado.
+- **Prioridade 1:** variante sem filtro (a melhor). **Prioridade 2:** CLadder original, como controle sem professor. As variantes filtradas ficam por último (a resposta e grafo corretos tem só 3.533 questões).
+- **Comandos** (em `runs/stage3`, depois do `distill` completo, que já preparou `data/`):
+
+  ```bash
+  python -m cladder_lab.stage3 distill --work-dir runs/stage3 --variant unfiltered --train-size 500
+  python -m cladder_lab.stage3 eval --work-dir runs/stage3 --variant unfiltered --train-size 500 --backend vllm
+  # repetir com 1500 e 2500; depois:
+  python -m cladder_lab.stage3 report --work-dir runs/stage3 --run teacher=runs/test-v2:deepseek
+  ```
+
+  Saídas em `train-unfiltered-n500/` e `eval-unfiltered-n500/`. O relatório ganha a seção "Curva de tamanho do treino" (questões, acerto geral, inválidas, cortadas no limite, acerto nas válidas, grafos certos, horas) e McNemar de cada tamanho contra o aluno sem treino e contra a variante completa.
+
+**Resultado corrigido (08/12/2026, variante sem filtro, CausalCoT, 900 questões, vLLM sem cache de prefixo):** os modelos foram treinados em 07/12/2026 (2 pods RTX 4090, US$ 2,09) e reavaliados em `runs/stage3-v2`, depois de descobrirmos que o cache de prefixo do vLLM distorcia as respostas do Gemma 3 (ver [destilacao-etapa3.md](destilacao-etapa3.md)).
+
+| Questões de treino | Atualizações | Acerto | Inválidas | Grafos certos |
+|---:|---:|---:|---:|---:|
+| 0 (sem treino) | — | 63,6% | 5 | 280 |
+| 500 | 63 | 67,8% | 5 | 542 |
+| 1.500 | 188 | 69,3% | 11 | 743 |
+| 2.500 | 313 | 74,1% | 10 | 761 |
+| 4.774 | 597 | 76,6% | 4 | 617 |
+
+- **A hipótese não se confirma no Gemma, e por outro motivo:** os laços não crescem com os dados, porque quase não existem (4 a 11 por tamanho). Os 129–146 laços da avaliação anterior eram efeito do cache de prefixo.
+- O acerto cresce com os dados e já supera o aluno sem treino com 500 questões (+4,2 p.p., p = 0,026). De 2.500 para 4.774 o ganho não é significativo (+2,4 p.p., p = 0,19).
+- Com 1.500 e 2.500 questões, o aluno acerta mais grafos (743 e 761) do que com o conjunto completo (617), mas acerta menos respostas.
+- Artefatos em `runs/stage3/train-unfiltered-n*/` (adaptadores) e `runs/stage3-v2/eval-unfiltered-n*/` (avaliação corrigida). A avaliação anterior, distorcida, fica em `runs/stage3/eval-unfiltered-n*/`.
+
+**Também pedido:** a matriz G×A completa (G✓R✓, G✓R✗, G✗R✓, G✗R✗ e grafo não extraível) para o aluno sem treino, o melhor aluno (sem filtro) e o professor DeepSeek. O relatório já mostra as cinco células; a linha do professor depende de `runs/test-v2`.
+
+**Fica para depois do trabalho:** logit lens nas camadas do aluno destilado, para ver onde ele perde o grafo (artigo que a professora vai enviar); possível artigo com a outra equipe (Gemma × Llama).
+
 ## Modelo fraco de referência (orientação da professora, 25/11/2026)
 
 **Orientação:** rodar o aluno na versão **menor**, com **o mesmo prompt**, como referência de modelo fraco.
 
 **Como vamos aplicar:**
 
-- **Modelo:** a menor versão da família do aluno (Gemma 3), sem nenhum treino. Candidatos: `google/gemma-3-270m-it` ou `google/gemma-3-1b-it`. *A confirmar com a equipe e, se preciso, com a professora; registrar aqui a versão escolhida, a revisão e o número de parâmetros.*
+- **Modelo (decidido em 08/12/2026):** o próprio aluno, Gemma 3 4B Instruct (`google/gemma-3-4b-it`, revisão `093f9f38`), **sem nenhum treino**. Já avaliado nas 900 questões (`runs/stage3/eval-base`): 49,4% na pergunta direta e 50,2% com CausalCoT, abaixo de sempre responder "Yes" (51,3%). Não serão rodadas as versões de 270M ou 1B.
 - **Prompts:** exatamente os mesmos da etapa 2, sem nenhuma adaptação: pergunta direta ([direct.txt](../prompts/direct.txt)) e CausalCoT original de seis passos ([causal_cot_original.txt](../prompts/causal_cot_original.txt)), seguido da resposta final ([causal_cot_final.txt](../prompts/causal_cot_final.txt)).
 - **Questões:** as mesmas 900 do teste.
 - **Pontuação:** a mesma regra. Só vale "Yes" ou "No" exato; respostas fora do formato, cortadas ou recusadas contam como erro. Grafo e tipo de pergunta avaliados com o mesmo parser congelado.

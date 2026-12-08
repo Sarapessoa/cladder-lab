@@ -1,0 +1,226 @@
+{
+  "evaluations_completed": 1800,
+  "evaluations_planned": 1800,
+  "gpu_seconds_amortized": 698.1,
+  "groups": {
+    "student_original/causal_cot_original_six_steps": {
+      "accuracy": 0.5744444444444444,
+      "by_query_type": {
+        "ate": {
+          "accuracy": 0.6832579185520362,
+          "correct": 151,
+          "n": 221
+        },
+        "backadj": {
+          "accuracy": 0.543859649122807,
+          "correct": 31,
+          "n": 57
+        },
+        "collider_bias": {
+          "accuracy": 0.4090909090909091,
+          "correct": 9,
+          "n": 22
+        },
+        "correlation": {
+          "accuracy": 0.539568345323741,
+          "correct": 75,
+          "n": 139
+        },
+        "det-counterfactual": {
+          "accuracy": 0.5478260869565217,
+          "correct": 63,
+          "n": 115
+        },
+        "ett": {
+          "accuracy": 0.6597938144329897,
+          "correct": 64,
+          "n": 97
+        },
+        "exp_away": {
+          "accuracy": 0.7857142857142857,
+          "correct": 11,
+          "n": 14
+        },
+        "marginal": {
+          "accuracy": 0.46938775510204084,
+          "correct": 69,
+          "n": 147
+        },
+        "nde": {
+          "accuracy": 0.48148148148148145,
+          "correct": 13,
+          "n": 27
+        },
+        "nie": {
+          "accuracy": 0.5081967213114754,
+          "correct": 31,
+          "n": 61
+        }
+      },
+      "by_rung": {
+        "1": {
+          "accuracy": 0.5166666666666667,
+          "correct": 155,
+          "n": 300
+        },
+        "2": {
+          "accuracy": 0.6366666666666667,
+          "correct": 191,
+          "n": 300
+        },
+        "3": {
+          "accuracy": 0.57,
+          "correct": 171,
+          "n": 300
+        }
+      },
+      "by_story_type": {
+        "anticommonsense": {
+          "accuracy": 0.6566666666666666,
+          "correct": 197,
+          "n": 300
+        },
+        "commonsense": {
+          "accuracy": 0.6433333333333333,
+          "correct": 193,
+          "n": 300
+        },
+        "nonsense": {
+          "accuracy": 0.42333333333333334,
+          "correct": 127,
+          "n": 300
+        }
+      },
+      "correct": 517,
+      "evaluated": 900,
+      "finish_length": 85,
+      "graph_answer": {
+        "graph_correct_answer_correct": 350,
+        "graph_correct_answer_incorrect": 172,
+        "graph_incorrect_answer_correct": 36,
+        "graph_incorrect_answer_incorrect": 26,
+        "graph_unscorable_answer_correct": 131,
+        "graph_unscorable_answer_incorrect": 185
+      },
+      "graph_correct_count": 522,
+      "graph_coverage": 0.6488888888888888,
+      "graph_scored": 584,
+      "graph_status": {
+        "incomplete_reasoning": 85,
+        "missing_edges": 5,
+        "missing_step_1": 121,
+        "scored": 584,
+        "unresolved_nodes_or_format": 105
+      },
+      "incomplete_responses": 85,
+      "invalid_answers": 85,
+      "mean_edge_f1": 0.9761863992172217,
+      "mean_node_f1": 0.9974559686888457,
+      "mean_shd_reversal_cost_1": 0.1660958904109589,
+      "pending": 0,
+      "planned": 900,
+      "query_macro_f1_10_classes": 0.4871585370016092,
+      "query_parse_coverage": 0.6577777777777778
+    },
+    "student_original/direct": {
+      "accuracy": 0.5022222222222222,
+      "by_query_type": {
+        "ate": {
+          "accuracy": 0.5475113122171946,
+          "correct": 121,
+          "n": 221
+        },
+        "backadj": {
+          "accuracy": 0.45614035087719296,
+          "correct": 26,
+          "n": 57
+        },
+        "collider_bias": {
+          "accuracy": 0.36363636363636365,
+          "correct": 8,
+          "n": 22
+        },
+        "correlation": {
+          "accuracy": 0.5035971223021583,
+          "correct": 70,
+          "n": 139
+        },
+        "det-counterfactual": {
+          "accuracy": 0.4,
+          "correct": 46,
+          "n": 115
+        },
+        "ett": {
+          "accuracy": 0.5567010309278351,
+          "correct": 54,
+          "n": 97
+        },
+        "exp_away": {
+          "accuracy": 0.6428571428571429,
+          "correct": 9,
+          "n": 14
+        },
+        "marginal": {
+          "accuracy": 0.4897959183673469,
+          "correct": 72,
+          "n": 147
+        },
+        "nde": {
+          "accuracy": 0.6296296296296297,
+          "correct": 17,
+          "n": 27
+        },
+        "nie": {
+          "accuracy": 0.47540983606557374,
+          "correct": 29,
+          "n": 61
+        }
+      },
+      "by_rung": {
+        "1": {
+          "accuracy": 0.5033333333333333,
+          "correct": 151,
+          "n": 300
+        },
+        "2": {
+          "accuracy": 0.5166666666666667,
+          "correct": 155,
+          "n": 300
+        },
+        "3": {
+          "accuracy": 0.4866666666666667,
+          "correct": 146,
+          "n": 300
+        }
+      },
+      "by_story_type": {
+        "anticommonsense": {
+          "accuracy": 0.5166666666666667,
+          "correct": 155,
+          "n": 300
+        },
+        "commonsense": {
+          "accuracy": 0.5533333333333333,
+          "correct": 166,
+          "n": 300
+        },
+        "nonsense": {
+          "accuracy": 0.43666666666666665,
+          "correct": 131,
+          "n": 300
+        }
+      },
+      "correct": 452,
+      "evaluated": 900,
+      "incomplete_responses": 11,
+      "invalid_answers": 15,
+      "pending": 0,
+      "planned": 900
+    }
+  },
+  "no_model_baselines": {
+    "always_no": 0.4866666666666667,
+    "always_yes": 0.5133333333333333,
+    "random_expected": 0.5
+  }
+}

@@ -1,0 +1,225 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 63.27it/s]
+INFO 12-07 17:03:06 [__init__.py:216] Automatically detected platform cuda.
+INFO 12-07 17:03:08 [utils.py:233] non-default args: {'tokenizer': '/workspace/cladder-lab/.cache/huggingface/models--google--gemma-3-4b-it/snapshots/093f9f388b31de276ce2de164bdc2081324b9767', 'dtype': 'bfloat16', 'seed': 42, 'max_model_len': 8192, 'gpu_memory_utilization': 0.88, 'disable_log_stats': True, 'limit_mm_per_prompt': {'image': 0}, 'model': 'runs/stage3/eval-unfiltered-n500/merged-model'}
+INFO 12-07 17:03:14 [model.py:547] Resolved architecture: Gemma3ForConditionalGeneration
+`torch_dtype` is deprecated! Use `dtype` instead!
+INFO 12-07 17:03:14 [model.py:1510] Using max model len 8192
+INFO 12-07 17:03:14 [scheduler.py:205] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 12-07 17:03:16 [registry.py:117] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+WARNING 12-07 17:03:16 [__init__.py:3036] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized
+INFO 12-07 17:03:18 [__init__.py:216] Automatically detected platform cuda.
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:19 [core.py:644] Waiting for init message from front-end.
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:19 [core.py:77] Initializing a V1 LLM engine (v0.11.0) with config: model='runs/stage3/eval-unfiltered-n500/merged-model', speculative_config=None, tokenizer='/workspace/cladder-lab/.cache/huggingface/models--google--gemma-3-4b-it/snapshots/093f9f388b31de276ce2de164bdc2081324b9767', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=42, served_model_name=runs/stage3/eval-unfiltered-n500/merged-model, enable_prefix_caching=True, chunked_prefill_enabled=True, pooler_config=None, compilation_config={"level":3,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output","vllm.mamba_mixer2","vllm.mamba_mixer","vllm.short_conv","vllm.linear_attention","vllm.plamo2_mamba_mixer","vllm.gdn_attention","vllm.sparse_attn_indexer"],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"cudagraph_mode":[2,1],"use_cudagraph":true,"cudagraph_num_of_warmups":1,"cudagraph_capture_sizes":[512,504,496,488,480,472,464,456,448,440,432,424,416,408,400,392,384,376,368,360,352,344,336,328,320,312,304,296,288,280,272,264,256,248,240,232,224,216,208,200,192,184,176,168,160,152,144,136,128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"use_inductor_graph_partition":false,"pass_config":{},"max_capture_size":512,"local_cache_dir":null}
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:20 [registry.py:117] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:21 [parallel_state.py:1208] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[1;36m(EngineCore_DP0 pid=1235)[0;0m WARNING 12-07 17:03:21 [topk_topp_sampler.py:66] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:21 [gpu_model_runner.py:2602] Starting to load model runs/stage3/eval-unfiltered-n500/merged-model...
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:21 [gpu_model_runner.py:2634] Loading model from scratch...
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:21 [layer.py:444] MultiHeadAttention attn_backend: _Backend.XFORMERS, use_upstream_fa: False
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:22 [cuda.py:366] Using Flash Attention backend on V1 engine.
+[1;36m(EngineCore_DP0 pid=1235)[0;0m Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+[1;36m(EngineCore_DP0 pid=1235)[0;0m Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:00<00:00,  2.17it/s]
+[1;36m(EngineCore_DP0 pid=1235)[0;0m Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:00<00:00,  2.24it/s]
+[1;36m(EngineCore_DP0 pid=1235)[0;0m Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:00<00:00,  2.23it/s]
+[1;36m(EngineCore_DP0 pid=1235)[0;0m 
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:23 [default_loader.py:267] Loading weights took 0.97 seconds
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:23 [gpu_model_runner.py:2653] Model loading took 8.5834 GiB and 1.117083 seconds
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:26 [backends.py:548] Using cache directory: /root/.cache/vllm/torch_compile_cache/e3e54dce81/rank_0_0/backbone for vLLM's torch.compile
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:26 [backends.py:559] Dynamo bytecode transform time: 3.36 s
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:29 [backends.py:197] Cache the graph for dynamic shape for later use
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:43 [backends.py:218] Compiling a graph for dynamic shape takes 16.06 s
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:03:59 [monitor.py:34] torch.compile takes 19.43 s in total
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:04:00 [gpu_worker.py:298] Available KV cache memory: 9.65 GiB
+[1;36m(EngineCore_DP0 pid=1235)[0;0m WARNING 12-07 17:04:00 [kv_cache_utils.py:982] Add 1 padding layers, may waste at most 3.45% KV cache memory
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:04:00 [kv_cache_utils.py:1087] GPU KV cache size: 72,256 tokens
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:04:00 [kv_cache_utils.py:1091] Maximum concurrency for 8,192 tokens per request: 8.81x
+[1;36m(EngineCore_DP0 pid=1235)[0;0m Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/67 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   4%|▍         | 3/67 [00:00<00:02, 29.04it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   9%|▉         | 6/67 [00:00<00:02, 29.44it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  15%|█▍        | 10/67 [00:00<00:01, 29.78it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  21%|██        | 14/67 [00:00<00:01, 30.05it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  27%|██▋       | 18/67 [00:00<00:01, 30.69it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  33%|███▎      | 22/67 [00:00<00:01, 31.70it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 26/67 [00:00<00:01, 32.37it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  45%|████▍     | 30/67 [00:00<00:01, 32.75it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  51%|█████     | 34/67 [00:01<00:00, 34.37it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  58%|█████▊    | 39/67 [00:01<00:00, 36.23it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  66%|██████▌   | 44/67 [00:01<00:00, 38.20it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  73%|███████▎  | 49/67 [00:01<00:00, 39.27it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  81%|████████  | 54/67 [00:01<00:00, 41.14it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  88%|████████▊ | 59/67 [00:01<00:00, 42.59it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  96%|█████████▌| 64/67 [00:01<00:00, 43.82it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 67/67 [00:01<00:00, 36.78it/s]
+[1;36m(EngineCore_DP0 pid=1235)[0;0m Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):  11%|█▏        | 4/35 [00:00<00:00, 32.79it/s]Capturing CUDA graphs (decode, FULL):  23%|██▎       | 8/35 [00:00<00:00, 35.82it/s]Capturing CUDA graphs (decode, FULL):  37%|███▋      | 13/35 [00:00<00:00, 39.07it/s]Capturing CUDA graphs (decode, FULL):  51%|█████▏    | 18/35 [00:00<00:00, 41.64it/s]Capturing CUDA graphs (decode, FULL):  66%|██████▌   | 23/35 [00:00<00:00, 44.21it/s]Capturing CUDA graphs (decode, FULL):  83%|████████▎ | 29/35 [00:00<00:00, 46.59it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:00<00:00, 49.35it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:00<00:00, 44.81it/s]
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:04:03 [gpu_model_runner.py:3480] Graph capturing finished in 3 secs, took 0.66 GiB
+[1;36m(EngineCore_DP0 pid=1235)[0;0m INFO 12-07 17:04:03 [core.py:210] init engine (profile, create kv cache, warmup model) took 40.43 seconds
+INFO 12-07 17:04:05 [llm.py:306] Supported_tasks: ['generate']
+300/1800 direct; 0.0 s/questão; restante ~0 min
+600/1800 direct; 0.0 s/questão; restante ~0 min
+900/1800 direct; 0.0 s/questão; restante ~0 min
+1200/1800 causal_cot_original_six_steps; 0.1 s/questão; restante ~1 min
+1500/1800 causal_cot_original_six_steps; 0.2 s/questão; restante ~1 min
+1800/1800 causal_cot_original_six_steps; 0.3 s/questão; restante ~0 min
+[rank0]:[W1207 17:11:38.698045582 ProcessGroupNCCL.cpp:1538] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+{
+  "phase": "stage3_distillation_evaluation",
+  "generated_at_utc": "2026-12-07T17:11:39.505258+00:00",
+  "groups": {
+    "unfiltered-n500/direct": {
+      "planned": 900,
+      "evaluated": 900,
+      "pending": 0,
+      "correct": 457,
+      "accuracy": 0.5077777777777778,
+      "invalid_answers": 8,
+      "incomplete_responses": 8,
+      "by_rung": {
+        "1": {
+          "n": 300,
+          "correct": 138,
+          "accuracy": 0.46
+        },
+        "2": {
+          "n": 300,
+          "correct": 161,
+          "accuracy": 0.5366666666666666
+        },
+        "3": {
+          "n": 300,
+          "correct": 158,
+          "accuracy": 0.5266666666666666
+        }
+      },
+      "by_story_type": {
+        "anticommonsense": {
+          "n": 300,
+          "correct": 155,
+          "accuracy": 0.5166666666666667
+        },
+        "commonsense": {
+          "n": 300,
+          "correct": 146,
+          "accuracy": 0.4866666666666667
+        },
+        "nonsense": {
+          "n": 300,
+          "correct": 156,
+          "accuracy": 0.52
+        }
+      },
+      "by_query_type": {
+        "ate": {
+          "n": 221,
+          "correct": 118,
+          "accuracy": 0.5339366515837104
+        },
+        "backadj": {
+          "n": 57,
+          "correct": 29,
+          "accuracy": 0.5087719298245614
+        },
+        "collider_bias": {
+          "n": 22,
+          "correct": 14,
+          "accuracy": 0.6363636363636364
+        },
+        "correlation": {
+          "n": 139,
+          "correct": 65,
+          "accuracy": 0.4676258992805755
+        },
+        "det-counterfactual": {
+          "n": 115,
+          "correct": 66,
+          "accuracy": 0.5739130434782609
+        },
+        "ett": {
+          "n": 97,
+          "correct": 45,
+          "accuracy": 0.4639175257731959
+        },
+        "exp_away": {
+          "n": 14,
+          "correct": 5,
+          "accuracy": 0.35714285714285715
+        },
+        "marginal": {
+          "n": 147,
+          "correct": 68,
+          "accuracy": 0.46258503401360546
+        },
+        "nde": {
+          "n": 27,
+          "correct": 13,
+          "accuracy": 0.48148148148148145
+        },
+        "nie": {
+          "n": 61,
+          "correct": 34,
+          "accuracy": 0.5573770491803278
+        }
+      },
+      "by_graph_type": {
+        "IV": {
+          "n": 44,
+          "correct": 23,
+          "accuracy": 0.5227272727272727
+        },
+        "arrowhead": {
+          "n": 106,
+          "correct": 59,
+          "accuracy": 0.5566037735849056
+        },
+        "chain": {
+          "n": 96,
+          "correct": 44,
+          "accuracy": 0.4583333333333333
+        },
+        "collision": {
+          "n": 54,
+          "correct": 26,
+          "accuracy": 0.48148148148148145
+        },
+        "confounding": {
+          "n": 132,
+          "correct": 62,
+          "accuracy": 0.4696969696969697
+        },
+        "diamond": {
+          "n": 103,
+          "correct": 59,
+          "accuracy": 0.5728155339805825
+        },
+        "diamondcut": {
+          "n": 129,
+          "correct": 66,
+          "accuracy": 0.5116279069767442
+        },
+        "fork": {
+          "n": 41,
+          "correct": 27,
+          "accuracy": 0.6585365853658537
+        },
+        "frontdoor": {
+          "n": 69,
+          "correct": 38,
+          "accuracy": 0.5507246376811594
+        },
+        "mediation": {
+          "n": 126,
+          "correct": 53,
+          "accuracy": 0.42063492063492064
+        }
+      }
+    },
+    "unfiltered-n500/causal_cot_original_six_steps": {
+      "planned": 900,
+      "evaluated": 900,
+      "pending": 0,
+      "correct": 439,
+      "accuracy": 0.48777777777777775,
+      "invalid_answers": 129,
+      "incomplete_responses": 129,
+      "by_rung": {
+        "1": {
+          "n": 300,
+          "correct": 135,
+          "accuracy": 0.45
+        },
+        "2": {
+          "n": 300,
+          "correct": 162,
+          "accuracy": 0.54
+        },
+        "3": {
+    
