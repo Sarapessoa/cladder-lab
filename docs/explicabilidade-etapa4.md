@@ -9,7 +9,7 @@ Atualizado em 08/12/2026. Código em `cladder_lab/stage4.py` (análises e pertur
 | Requisito | Como | Estado |
 |---|---|---|
 | Onde erra: etapa do CausalCoT de cada erro, com a matriz G×A | Pré-classificação determinística de todos os erros (professor, GLM e alunos) | Feito |
-| Amostra anotada manualmente com ≥ 100 erros | `runs/stage4/annotation-sample.jsonl`: 50 do professor e 50 do aluno sem filtro, revisados pelo grupo (40 por duas pessoas) | Feito |
+| Amostra anotada manualmente com ≥ 100 erros | `runs/stage4/annotation-sample.jsonl`: 50 do professor e 50 do aluno sem filtro, revisados pelo grupo (90 por mais de uma pessoa) | Feito |
 | ≥ 2 técnicas, ≥ 1 com acesso interno ao aluno | Perturbações contrafactuais de entrada (professor e alunos) e probing das camadas do aluno | Feito |
 | ≥ 2 hipóteses | H1 (associação × intervenção), H2 (vocabulário de senso comum) e H3 (aritmética) | Feito |
 | Comparar professor e aluno | Distribuição dos erros por etapa e sobreposição das questões erradas | Feito |
@@ -210,12 +210,12 @@ Para cada caso, preencher:
 
 A sugestão automática é só um ponto de partida; as análises devem ser do grupo (regra de integridade da especificação). Depois da revisão, medir a concordância entre a sugestão e a anotação e reportar a distribuição anotada.
 
-## Resultados da anotação (08/12/2026)
+## Resultados da anotação (08/12/2026, atualizados em 09/12)
 
-`python -m cladder_lab.stage4 pull-annotations --out runs/stage4-v2` reúne as 100 revisões; resumo em `runs/stage4-v2/annotation-summary.json`.
+`python -m cladder_lab.stage4 pull-annotations --out runs/stage4-v2` reúne as 100 revisões principais; as revisões adicionais cobrem 90 casos (115 comparações, etapa coincidente em 99, 86%). Como os rascunhos de Thiago contam (ver abaixo), o arquivo final sai de `python -m cladder_lab.stage4 merge-annotations runs/stage4-v2/annotations-remote.jsonl runs/stage4-v2/annotations-promoted.jsonl --out runs/stage4-v2`; rodar só o `pull-annotations` os descarta. Resumo em `runs/stage4-v2/annotation-summary.json`.
 
 - **Professor (50):** Thiago revisou os 50 e Gabriela 40 deles. Nos 40 com duas revisões, a primeira etapa com erro coincide em 33 (82,5%) e as hipóteses em 38 (95%); os 7 desacordos ficam em `conflicts`, e prevalece a revisão mais antiga.
-- **Aluno sem filtro (50, avaliação corrigida):** revisados por Sara, com uma revisão por caso. Na primeira amostra do aluno (avaliação distorcida), Thiago tinha marcado 23 erros de grafo; dessas 50 questões, só 15 continuam erradas depois da correção.
+- **Aluno sem filtro (50, avaliação corrigida):** Sara revisou os 50, Thiago também os 50 e Bruna 25 deles. Thiago salvou as dele como rascunho na página; por decisão do grupo (09/12/2026) elas contam como revisões e estão em `runs/stage4-v2/annotations-promoted.jsonl`. Nos 75 pares, a primeira etapa com erro coincide em 66 (88%: Thiago 45 de 50, Bruna 21 de 25) e as hipóteses em 70 (93%); prevalece a revisão de Sara, a mais antiga. Em três dos quatro desacordos de etapa (questões 17895, 2695 e 13052), Bruna marca formalização com H1: no passo 3 o modelo testa independência entre os hospitalizados, P(B | H, R) = P(B | H), em vez do efeito causal, e a hospitalização é um colisor. Na primeira amostra do aluno (avaliação distorcida), Thiago tinha marcado 23 erros de grafo; dessas 50 questões, só 15 continuam erradas depois da correção.
 
 **Primeira etapa com erro, segundo o grupo:**
 
