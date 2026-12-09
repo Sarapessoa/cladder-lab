@@ -3,7 +3,7 @@
     python -m cladder_lab.stage4 analyze --out runs/stage4
 
 Usa os resultados brutos do professor e do GLM (runs/test-v2) e dos alunos (runs/stage3/eval-*), rescorados com
-evaluation.score_v3, e os modelos causais completos do CLadder (cladder-v1-meta-models.json), que trazem, para cada
+graph_reread.score_v4 (v3 + releitura v4), e os modelos causais completos do CLadder (cladder-v1-meta-models.json), que trazem, para cada
 questão, o valor causal (ATE, ETT, NDE, NIE) e o contraste associacional P(Y=1|X=1) - P(Y=1|X=0).
 
 1. Onde erra: cada erro com CausalCoT recebe a primeira etapa em que o erro aparece, por regras determinísticas
@@ -31,7 +31,7 @@ import random
 from .arithmetic_audit import numeric_value
 from .dataset import (QUERY_RUNGS, digest, input_hash, read_jsonl, require, stratified_sample, validate_graph, write_json,
                       write_jsonl)
-from .evaluation import score_v3
+from .graph_reread import score_v4
 from .experiment import ROOT
 from .metrics import extract_steps
 
@@ -218,7 +218,7 @@ def load_run(root, label, references, aliases):
         return None
     results = [r for r in read_jsonl(path) if r["condition"] == COT and (provider is None or r["provider"] == provider)]
     require(len(results) == len(references), f"{label}: esperadas {len(references)} respostas CausalCoT")
-    return {int(r["question_id"]): (r, score_v3(r, references[int(r["question_id"])], aliases)) for r in results}
+    return {int(r["question_id"]): (r, score_v4(r, references[int(r["question_id"])], aliases)) for r in results}
 
 
 def h1_table(run, references, models):
@@ -576,7 +576,7 @@ def perturbation_report(root, out):
             continue
         original = {q: v[1] for q, v in load_run(root, label, references, aliases).items()}
         results = [r for r in read_jsonl(path) if r["condition"] == COT]
-        scores = {int(r["question_id"]): score_v3(r, perturbed[int(r["question_id"])], aliases) for r in results}
+        scores = {int(r["question_id"]): score_v4(r, perturbed[int(r["question_id"])], aliases) for r in results}
         paired_path = out / PAIRED_RUNS.get(label, "-") / "results.jsonl"
         groups = defaultdict(list)
         if paired_path.is_file():  # originais e perturbadas na mesma execução
@@ -584,7 +584,7 @@ def perturbation_report(root, out):
             for r in read_jsonl(paired_path):
                 qid = int(r["question_id"])
                 if r["condition"] == COT:
-                    same[qid] = score_v3(r, perturbed.get(qid) or references[qid], aliases)
+                    same[qid] = score_v4(r, perturbed.get(qid) or references[qid], aliases)
             for qid in sorted(q for q in same if q in references):
                 groups["reexecução (mesmo enunciado, outra execução)"].append((qid, original[qid], same[qid]))
             original, scores = same, same
@@ -599,7 +599,7 @@ def perturbation_report(root, out):
         if label == "teacher" and retest_path.is_file():
             for r in read_jsonl(retest_path):
                 qid = int(r["question_id"])
-                groups["retest (mesmo enunciado)"].append((qid, original[qid], score_v3(r, references[qid], aliases)))
+                groups["retest (mesmo enunciado)"].append((qid, original[qid], score_v4(r, references[qid], aliases)))
         report[label] = {}
         for key, items in sorted(groups.items()):
             a = [{"question_id": q, "correct": b["correct"], "story_type": ""} for q, b, _ in items]

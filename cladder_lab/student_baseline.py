@@ -3,7 +3,7 @@
 Mesmo protocolo dos modelos grandes: pergunta direta (32 tokens); CausalCoT original (4.096 tokens)
 seguido, se o raciocínio terminar, da segunda mensagem pedindo só "Yes"/"No" (32 tokens).
 Decodificação gulosa. Resposta que bate no limite conta como incompleta (erro), como na etapa 2.
-A correção usa evaluation.score_v3 e metrics.summarize_scores sem alterações.
+A correção usa graph_reread.score_v4 (v3 + releitura v4 dos grafos ilegíveis) e metrics.summarize_scores.
 
     python -m cladder_lab.student_baseline run --output runs/student-base-4b
     python -m cladder_lab.student_baseline report --output runs/student-base-4b
@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 from .dataset import digest, read_jsonl, require, write_json, write_jsonl
-from .evaluation import score_v3
+from .graph_reread import score_v4
 from .experiment import ROOT, CONDITIONS, PROMPT_FILES, append_event, initial_messages, load_templates, now
 from .metrics import summarize_scores
 
@@ -253,7 +253,7 @@ def report(output):
     provider = providers.pop()
     references = {r["question_id"]: r for r in read_jsonl(ROOT / "data/processed/test.jsonl")}
     aliases = json.loads((ROOT / "config/node-aliases-v3.json").read_text(encoding="utf-8"))
-    scores = [score_v3(r, references[r["question_id"]], aliases) for r in results]
+    scores = [score_v4(r, references[r["question_id"]], aliases) for r in results]
     groups = {}
     for condition in CONDITIONS:
         selected = [s for s in scores if s["condition"] == condition]

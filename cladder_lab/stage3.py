@@ -47,7 +47,8 @@ from pathlib import Path
 from . import distillation, student_baseline, train_student
 from .checkpoint2 import CONDITIONS as COND_LABELS, cell, pct
 from .dataset import digest, json_bytes, model_input, read_jsonl, require, verify_outputs, write_json, write_jsonl
-from .evaluation import checked_results, load_authorization, output_limits, read_json, score_v3
+from .evaluation import checked_results, load_authorization, output_limits, read_json
+from .graph_reread import score_v4
 from .execution import CallLedger
 from .experiment import CONDITIONS, ROOT, append_event, initial_messages, ledger_state, load_templates, now, read_key
 from .glm_pilot import authorize as authorize_run
@@ -266,7 +267,7 @@ def report(root, work_dir, run_specs=None):
         results = read_jsonl(rdir / "results.jsonl")
         results = [r for r in results if r["provider"] == provider_filter] if provider_filter else results
         require(provider_filter or len({r["provider"] for r in results}) == 1, f"Múltiplos providers em {rdir}; especificar :provider")
-        scores = [score_v3(r, references[r["question_id"]], aliases) for r in results]
+        scores = [score_v4(r, references[r["question_id"]], aliases) for r in results]
         if not provider_filter:
             write_jsonl(rdir / "scores.jsonl", scores)
             eval_seconds[label] = round(sum(r.get("seconds_amortized", 0.0) for r in results), 1)

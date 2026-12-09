@@ -7,16 +7,16 @@ Pré-classificação determinística dos erros com CausalCoT nas 900 questões d
 | Etapa | Professor (DeepSeek-V4-Pro) | GLM-5.3 | Aluno sem treino | Aluno (CLadder original) | Aluno (prof. sem filtro) | Aluno (prof. resp. certa) | Aluno (prof. resp.+grafo) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Laço ou corte no limite de tokens | 0 | 44 | 5 | 1 | 3 | 4 | 2 |
-| Formato: grafo não extraível | 21 | 27 | 101 | 14 | 59 | 36 | 42 |
-| Passo 1: grafo | 5 | 0 | 118 | 14 | 8 | 6 | 4 |
-| Passo 2: tipo de consulta | 43 | 17 | 70 | 39 | 44 | 53 | 61 |
-| Valor certo, resposta errada (decisão) | 20 | 2 | 1 | 45 | 18 | 17 | 23 |
-| Valor com sinal invertido | 9 | 2 | 0 | 15 | 3 | 11 | 8 |
-| Valor = associação (H1) | 3 | 0 | 0 | 5 | 5 | 2 | 3 |
-| Passo 6: aritmética (H3) | 0 | 0 | 0 | 97 | 0 | 2 | 1 |
-| Passos 3–5: formalização, dados ou estimando | 10 | 19 | 14 | 9 | 23 | 46 | 39 |
-| Pós-grafo, valor não extraível | 2 | 0 | 0 | 0 | 8 | 0 | 2 |
-| Pós-grafo, consulta sem valor numérico | 27 | 19 | 19 | 24 | 40 | 34 | 42 |
+| Formato: grafo não extraível | 1 | 1 | 32 | 0 | 1 | 2 | 1 |
+| Passo 1: grafo | 5 | 0 | 153 | 14 | 11 | 7 | 8 |
+| Passo 2: tipo de consulta | 48 | 19 | 98 | 40 | 51 | 63 | 71 |
+| Valor certo, resposta errada (decisão) | 21 | 3 | 1 | 46 | 19 | 22 | 30 |
+| Valor com sinal invertido | 10 | 4 | 0 | 17 | 13 | 15 | 11 |
+| Valor = associação (H1) | 3 | 1 | 0 | 5 | 5 | 2 | 3 |
+| Passo 6: aritmética (H3) | 0 | 0 | 0 | 103 | 0 | 2 | 1 |
+| Passos 3–5: formalização, dados ou estimando | 14 | 32 | 14 | 10 | 43 | 53 | 50 |
+| Pós-grafo, valor não extraível | 2 | 0 | 0 | 0 | 8 | 2 | 4 |
+| Pós-grafo, consulta sem valor numérico | 36 | 26 | 25 | 27 | 57 | 39 | 46 |
 | **Total de erros** | **140** | **130** | **328** | **263** | **211** | **211** | **227** |
 
 ## Enunciados ETT defeituosos no CLadder
@@ -53,13 +53,13 @@ Erros com grafo e tipo de consulta corretos em consultas numéricas. Marcação 
 
 | Modelo | Erros pós-grafo numéricos | Com erro aritmético literal | Valor final correto |
 |---|---:|---:|---:|
-| Professor (DeepSeek-V4-Pro) | 42 | 0 | 20 |
-| GLM-5.3 | 23 | 0 | 2 |
+| Professor (DeepSeek-V4-Pro) | 48 | 0 | 21 |
+| GLM-5.3 | 40 | 0 | 3 |
 | Aluno sem treino | 15 | 0 | 1 |
-| Aluno (CLadder original) | 171 | 154 | 45 |
-| Aluno (prof. sem filtro) | 49 | 0 | 18 |
-| Aluno (prof. resp. certa) | 78 | 2 | 17 |
-| Aluno (prof. resp.+grafo) | 74 | 1 | 23 |
+| Aluno (CLadder original) | 181 | 162 | 46 |
+| Aluno (prof. sem filtro) | 80 | 0 | 19 |
+| Aluno (prof. resp. certa) | 94 | 2 | 22 |
+| Aluno (prof. resp.+grafo) | 95 | 1 | 30 |
 
 ## Professor × aluno: sobreposição dos erros
 

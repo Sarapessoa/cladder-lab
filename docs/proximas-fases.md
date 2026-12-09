@@ -26,15 +26,15 @@ Registro das orientações recebidas e das decisões para as etapas 3 e 4. Estad
 
 | Questões de treino | Atualizações | Acerto | Inválidas | Grafos certos |
 |---:|---:|---:|---:|---:|
-| 0 (sem treino) | — | 63,6% | 5 | 280 |
-| 500 | 63 | 67,8% | 5 | 542 |
-| 1.500 | 188 | 69,3% | 11 | 743 |
-| 2.500 | 313 | 74,1% | 10 | 761 |
-| 4.774 | 597 | 76,6% | 4 | 617 |
+| 0 (sem treino) | — | 63,6% | 5 | 372 |
+| 500 | 63 | 67,8% | 5 | 701 |
+| 1.500 | 188 | 69,3% | 11 | 883 |
+| 2.500 | 313 | 74,1% | 10 | 893 |
+| 4.774 | 597 | 76,6% | 4 | 823 |
 
 - **A hipótese não se confirma no Gemma, e por outro motivo:** os laços não crescem com os dados, porque quase não existem (4 a 11 por tamanho). Os 129–146 laços da avaliação anterior eram efeito do cache de prefixo.
 - O acerto cresce com os dados e já supera o aluno sem treino com 500 questões (+4,2 p.p., p = 0,026). De 2.500 para 4.774 o ganho não é significativo (+2,4 p.p., p = 0,19).
-- Com 1.500 e 2.500 questões, o aluno acerta mais grafos (743 e 761) do que com o conjunto completo (617), mas acerta menos respostas.
+- Com 1.500 e 2.500 questões, o aluno acerta mais grafos (883 e 893) do que com o conjunto completo (823), mas acerta menos respostas. Grafos pela leitura v3 + releitura v4; com a v3 sozinha: 280, 542, 743, 761 e 617.
 - Artefatos em `runs/stage3/train-unfiltered-n*/` (adaptadores) e `runs/stage3-v2/eval-unfiltered-n*/` (avaliação corrigida). A avaliação anterior, distorcida, fica em `runs/stage3/eval-unfiltered-n*/`.
 
 **Também pedido:** a matriz G×A completa (G✓R✓, G✓R✗, G✗R✓, G✗R✗ e grafo não extraível) para o aluno sem treino, o melhor aluno (sem filtro) e o professor DeepSeek. O relatório já mostra as cinco células; a linha do professor depende de `runs/test-v2`.
