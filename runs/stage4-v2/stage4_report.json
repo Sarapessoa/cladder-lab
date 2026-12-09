@@ -429,7 +429,7 @@
         52,
         71
       ],
-      "fisher_p": 0.34655235173596793
+      "fisher_p": 0.3465523517359678
     },
     "answer_correct": {
       "by_query": {
@@ -443,7 +443,7 @@
             29,
             39
           ],
-          "fisher_p": 0.1532606815356475
+          "fisher_p": 0.15326068153564743
         },
         "ett": {
           "convergent": [
@@ -455,7 +455,7 @@
             4,
             9
           ],
-          "fisher_p": 0.47321310388982935
+          "fisher_p": 0.4732131038898294
         },
         "nde": {
           "convergent": [
@@ -510,7 +510,7 @@
             29,
             39
           ],
-          "fisher_p": 0.9999999999999998
+          "fisher_p": 1.0
         },
         "ett": {
           "convergent": [
@@ -522,7 +522,7 @@
             4,
             9
           ],
-          "fisher_p": 0.7370321270276579
+          "fisher_p": 0.7370321270276577
         },
         "nde": {
           "convergent": [
@@ -546,7 +546,7 @@
             7,
             17
           ],
-          "fisher_p": 0.01779252785229406
+          "fisher_p": 0.017792527852294064
         }
       },
       "cmh": {
@@ -563,7 +563,7 @@
         41,
         71
       ],
-      "fisher_p": 0.09545947521539631
+      "fisher_p": 0.09545947521539636
     },
     "glm": {
       "by_query": {
@@ -589,7 +589,7 @@
             6,
             9
           ],
-          "fisher_p": 0.01766911267244379
+          "fisher_p": 0.017669112672443785
         },
         "nde": {
           "convergent": [
@@ -630,7 +630,7 @@
         48,
         71
       ],
-      "fisher_p": 1.3733294696626885e-05
+      "fisher_p": 1.3733294696626882e-05
     },
     "original": {
       "by_query": {
@@ -644,7 +644,7 @@
             33,
             39
           ],
-          "fisher_p": 0.3920596206438621
+          "fisher_p": 0.392059620643862
         },
         "ett": {
           "convergent": [
@@ -656,7 +656,7 @@
             7,
             9
           ],
-          "fisher_p": 0.6774112424253951
+          "fisher_p": 0.6774112424253953
         },
         "nde": {
           "convergent": [
@@ -668,7 +668,7 @@
             4,
             6
           ],
-          "fisher_p": 0.9999999999999999
+          "fisher_p": 1.0
         },
         "nie": {
           "convergent": [
@@ -697,7 +697,7 @@
         48,
         71
       ],
-      "fisher_p": 0.0025500560797930864
+      "fisher_p": 0.0025500560797930877
     },
     "teacher": {
       "by_query": {
@@ -723,7 +723,7 @@
             3,
             9
           ],
-          "fisher_p": 0.0610412599138875
+          "fisher_p": 0.061041259913887494
         },
         "nde": {
           "convergent": [
@@ -747,7 +747,7 @@
             14,
             17
           ],
-          "fisher_p": 0.34778770946988713
+          "fisher_p": 0.3477877094698872
         }
       },
       "cmh": {
@@ -764,7 +764,7 @@
         58,
         71
       ],
-      "fisher_p": 0.24979210404625862
+      "fisher_p": 0.24979210404625857
     },
     "unfiltered": {
       "by_query": {
@@ -778,7 +778,7 @@
             32,
             39
           ],
-          "fisher_p": 0.6369691852109941
+          "fisher_p": 0.6369691852109938
         },
         "ett": {
           "convergent": [
@@ -790,7 +790,7 @@
             5,
             9
           ],
-          "fisher_p": 0.20720149844819838
+          "fisher_p": 0.20720149844819835
         },
         "nde": {
           "convergent": [
@@ -802,7 +802,7 @@
             3,
             6
           ],
-          "fisher_p": 0.9999999999999999
+          "fisher_p": 1.0
         },
         "nie": {
           "convergent": [
@@ -831,18 +831,18 @@
         51,
         71
       ],
-      "fisher_p": 0.27872545286453976
+      "fisher_p": 0.2787254528645396
     }
   },
   "h3": {
     "answer_and_graph_correct": {
-      "post_graph_numeric_errors": 74,
-      "value_correct": 23,
+      "post_graph_numeric_errors": 95,
+      "value_correct": 30,
       "with_arithmetic_flag": 1
     },
     "answer_correct": {
-      "post_graph_numeric_errors": 78,
-      "value_correct": 17,
+      "post_graph_numeric_errors": 94,
+      "value_correct": 22,
       "with_arithmetic_flag": 2
     },
     "base": {
@@ -851,23 +851,23 @@
       "with_arithmetic_flag": 0
     },
     "glm": {
-      "post_graph_numeric_errors": 23,
-      "value_correct": 2,
+      "post_graph_numeric_errors": 40,
+      "value_correct": 3,
       "with_arithmetic_flag": 0
     },
     "original": {
-      "post_graph_numeric_errors": 171,
-      "value_correct": 45,
-      "with_arithmetic_flag": 154
+      "post_graph_numeric_errors": 181,
+      "value_correct": 46,
+      "with_arithmetic_flag": 162
     },
     "teacher": {
-      "post_graph_numeric_errors": 42,
-      "value_correct": 20,
+      "post_graph_numeric_errors": 48,
+      "value_correct": 21,
       "with_arithmetic_flag": 0
     },
     "unfiltered": {
-      "post_graph_numeric_errors": 49,
-      "value_correct": 18,
+      "post_graph_numeric_errors": 80,
+      "value_correct": 19,
       "with_arithmetic_flag": 0
     }
   },
@@ -876,47 +876,46 @@
       "by_rung": {
         "1": {
           "cut": 1,
-          "decision": 22,
-          "estimand": 10,
-          "format": 16,
+          "decision": 29,
+          "estimand": 18,
           "graph": 1,
-          "query": 8
+          "query": 8,
+          "sign": 1
         },
         "2": {
           "arithmetic": 1,
           "associational": 1,
           "estimand": 21,
-          "format": 5,
           "graph": 1,
           "non_numeric": 12,
-          "query": 19,
-          "sign": 6
+          "query": 23,
+          "sign": 7
         },
         "3": {
           "associational": 2,
           "cut": 1,
           "decision": 1,
-          "estimand": 8,
-          "format": 21,
-          "graph": 2,
-          "no_value": 2,
-          "non_numeric": 30,
-          "query": 34,
-          "sign": 2
+          "estimand": 11,
+          "format": 1,
+          "graph": 6,
+          "no_value": 4,
+          "non_numeric": 34,
+          "query": 40,
+          "sign": 3
         }
       },
       "counts": {
         "arithmetic": 1,
         "associational": 3,
         "cut": 2,
-        "decision": 23,
-        "estimand": 39,
-        "format": 42,
-        "graph": 4,
-        "no_value": 2,
-        "non_numeric": 42,
-        "query": 61,
-        "sign": 8
+        "decision": 30,
+        "estimand": 50,
+        "format": 1,
+        "graph": 8,
+        "no_value": 4,
+        "non_numeric": 46,
+        "query": 71,
+        "sign": 11
       },
       "errors": 227
     },
@@ -924,45 +923,45 @@
       "by_rung": {
         "1": {
           "decision": 12,
-          "estimand": 16,
-          "format": 4,
+          "estimand": 19,
           "graph": 1,
-          "query": 5
+          "query": 6
         },
         "2": {
           "arithmetic": 2,
           "cut": 3,
           "decision": 3,
           "estimand": 22,
-          "format": 2,
-          "graph": 1,
-          "non_numeric": 4,
+          "graph": 2,
+          "non_numeric": 5,
           "query": 21,
           "sign": 7
         },
         "3": {
           "associational": 2,
           "cut": 1,
-          "decision": 2,
-          "estimand": 8,
-          "format": 30,
+          "decision": 7,
+          "estimand": 12,
+          "format": 2,
           "graph": 4,
-          "non_numeric": 30,
-          "query": 27,
-          "sign": 4
+          "no_value": 2,
+          "non_numeric": 34,
+          "query": 36,
+          "sign": 8
         }
       },
       "counts": {
         "arithmetic": 2,
         "associational": 2,
         "cut": 4,
-        "decision": 17,
-        "estimand": 46,
-        "format": 36,
-        "graph": 6,
-        "non_numeric": 34,
-        "query": 53,
-        "sign": 11
+        "decision": 22,
+        "estimand": 53,
+        "format": 2,
+        "graph": 7,
+        "no_value": 2,
+        "non_numeric": 39,
+        "query": 63,
+        "sign": 15
       },
       "errors": 211
     },
@@ -972,32 +971,32 @@
           "cut": 2,
           "decision": 1,
           "estimand": 10,
-          "format": 25,
-          "graph": 54,
-          "query": 18
+          "format": 5,
+          "graph": 64,
+          "query": 28
         },
         "2": {
-          "format": 31,
-          "graph": 30,
-          "query": 37
+          "format": 6,
+          "graph": 43,
+          "query": 49
         },
         "3": {
           "cut": 3,
           "estimand": 4,
-          "format": 45,
-          "graph": 34,
-          "non_numeric": 19,
-          "query": 15
+          "format": 21,
+          "graph": 46,
+          "non_numeric": 25,
+          "query": 21
         }
       },
       "counts": {
         "cut": 5,
         "decision": 1,
         "estimand": 14,
-        "format": 101,
-        "graph": 118,
-        "non_numeric": 19,
-        "query": 70
+        "format": 32,
+        "graph": 153,
+        "non_numeric": 25,
+        "query": 98
       },
       "errors": 328
     },
@@ -1005,56 +1004,54 @@
       "by_rung": {
         "1": {
           "cut": 4,
-          "estimand": 8,
-          "format": 3
+          "estimand": 11
         },
         "2": {
+          "associational": 1,
           "cut": 14,
           "estimand": 2,
-          "format": 5,
-          "non_numeric": 5,
-          "query": 2
+          "non_numeric": 8,
+          "query": 3
         },
         "3": {
           "cut": 26,
-          "decision": 2,
-          "estimand": 9,
-          "format": 19,
-          "non_numeric": 14,
-          "query": 15,
-          "sign": 2
+          "decision": 3,
+          "estimand": 19,
+          "format": 1,
+          "non_numeric": 18,
+          "query": 16,
+          "sign": 4
         }
       },
       "counts": {
+        "associational": 1,
         "cut": 44,
-        "decision": 2,
-        "estimand": 19,
-        "format": 27,
-        "non_numeric": 19,
-        "query": 17,
-        "sign": 2
+        "decision": 3,
+        "estimand": 32,
+        "format": 1,
+        "non_numeric": 26,
+        "query": 19,
+        "sign": 4
       },
       "errors": 130
     },
     "original": {
       "by_rung": {
         "1": {
-          "arithmetic": 53,
-          "decision": 44,
-          "estimand": 5,
-          "format": 10,
+          "arithmetic": 59,
+          "decision": 45,
+          "estimand": 6,
           "graph": 4,
           "query": 2,
-          "sign": 5
+          "sign": 7
         },
         "2": {
           "arithmetic": 10,
           "associational": 2,
           "estimand": 3,
-          "format": 1,
           "graph": 5,
           "non_numeric": 6,
-          "query": 27,
+          "query": 28,
           "sign": 5
         },
         "3": {
@@ -1063,24 +1060,22 @@
           "cut": 1,
           "decision": 1,
           "estimand": 1,
-          "format": 3,
           "graph": 5,
-          "non_numeric": 18,
+          "non_numeric": 21,
           "query": 10,
           "sign": 5
         }
       },
       "counts": {
-        "arithmetic": 97,
+        "arithmetic": 103,
         "associational": 5,
         "cut": 1,
-        "decision": 45,
-        "estimand": 9,
-        "format": 14,
+        "decision": 46,
+        "estimand": 10,
         "graph": 14,
-        "non_numeric": 24,
-        "query": 39,
-        "sign": 15
+        "non_numeric": 27,
+        "query": 40,
+        "sign": 17
       },
       "errors": 263
     },
@@ -1088,37 +1083,35 @@
       "by_rung": {
         "1": {
           "decision": 1,
-          "estimand": 6,
-          "format": 3
+          "estimand": 9
         },
         "2": {
           "associational": 3,
           "estimand": 1,
-          "format": 2,
-          "non_numeric": 11,
-          "query": 22
+          "non_numeric": 12,
+          "query": 23
         },
         "3": {
-          "decision": 19,
-          "estimand": 3,
-          "format": 16,
+          "decision": 20,
+          "estimand": 4,
+          "format": 1,
           "graph": 5,
           "no_value": 2,
-          "non_numeric": 16,
-          "query": 21,
-          "sign": 9
+          "non_numeric": 24,
+          "query": 25,
+          "sign": 10
         }
       },
       "counts": {
         "associational": 3,
-        "decision": 20,
-        "estimand": 10,
-        "format": 21,
+        "decision": 21,
+        "estimand": 14,
+        "format": 1,
         "graph": 5,
         "no_value": 2,
-        "non_numeric": 27,
-        "query": 43,
-        "sign": 9
+        "non_numeric": 36,
+        "query": 48,
+        "sign": 10
       },
       "errors": 140
     },
@@ -1127,47 +1120,45 @@
         "1": {
           "cut": 1,
           "decision": 8,
-          "estimand": 11,
-          "format": 6,
+          "estimand": 15,
           "graph": 1,
-          "query": 4
+          "query": 6
         },
         "2": {
           "associational": 3,
           "cut": 1,
-          "decision": 7,
-          "estimand": 8,
-          "format": 19,
+          "decision": 8,
+          "estimand": 12,
           "graph": 5,
           "no_value": 6,
-          "non_numeric": 9,
-          "query": 16,
-          "sign": 1
+          "non_numeric": 20,
+          "query": 18,
+          "sign": 2
         },
         "3": {
           "associational": 2,
           "cut": 1,
           "decision": 3,
-          "estimand": 4,
-          "format": 34,
-          "graph": 2,
+          "estimand": 16,
+          "format": 1,
+          "graph": 5,
           "no_value": 2,
-          "non_numeric": 31,
-          "query": 24,
-          "sign": 2
+          "non_numeric": 37,
+          "query": 27,
+          "sign": 11
         }
       },
       "counts": {
         "associational": 5,
         "cut": 3,
-        "decision": 18,
-        "estimand": 23,
-        "format": 59,
-        "graph": 8,
+        "decision": 19,
+        "estimand": 43,
+        "format": 1,
+        "graph": 11,
         "no_value": 8,
-        "non_numeric": 40,
-        "query": 44,
-        "sign": 3
+        "non_numeric": 57,
+        "query": 51,
+        "sign": 13
       },
       "errors": 211
     }

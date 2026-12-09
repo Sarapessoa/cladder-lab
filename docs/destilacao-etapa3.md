@@ -62,14 +62,16 @@ As avaliações do aluno com o vLLM 0.11 e o cache de prefixo padrão estavam di
 
 | Variante (CausalCoT) | Acerto | Δ sobre o sem treino (McNemar) | Inválidas | Grafos certos |
 |---|---:|---:|---:|---:|
-| Professor (DeepSeek-V4-Pro) | 84,4% | — | 0 | 754 |
-| Aluno sem filtro | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 617 |
-| Aluno filtro R (resposta certa) | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 693 |
-| Aluno filtro G+R (resposta e grafo certos) | 74,8% | +11,2 p.p. (p < 0,0001) | 2 | 698 |
-| Aluno CLadder original (explicações do dataset) | 70,8% | +7,2 p.p. (p = 0,001) | 1 | 804 |
-| Aluno sem treino | 63,6% | — | 5 | 280 |
+| Professor (DeepSeek-V4-Pro) | 84,4% | — | 0 | 891 |
+| Aluno sem filtro | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 823 |
+| Aluno filtro R (resposta certa) | 76,6% | +13,0 p.p. (p < 0,0001) | 4 | 866 |
+| Aluno filtro G+R (resposta e grafo certos) | 74,8% | +11,2 p.p. (p < 0,0001) | 2 | 868 |
+| Aluno CLadder original (explicações do dataset) | 70,8% | +7,2 p.p. (p = 0,001) | 1 | 865 |
+| Aluno sem treino | 63,6% | — | 5 | 372 |
 
-Na pergunta direta, todos os alunos ficam entre 48,6% e 52,2%: a destilação só ajuda quando o aluno raciocina em passos. Entre as variantes do professor, as diferenças não são significativas (sem filtro × filtro R: 0,0 p.p., p = 1,00; sem filtro × G+R: −1,8 p.p., p = 0,33). Todas superam o aluno treinado com as explicações do CLadder (sem filtro: +5,8 p.p., p = 0,004; G+R: +4,0, p = 0,047): o raciocínio do professor ensina mais que as explicações do dataset, embora o aluno do CLadder acerte mais grafos (804).
+Grafos certos pela leitura v3 + releitura v4 (seção "Releitura dos grafos (v4)" de [explicabilidade-etapa4.md](explicabilidade-etapa4.md)). Com a v3 sozinha: 754, 617, 693, 698, 804 e 280.
+
+Na pergunta direta, todos os alunos ficam entre 48,6% e 52,2%: a destilação só ajuda quando o aluno raciocina em passos. Entre as variantes do professor, as diferenças não são significativas (sem filtro × filtro R: 0,0 p.p., p = 1,00; sem filtro × G+R: −1,8 p.p., p = 0,33). Todas superam o aluno treinado com as explicações do CLadder (sem filtro: +5,8 p.p., p = 0,004; G+R: +4,0, p = 0,047): o raciocínio do professor ensina mais que as explicações do dataset, embora o aluno do CLadder acerte quase tantos grafos (865) quanto os filtrados (866 e 868).
 
 **Curva de tamanho do treino** (aluno sem filtro, subconjuntos aninhados):
 
@@ -78,9 +80,11 @@ Na pergunta direta, todos os alunos ficam entre 48,6% e 52,2%: a destilação s�
 | Acerto | 63,6% | 67,8% | 69,3% | 74,1% | 76,6% |
 | Δ sobre o sem treino | — | +4,2 (p = 0,026) | +5,8 (p = 0,003) | +10,6 (p < 0,0001) | +13,0 (p < 0,0001) |
 | Inválidas | 5 | 5 | 11 | 10 | 4 |
-| Grafos certos | 280 | 542 | 743 | 761 | 617 |
+| Grafos certos (v3 + v4) | 372 | 701 | 883 | 893 | 823 |
 
 O acerto cresce com os dados. De 2.500 para 4.774 questões a diferença não é significativa (+2,4 p.p., p = 0,19). Com 1.500 e 2.500 questões, o aluno acerta mais grafos do que com o conjunto completo, mas acerta menos respostas.
+
+**O filtro de grafo não tinha o que filtrar.** O filtro G+R usou a leitura v3, que não lia 569 das 4.103 explicações do professor com resposta certa. Pela releitura v4, 531 delas têm grafo certo, 7 têm grafo errado e 31 seguem ilegíveis; com a v3, só 1 grafo errado. Ou seja, o filtro G+R tirou 570 explicações, das quais só 8 tinham grafo errado. Com a v4, ele ficaria com cerca de 4.064 explicações, quase o conjunto do filtro R (4.103). Por isso R e G+R não se separam no acerto, e retreinar com a v4 não mudaria a comparação: o professor quase nunca erra o grafo.
 
 **O que mudou em relação à avaliação anterior:** antes, o aluno sem treino tinha 50,2% e o sem filtro 58,4%, com 54 a 146 respostas inválidas por variante (laços até o limite de 4.096 tokens). Os laços eram efeito do cache de prefixo, não do aluno; sem ele, ficam entre 2 e 11. As conclusões anteriores sobre laços, sobre o filtro piorar o aluno e sobre a curva não melhorar com 500 e 1.500 questões não se sustentam.
 
