@@ -1,0 +1,9 @@
+{
+ "description": "Os 4 grafos do professor (DeepSeek-V4-Pro, CausalCoT, runs/test-v2) que nem a v3 nem a v4 leram, revistos à mão. 'certo'/'errado' comparam com o grafo do CLadder; 'ambiguo' fica fora da matriz.",
+ "cases": {
+  "312": {"verdict": "errado", "answer_correct": true, "why": "Acrescenta CEO -> Employee, que não existe no grafo, e um nó extra (TerminationLetter). Resposta certa com grafo errado: o único atalho do professor."},
+  "9555": {"verdict": "ambiguo", "answer_correct": true, "why": "Grafo do CLadder certo, mais os nós TerminationLetter e EmployeeFired, que descrevem o mecanismo da história. Não dá para dizer se são variáveis a mais ou outro nome para Employee."},
+  "9669": {"verdict": "certo", "answer_correct": true, "why": "E = taking the elevator (a 'my decision' do enunciado), M = penguin mood, S = penguin survival: E -> M, E -> S, M -> S é o grafo do CLadder."},
+  "10157": {"verdict": "errado", "answer_correct": false, "why": "Grafo do CLadder mais a variável Recovery, com 3 arestas que não existem na história."}
+ }
+}

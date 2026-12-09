@@ -34,25 +34,25 @@ Cada resposta errada com CausalCoT recebe a **primeira** etapa com erro, na orde
 | Primeira etapa com erro | Professor | GLM-5.3 | Aluno sem treino | Aluno sem filtro | Aluno filtro R | Aluno filtro G+R |
 |---|---:|---:|---:|---:|---:|---:|
 | Laço ou corte | 0 | 44 | 5 | 3 | 4 | 2 |
-| Grafo não extraível | 21 | 27 | 101 | 59 | 36 | 42 |
-| Passo 1: grafo | 5 | 0 | 118 | 8 | 6 | 4 |
-| Passo 2: tipo de consulta | 43 | 17 | 70 | 44 | 53 | 61 |
-| Valor certo, resposta errada | 20 | 2 | 1 | 18 | 17 | 23 |
-| Sinal invertido | 9 | 2 | 0 | 3 | 11 | 8 |
-| Valor = associação | 3 | 0 | 0 | 5 | 2 | 3 |
+| Grafo não extraível | 1 | 1 | 32 | 1 | 2 | 1 |
+| Passo 1: grafo | 5 | 0 | 153 | 11 | 7 | 8 |
+| Passo 2: tipo de consulta | 48 | 19 | 98 | 51 | 63 | 71 |
+| Valor certo, resposta errada | 21 | 3 | 1 | 19 | 22 | 30 |
+| Sinal invertido | 10 | 4 | 0 | 13 | 15 | 11 |
+| Valor = associação | 3 | 1 | 0 | 5 | 2 | 3 |
 | Passo 6: aritmética | 0 | 0 | 0 | 0 | 2 | 1 |
-| Passos 3–5 | 10 | 19 | 14 | 23 | 46 | 39 |
-| Pós-grafo (outros) | 29 | 19 | 19 | 48 | 34 | 44 |
+| Passos 3–5 | 14 | 32 | 14 | 43 | 53 | 50 |
+| Pós-grafo (outros) | 38 | 26 | 25 | 65 | 41 | 50 |
 | **Total** | **140** | **130** | **328** | **211** | **211** | **227** |
 
-Filtro R: só racionais com resposta certa; filtro G+R: resposta e grafo certos.
+Filtro R: só racionais com resposta certa; filtro G+R: resposta e grafo certos. Grafos lidos pela v3 e, quando ela falha, pela releitura v4 (seção "Releitura dos grafos (v4)"). Com a v3 sozinha, 21 a 101 erros por modelo caíam em "grafo não extraível"; com a v4, sobram de 1 a 2 nos modelos treinados e 32 no aluno sem treino.
 
 Leitura:
 
-- **Professor:** quase nunca erra o grafo (5). Os erros se concentram no **tipo de consulta** (43: 21 ETT lidas como probabilidade condicional, contrafactual ou ATE, e 20 perguntas de backdoor lidas como ATE ou NDE, a dificuldade com backdoor já vista no Checkpoint 2) e **depois do grafo** (71). Ele acerta só 53,6% das ETT, contra 77,3% do GLM.
-- **Aluno sem treino:** erra o próprio grafo (118) e o formato (101 grafos não extraíveis); quase não chega às contas.
-- **Aluno destilado (sem filtro):** herda o grafo (8 erros de grafo, contra 118 do aluno sem treino). Como no professor, a maior parte dos erros vem **depois do grafo** (97 de 211, 46%) e no tipo de consulta (44). O formato ainda responde por 62 erros (29%), e laços quase não existem (3). Acerta 71,1% das ETT, acima do professor (53,6%).
-- **Alunos filtrados:** a mesma distribuição, com mais erros nos passos 3–5 (39–46) e quase nenhum de aritmética (1–2).
+- **Professor:** quase nunca erra o grafo (5). Os erros se concentram no **tipo de consulta** (48: 25 ETT lidas como probabilidade condicional, contrafactual ou ATE, 21 perguntas de backdoor lidas como ATE ou NDE, a dificuldade com backdoor já vista no Checkpoint 2, e 2 de colisor) e **depois do grafo** (86). Ele acerta só 53,6% das ETT, contra 77,3% do GLM.
+- **Aluno sem treino:** erra o próprio grafo (153) e o formato (32 grafos não extraíveis, quase sempre com uma variável que não existe na história); quase não chega às contas.
+- **Aluno destilado (sem filtro):** herda o grafo (11 erros de grafo, contra 153 do aluno sem treino). Como no professor, a maior parte dos erros vem **depois do grafo** (145 de 211, 69%) e no tipo de consulta (51). Formato e laços quase não existem (1 grafo não extraível e 3 laços). Com a v3, 59 desses erros apareciam como "grafo não extraível": eram sinônimos e símbolos que o leitor não reconhecia, não falhas do aluno. Acerta 71,1% das ETT, acima do professor (53,6%).
+- **Alunos filtrados:** a mesma distribuição, com mais erros nos passos 3–5 (50–53) e quase nenhum de aritmética (1–2).
 
 ### Enunciados ETT defeituosos no CLadder
 
@@ -67,19 +67,46 @@ A anotação manual achou mais três questões com gabarito errado (seção "Res
 
 ## Grafo × resposta por degrau
 
-Matriz G×A quebrada por degrau (300 questões por degrau, CausalCoT). Cada célula é condicional: das questões com grafo certo, quantas terminam com resposta errada; das com grafo errado, quantas terminam com resposta certa (atalho). A última coluna conta as questões sem grafo avaliável em cada degrau.
+Matriz G×A quebrada por degrau (300 questões por degrau, CausalCoT). Cada célula é condicional: das questões com grafo certo, quantas terminam com resposta errada; das com grafo errado, quantas terminam com resposta certa (atalho). A última coluna conta as questões sem grafo avaliável em cada degrau. Leitura v3 + v4; no professor, os 4 grafos que nenhuma das duas leu foram lidos à mão (`runs/graph-reread-v4/teacher-manual-review.json`).
 
 | Modelo | Grafo certo → resposta errada: degrau 1 | degrau 2 | degrau 3 | Grafo errado → resposta certa: degrau 1 | degrau 2 | degrau 3 | Sem grafo (1/2/3) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Professor | 7/263 (3%) | 37/260 (14%) | 70/231 (30%) | — | — | 0/5 (0%) | 37/40/64 |
-| GLM-5.3 | 8/229 (3%) | 9/206 (4%) | 42/168 (25%) | — | — | 3/3 (100%) | 71/94/129 |
-| Aluno sem treino | 29/79 (37%) | 37/101 (37%) | 38/100 (38%) | 83/137 (61%) | 90/120 (75%) | 46/80 (58%) | 84/79/120 |
-| Aluno sem filtro | 23/222 (10%) | 50/211 (24%) | 68/184 (37%) | 24/25 (96%) | 14/19 (74%) | 10/12 (83%) | 53/70/104 |
-| Aluno filtro R | 33/243 (14%) | 59/243 (24%) | 73/207 (35%) | 10/11 (91%) | 6/7 (86%) | 2/6 (33%) | 46/50/87 |
-| Aluno filtro G+R | 40/231 (17%) | 60/249 (24%) | 79/218 (36%) | 10/11 (91%) | 3/4 (75%) | 3/5 (60%) | 58/47/77 |
+| Professor | 10/300 (3%) | 39/299 (13%) | 85/293 (29%) | — | 1/1 (100%) | 0/6 (0%) | 0/0/1 |
+| GLM-5.3 | 11/293 (4%) | 14/282 (5%) | 60/260 (23%) | — | — | 3/3 (100%) | 7/18/37 |
+| Aluno sem treino | 39/105 (37%) | 49/131 (37%) | 50/136 (37%) | 112/176 (64%) | 113/156 (72%) | 60/106 (57%) | 19/13/58 |
+| Aluno CLadder original | 119/294 (40%) | 54/290 (19%) | 75/281 (27%) | 2/6 (33%) | 5/10 (50%) | 12/17 (71%) | 0/0/2 |
+| Aluno sem filtro | 29/273 (11%) | 69/277 (25%) | 98/273 (36%) | 25/26 (96%) | 17/22 (77%) | 19/24 (79%) | 1/1/3 |
+| Aluno filtro R | 37/289 (13%) | 60/289 (21%) | 101/288 (35%) | 10/11 (91%) | 6/8 (75%) | 2/6 (33%) | 0/3/6 |
+| Aluno filtro G+R | 56/287 (20%) | 65/296 (22%) | 95/285 (33%) | 10/11 (91%) | 3/4 (75%) | 6/12 (50%) | 2/0/3 |
 
-- **Grafo certo → resposta errada cresce com o degrau** em todos os modelos treinados: no professor, 3% → 14% → 30%; no aluno sem filtro, 10% → 24% → 37%. No degrau 3 (contrafactuais), acertar o grafo garante menos: o erro migra para o estimando e a decisão. No aluno sem treino, a taxa é alta e plana (~37%) em todos os degraus.
-- **Grafo errado → resposta certa** quase não existe nos modelos grandes (0 casos no professor nos degraus 1 e 2; 5 casos no degrau 3, todos errados). Nos alunos destilados, os casos são poucos (11–25 por degrau) e a maioria acerta mesmo assim; com respostas sim/não, parte disso é sorte. No aluno sem treino, é o padrão mais comum (137, 120 e 80 questões), o que confirma o atalho: ele acerta sem montar o grafo certo.
+- **Grafo certo → resposta errada cresce com o degrau** em todos os modelos treinados: no professor, 3% → 13% → 29%; no aluno sem filtro, 11% → 25% → 36%. No degrau 3 (contrafactuais), acertar o grafo garante menos: o erro migra para o estimando e a decisão. No aluno sem treino, a taxa é alta e plana (~37%) em todos os degraus.
+- **Grafo errado → resposta certa** quase não existe nos modelos grandes (no professor, 1 caso no degrau 2, a questão 312, e 6 no degrau 3, todos com resposta errada). Nos alunos destilados, os casos são poucos (4–26 por degrau) e a maioria acerta mesmo assim; com respostas sim/não, parte disso é sorte. No aluno sem treino, é o padrão mais comum (176, 156 e 106 questões), o que confirma o atalho: ele acerta sem montar o grafo certo.
+
+## Releitura dos grafos (v4)
+
+O leitor de grafos da etapa 2 (v3, `graph_parser.parse_graph`) só reconhece o nome exato da variável ou um alias revisado. Nas avaliações completas, ele não leu 141 grafos do professor (16%) e de 63 a 283 grafos de cada aluno. Ao abrir esses casos, quase todos eram grafos legíveis: "citrus" no lugar de "eating citrus", "vitaminC", "Confounder" para "unobserved confounders", símbolos do próprio modelo ("S = Smoking", "Let X = eating citrus; V2 = vitamin C") e setas em LaTeX (`\to`, `\rightarrow`). A contagem de "grafo não extraível" media o leitor, não o modelo.
+
+A releitura v4 (`cladder_lab/graph_reread.py`) entra só quando a v3 falha e segue as mesmas restrições da v3: não consulta as arestas gold nem a resposta. Ela usa os nomes das variáveis do enunciado e as declarações do próprio modelo, e aceita o grafo só quando todo nome casa com **uma única** variável (palavras iguais, contidas, erro de digitação ou uma palavra em comum). Um nome que não casa com nenhuma variável, ou que casa com mais de uma, deixa o grafo sem leitura. Variáveis a mais não são descartadas em silêncio. As regras são genéricas, sem aliases por história, e têm testes em `tests/test_graph_reread.py`.
+
+A v4 foi escrita depois de ver os grafos ilegíveis do teste. Por isso é uma análise post-hoc, e a v3 continua congelada no protocolo da etapa 2 (`runs/test-v2/report.json` não muda). Os relatórios das etapas 3 e 4 (`runs/stage3-v2`, `runs/stage4-v2`) passam a usar v3 + v4. A comparação das duas leituras fica em `runs/graph-reread-v4/graph-reread-v4.md`:
+
+| Execução (CausalCoT, 900) | Grafo certo, v3 → v4 | Sem grafo, v3 → v4 | Grafo errado / resposta certa, v3 → v4 |
+|---|---:|---:|---:|
+| Professor | 754 → 891 | 141 → 4 | 0 → 0 |
+| Aluno sem treino | 280 → 372 | 283 → 90 | 219 → 285 |
+| Aluno CLadder original | 804 → 865 | 63 → 2 | 19 → 19 |
+| Aluno sem filtro | 617 → 823 | 227 → 5 | 48 → 61 |
+| Aluno filtro R | 693 → 866 | 183 → 9 | 18 → 18 |
+| Aluno filtro G+R | 698 → 868 | 182 → 5 | 16 → 19 |
+
+Conferência: antes da v4, os 141 grafos do professor que a v3 não leu passaram por uma releitura exploratória (um script de teste e 12 casos lidos à mão). A v4 concorda com essa leitura em 135 dos 137 que resolve. Os 2 que divergem (questões 19974 e 19975) usam nomes como "Director signing termination letter" para a variável director, e a v4 os conta como certos. Os 4 que a v4 não lê foram lidos à mão (`runs/graph-reread-v4/teacher-manual-review.json`): 1 certo, 2 errados (um deles a questão 312, o único atalho do professor) e 1 ambíguo. Nos alunos, amostras dos grafos resgatados, certos e errados, foram conferidas no texto e estavam bem lidas. Os grafos errados resgatados são grafos de fato incompletos, por exemplo sem a aresta do confundidor. O que sobra sem leitura no aluno sem treino são, na maioria, grafos com uma variável que não existe na história ("Recovery", "death", "Termination Letter").
+
+Consequências:
+
+- **Matriz do professor (v3 + v4 + 4 à mão):** 758 grafo certo e resposta certa, 134 grafo certo e resposta errada, 1 grafo errado e resposta certa (q. 312), 6 grafo errado e resposta errada, 1 sem como avaliar.
+- **Atalhos do aluno sem filtro:** 61 questões com grafo errado e resposta certa (eram 48 com a v3). Com 2.500 questões de treino, o mesmo aluno tem só 3. O aumento vem de grafos antes ilegíveis, não de uma mudança no aluno.
+- **O filtro G+R descartou grafos ilegíveis, não errados.** Das 4.103 explicações do professor com resposta certa no treino, a v3 marcou 3.533 com grafo certo, 1 com grafo errado e 569 sem leitura. A v4 lê 531 dessas 569 como certas e 7 como erradas; 31 continuam sem leitura. O filtro G+R tirou 570 explicações, das quais só 8 tinham grafo errado. Com a v4, o filtro G+R ficaria com cerca de 4.064 explicações, quase o mesmo conjunto do filtro R (4.103). Por isso as duas variantes não se separam no acerto, e retreinar com a v4 não mudaria a comparação. O professor quase nunca erra o grafo, então o filtro de grafo não tinha o que filtrar.
+- **As conclusões sobre H1, H2 e H3 não mudam.** H1 não depende do grafo. Na H3, o número de erros pós-grafo cresce, mas a aritmética continua quase ausente nos alunos do professor (0 a 2) e dominante no aluno do CLadder original.
 
 ## H1: associação no lugar de intervenção
 
@@ -105,12 +132,12 @@ Entre os erros com grafo e tipo de consulta corretos, em consultas numéricas:
 
 | Modelo | Erros pós-grafo | Com erro aritmético literal | Valor final certo (erro na decisão) |
 |---|---:|---:|---:|
-| Professor | 42 | 0 | 20 |
-| GLM-5.3 | 23 | 0 | 2 |
+| Professor | 48 | 0 | 21 |
+| GLM-5.3 | 40 | 0 | 3 |
 | Aluno sem treino | 15 | 0 | 1 |
-| Aluno sem filtro | 49 | 0 | 18 |
-| Aluno filtro R | 78 | 2 | 17 |
-| Aluno filtro G+R | 74 | 1 | 23 |
+| Aluno sem filtro | 80 | 0 | 19 |
+| Aluno filtro R | 94 | 2 | 22 |
+| Aluno filtro G+R | 95 | 1 | 30 |
 
 **H3 é rejeitada no professor, no GLM-5.3 e nos alunos destilados**: os erros depois do grafo vêm do estimando, da formalização ou da decisão final, não das contas. **H3 se confirma no aluno treinado no CLadder original** (seção abaixo).
 
@@ -131,8 +158,8 @@ Os alunos destilados erram cerca de três vezes mais onde o professor erra (50�
 Mesmo Gemma 3 4B e mesmo treino, mas com as explicações que vêm no próprio CLadder (4.568 questões), em vez dos raciocínios do professor. Reavaliado sem o cache de prefixo (`runs/stage3-v2/eval-original`, RTX 4090).
 
 - **Acerto com CausalCoT: 70,8%** (pergunta direta: 58,1%). Supera o aluno sem treino (+7,2 p.p., p = 0,001), mas fica abaixo de todos os alunos destilados do professor: sem filtro +5,8 p.p. (p = 0,004), filtro R +5,8 (p = 0,006), filtro G+R +4,0 (p = 0,047). **O raciocínio do professor ensina mais que as explicações do dataset.**
-- Acerta o grafo em 804 de 900 questões (o mais alto entre os alunos) e o tipo de consulta com F1 de 77,0%; o problema está depois.
-- **H3 se confirma:** 263 erros, dos quais 97 têm a aritmética como primeira etapa com erro; entre os 171 erros pós-grafo numéricos, 154 têm uma igualdade literal falsa. As explicações do CLadder dão o resultado sem as contas intermediárias (e algumas têm contas erradas); o aluno copia o formato sem aprender a calcular. Os alunos do professor, que mostra as contas, quase não erram aritmética (0 a 2).
+- Acerta o grafo em 865 de 900 questões (no nível dos alunos filtrados, 866 e 868) e o tipo de consulta com F1 de 77,0%; o problema está depois.
+- **H3 se confirma:** 263 erros, dos quais 103 têm a aritmética como primeira etapa com erro; entre os 181 erros pós-grafo numéricos, 162 têm uma igualdade literal falsa. As explicações do CLadder dão o resultado sem as contas intermediárias (e algumas têm contas erradas); o aluno copia o formato sem aprender a calcular. Os alunos do professor, que mostra as contas, quase não erram aritmética (0 a 2).
 - **H1 também se confirma:** 83,9% nas convergentes contra 67,6% nas divergentes (−16,3 p.p., CMH p = 0,0095).
 - Depende pouco das dificuldades do professor: erra 37,1% das questões que o professor erra e 27,8% das que ele acerta.
 

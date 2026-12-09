@@ -1,0 +1,428 @@
+{
+ "analysis_version": "graph_reread_v4",
+ "runs": {
+  "teacher": {
+   "n": 900,
+   "v3": {
+    "G/A": 640,
+    "~G/A": 0,
+    "G/~A": 114,
+    "~G/~A": 5,
+    "unread": 141
+   },
+   "v4": {
+    "G/A": 757,
+    "~G/A": 0,
+    "G/~A": 134,
+    "~G/~A": 5,
+    "unread": 4
+   },
+   "v4_by_rung": {
+    "1": {
+     "G/A": 290,
+     "~G/A": 0,
+     "G/~A": 10,
+     "~G/~A": 0,
+     "unread": 0
+    },
+    "2": {
+     "G/A": 260,
+     "~G/A": 0,
+     "G/~A": 39,
+     "~G/~A": 0,
+     "unread": 1
+    },
+    "3": {
+     "G/A": 207,
+     "~G/A": 0,
+     "G/~A": 85,
+     "~G/~A": 5,
+     "unread": 3
+    }
+   },
+   "v3_unread_status": {
+    "unresolved_nodes_or_format": 135,
+    "missing_edges": 4,
+    "ambiguous_graph_blocks": 2
+   },
+   "v4_unread_status": {
+    "unresolved_nodes_or_format": 4
+   },
+   "v4_rescued": 137,
+   "v4_unread_question_ids": [
+    312,
+    9555,
+    9669,
+    10157
+   ]
+  },
+  "base": {
+   "n": 900,
+   "v3": {
+    "G/A": 176,
+    "~G/A": 219,
+    "G/~A": 104,
+    "~G/~A": 118,
+    "unread": 283
+   },
+   "v4": {
+    "G/A": 234,
+    "~G/A": 285,
+    "G/~A": 138,
+    "~G/~A": 153,
+    "unread": 90
+   },
+   "v4_by_rung": {
+    "1": {
+     "G/A": 66,
+     "~G/A": 112,
+     "G/~A": 39,
+     "~G/~A": 64,
+     "unread": 19
+    },
+    "2": {
+     "G/A": 82,
+     "~G/A": 113,
+     "G/~A": 49,
+     "~G/~A": 43,
+     "unread": 13
+    },
+    "3": {
+     "G/A": 86,
+     "~G/A": 60,
+     "G/~A": 50,
+     "~G/~A": 46,
+     "unread": 58
+    }
+   },
+   "v3_unread_status": {
+    "unresolved_nodes_or_format": 277,
+    "incomplete_reasoning": 5,
+    "missing_step_1": 1
+   },
+   "v4_unread_status": {
+    "unresolved_nodes_or_format": 85,
+    "incomplete_reasoning": 5
+   },
+   "v4_rescued": 193,
+   "v4_unread_question_ids": [
+    1011,
+    1026,
+    1037,
+    1042,
+    1047,
+    1071,
+    1083,
+    1105,
+    1128,
+    1173,
+    1177,
+    2824,
+    2934,
+    2972,
+    3147,
+    3187,
+    3191,
+    3199,
+    3887,
+    3900,
+    3906,
+    3908,
+    3911,
+    3921,
+    3926,
+    3928,
+    3944,
+    3945,
+    3947,
+    3963,
+    3982,
+    3986,
+    3989,
+    5321,
+    5894,
+    5901,
+    5903,
+    5922,
+    5927,
+    5951,
+    5953,
+    5957,
+    5966,
+    5969,
+    7730,
+    7887,
+    8069,
+    8648,
+    8667,
+    8683,
+    8686,
+    8688,
+    8698,
+    8700,
+    8717,
+    8720,
+    8729,
+    8750,
+    9588,
+    9596,
+    9669,
+    9672,
+    9924,
+    9957,
+    9958,
+    10157,
+    10684,
+    10718,
+    10719,
+    10756,
+    10764,
+    13224,
+    13271,
+    13348,
+    16226,
+    16292,
+    16345,
+    18031,
+    18147,
+    19085,
+    19959,
+    19964,
+    19991,
+    20060,
+    20064,
+    20068,
+    20072,
+    20073,
+    20314,
+    30684
+   ]
+  },
+  "original": {
+   "n": 900,
+   "v3": {
+    "G/A": 570,
+    "~G/A": 19,
+    "G/~A": 234,
+    "~G/~A": 14,
+    "unread": 63
+   },
+   "v4": {
+    "G/A": 617,
+    "~G/A": 19,
+    "G/~A": 248,
+    "~G/~A": 14,
+    "unread": 2
+   },
+   "v4_by_rung": {
+    "1": {
+     "G/A": 175,
+     "~G/A": 2,
+     "G/~A": 119,
+     "~G/~A": 4,
+     "unread": 0
+    },
+    "2": {
+     "G/A": 236,
+     "~G/A": 5,
+     "G/~A": 54,
+     "~G/~A": 5,
+     "unread": 0
+    },
+    "3": {
+     "G/A": 206,
+     "~G/A": 12,
+     "G/~A": 75,
+     "~G/~A": 5,
+     "unread": 2
+    }
+   },
+   "v3_unread_status": {
+    "incomplete_reasoning": 1,
+    "unresolved_nodes_or_format": 62
+   },
+   "v4_unread_status": {
+    "incomplete_reasoning": 1,
+    "unresolved_nodes_or_format": 1
+   },
+   "v4_rescued": 61,
+   "v4_unread_question_ids": [
+    13348,
+    29880
+   ]
+  },
+  "unfiltered": {
+   "n": 900,
+   "v3": {
+    "G/A": 476,
+    "~G/A": 48,
+    "G/~A": 141,
+    "~G/~A": 8,
+    "unread": 227
+   },
+   "v4": {
+    "G/A": 627,
+    "~G/A": 61,
+    "G/~A": 196,
+    "~G/~A": 11,
+    "unread": 5
+   },
+   "v4_by_rung": {
+    "1": {
+     "G/A": 244,
+     "~G/A": 25,
+     "G/~A": 29,
+     "~G/~A": 1,
+     "unread": 1
+    },
+    "2": {
+     "G/A": 208,
+     "~G/A": 17,
+     "G/~A": 69,
+     "~G/~A": 5,
+     "unread": 1
+    },
+    "3": {
+     "G/A": 175,
+     "~G/A": 19,
+     "G/~A": 98,
+     "~G/~A": 5,
+     "unread": 3
+    }
+   },
+   "v3_unread_status": {
+    "unresolved_nodes_or_format": 223,
+    "incomplete_reasoning": 3,
+    "missing_edges": 1
+   },
+   "v4_unread_status": {
+    "incomplete_reasoning": 3,
+    "unresolved_nodes_or_format": 2
+   },
+   "v4_rescued": 222,
+   "v4_unread_question_ids": [
+    13806,
+    18066,
+    18334,
+    20314,
+    20326
+   ]
+  },
+  "answer_correct": {
+   "n": 900,
+   "v3": {
+    "G/A": 528,
+    "~G/A": 18,
+    "G/~A": 165,
+    "~G/~A": 6,
+    "unread": 183
+   },
+   "v4": {
+    "G/A": 668,
+    "~G/A": 18,
+    "G/~A": 198,
+    "~G/~A": 7,
+    "unread": 9
+   },
+   "v4_by_rung": {
+    "1": {
+     "G/A": 252,
+     "~G/A": 10,
+     "G/~A": 37,
+     "~G/~A": 1,
+     "unread": 0
+    },
+    "2": {
+     "G/A": 229,
+     "~G/A": 6,
+     "G/~A": 60,
+     "~G/~A": 2,
+     "unread": 3
+    },
+    "3": {
+     "G/A": 187,
+     "~G/A": 2,
+     "G/~A": 101,
+     "~G/~A": 4,
+     "unread": 6
+    }
+   },
+   "v3_unread_status": {
+    "unresolved_nodes_or_format": 179,
+    "incomplete_reasoning": 4
+   },
+   "v4_unread_status": {
+    "unresolved_nodes_or_format": 5,
+    "incomplete_reasoning": 4
+   },
+   "v4_rescued": 174,
+   "v4_unread_question_ids": [
+    9669,
+    9672,
+    20314,
+    20326,
+    23564,
+    25387,
+    27527,
+    27579,
+    29632
+   ]
+  },
+  "answer_and_graph_correct": {
+   "n": 900,
+   "v3": {
+    "G/A": 519,
+    "~G/A": 16,
+    "G/~A": 179,
+    "~G/~A": 4,
+    "unread": 182
+   },
+   "v4": {
+    "G/A": 652,
+    "~G/A": 19,
+    "G/~A": 216,
+    "~G/~A": 8,
+    "unread": 5
+   },
+   "v4_by_rung": {
+    "1": {
+     "G/A": 231,
+     "~G/A": 10,
+     "G/~A": 56,
+     "~G/~A": 1,
+     "unread": 2
+    },
+    "2": {
+     "G/A": 231,
+     "~G/A": 3,
+     "G/~A": 65,
+     "~G/~A": 1,
+     "unread": 0
+    },
+    "3": {
+     "G/A": 190,
+     "~G/A": 6,
+     "G/~A": 95,
+     "~G/~A": 6,
+     "unread": 3
+    }
+   },
+   "v3_unread_status": {
+    "unresolved_nodes_or_format": 180,
+    "incomplete_reasoning": 2
+   },
+   "v4_unread_status": {
+    "incomplete_reasoning": 2,
+    "unresolved_nodes_or_format": 3
+   },
+   "v4_rescued": 177,
+   "v4_unread_question_ids": [
+    3221,
+    9596,
+    18087,
+    20314,
+    20326
+   ]
+  }
+ }
+}
