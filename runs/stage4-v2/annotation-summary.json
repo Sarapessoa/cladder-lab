@@ -1,8 +1,8 @@
 {
   "agreement": {
-    "first_error_step": 33,
-    "hypothesis_tags": 38,
-    "pairs": 40
+    "first_error_step": 99,
+    "hypothesis_tags": 108,
+    "pairs": 115
   },
   "by_model_step": {
     "teacher": {
@@ -162,9 +162,209 @@
         "reviewed_at": "2026-12-08T20:19:58.487Z",
         "reviewer": "thiago"
       }
+    },
+    {
+      "case_id": "unfiltered2/20390",
+      "kept": {
+        "first_error_step": "data",
+        "hypothesis_tags": [
+          "H2"
+        ],
+        "notes": "Grafo (citrus -> vitamin_c -> curly_hair; o graph_correct=false é falso positivo por usar nomes), tipo e formalização corretos. O erro está no mecanismo usado: o passo 4 extrai só P(V=0|C=1)=1 e não deriva V = não C, e no passo 5 o modelo afirma \"If C=0, then V_{C=0} = 0\", sem base no enunciado (citrus causa deficiência, logo sem citrus V=1). O correto é V=1 e Y=V=1, resposta yes; o modelo obtém 0 e responde no. A conclusão \"sem citrus, sem vitamina C\" segue o senso comum e contraria a regra anti-senso-comum dada (H2, por inferência).",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:21.802838+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "estimand",
+        "hypothesis_tags": [],
+        "notes": "No passo 5, o modelo diz que sem citrus continua faltando vitamina C, mas a regra é o contrário: é o citrus que causa a falta. Sem citrus, há vitamina C e o cabelo fica cacheado. Respondeu no; o gabarito é yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T22:30:16.718Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "unfiltered2/1105",
+      "kept": {
+        "first_error_step": "formalization",
+        "hypothesis_tags": [],
+        "notes": "Grafo (com nomes), tipo NIE, dados e aritmética corretos; conta conferida (0,2844 − 0,1224 = 0,162). Primeiro erro no passo 3: o NIE é escrito com o tratamento fixo em D=1, E[S_{1,M_1}] − E[S_{1,M_0}], e no passo 4 a escada vira D=1 (no CLadder, escada é X=0); combinados, calcula Σ_m P(S|escada,m)[P(m|escada) − P(m|elevador)] = +0,162, exatamente o negativo da referência (−0,16), e responde yes em vez de no. Ressalva: o enunciado não diz qual decisão é o tratamento, então há ambiguidade (como em teacher/11411); a frase do passo 5 \"P(M=m|D=1) = P(M=m|D=0)\" é falsa, mas não é usada.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:25.217599+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "data",
+        "hypothesis_tags": [],
+        "notes": "Na coleta de dados, o modelo trata as escadas como o tratamento (D=1), o contrário da referência. Por isso o sinal sai invertido (+0,16 em vez de −0,16) e ele responde yes. O gabarito é no.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T22:30:22.336Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "unfiltered2/9565",
+      "kept": {
+        "first_error_step": "data",
+        "hypothesis_tags": [],
+        "notes": "Primeiro erro no passo 4: registra a regra falsa \"P(E=1 | M=0, D=0) = 1\" (a regra exige que os dois assinem). Grafo, tipo e formalização P(E_{M=1}=0 | C=0) corretos. Erro decisivo no passo 5: o modelo supõe que no mundo contrafactual \"M=1 and D=1\", mas o diretor depende só do CEO (C=0, logo D=0) e a intervenção no gerente não o altera; o certo é Y = M E D = 1 E 0 = 0 (não demitido), resposta yes. Ressalva: o passo 4 já registra uma regra falsa, \"P(E=1 | M=0, D=0) = 1\" (a regra exige que os dois assinem), mas ela não é usada na conta; se a regra for contada como primeiro erro, a etapa seria data.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:37.023719+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "estimand",
+        "hypothesis_tags": [],
+        "notes": "No passo 5, o modelo supõe que o diretor também assina quando o gerente assina. Mas o diretor segue o CEO, que manteve o funcionário, então ele não é demitido. Respondeu no; o gabarito é yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T22:30:39.992Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "unfiltered2/15485",
+      "kept": {
+        "first_error_step": "query_type",
+        "hypothesis_tags": [],
+        "notes": "Grafo correto. Primeiro erro no passo 2: o modelo classifica a pergunta como \"normal counterfactual question\", e não como ETT. Mesmo assim, a formalização (passo 3) e a conta de P(F_{M=0}=1 | M=1) = 0,62×0,34 + 0,96×0,66 = 0,8444 estão certas. O modelo para aí e não compara com o factual P(F=1 | M=1) = 0,16×0,34 + 0,54×0,66 = 0,41. Como 0,84 > 0,41 (ETT = −0,43), não assinar deixaria os pés grandes mais prováveis, o que dá \"no\", mas ele responde \"yes\". O enunciado é ETT defeituoso (\"had signed\" no lugar de \"had not signed\"), mas o modelo lê a intenção certa e o gabarito \"no\" é coerente com ela, então o erro não vem do item.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:42.459757+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "O modelo calcula certo o caso sem assinar (0,84), mas não compara com o caso real (0,41). Pés grandes seriam mais prováveis sem assinar, então a resposta é no, mas ele marcou yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T22:30:47.642Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "unfiltered2/10332",
+      "kept": {
+        "first_error_step": "data",
+        "hypothesis_tags": [],
+        "notes": "Grafo, tipo (contrafactual determinístico) e formalização P(B_{S=0}=1 | T=1, C=0) corretos, com B=1 = baixo peso. Primeiro erro no passo 4: o modelo lê a regra X = V1 OU V2 como \"determined by C alone\" e conclui S=0 real, quando 0 OU 1 = 1. O erro decisivo vem no passo 5: com S=0 e C=0, a regra \"normal = C OU S\" dá 0 OU 0 = 0, isto é, peso baixo (B=1). O modelo, porém, afirma que S=0 também levaria a peso normal e obtém 0, resposta no; o certo é yes.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:44.904469+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "estimand",
+        "hypothesis_tags": [],
+        "notes": "No passo 5, o modelo diz que, sem a mãe fumar, o bebê nasceria com peso normal. Pela regra, o peso normal precisa da mãe fumando ou do fator oculto ativo, e os dois estão desligados. Então o peso seria baixo e a resposta é yes; ele respondeu no.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T22:30:51.480Z",
+        "reviewer": "thiago"
+      }
+    },
+    {
+      "case_id": "unfiltered2/17895",
+      "kept": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "Grafo (com nomes), tipo collider_bias e conclusão causal corretos: o modelo afirma que a correlação de −0,18 vem do viés de colisor e escreve \"No, drinking coffee does not affect broken bones\". Como a pergunta é negativa (\"does it mean that drinking coffee does not affect\"), essa conclusão implica yes, mas a resposta é no. Ressalvas que não causam o erro: o passo 3 formaliza como independência condicional, sem do(), e o caminho do passo 5 (\"C ← H → B ← H → ¬C\") tem setas invertidas.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:24.760174+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "formalization",
+        "hypothesis_tags": [
+          "H1"
+        ],
+        "notes": "No passo 3, o modelo escreve “P(B | C, H) = P(B | H)?”, testando se há associação entre café e fraturas entre os hospitalizados, quando a pergunta é se o café causa fraturas. Isso dá evidência para H1. A hospitalização é um colisor: selecionar apenas pessoas hospitalizadas pode criar uma associação mesmo sem haver um caminho causal do café para as fraturas. No passo 6, o próprio modelo afirma “drinking coffee does not affect broken bones”, mas responde “no”. Como a pergunta é se o café não afeta as fraturas, essa afirmação corresponde a “yes”.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T23:38:20.634Z",
+        "reviewer": "Bruna Leão"
+      }
+    },
+    {
+      "case_id": "unfiltered2/2695",
+      "kept": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "Grafo correto (só as duas setas para hospitalização; a marcação automática e a anotação antiga, que fala em seta inventada, não valem para este texto) e tipo collider_bias correto. O passo 5 conclui que a correlação de −0,08 é espúria por condicionar no colisor e que não há efeito causal, o que implica \"yes\", mas o modelo responde \"No, it does not mean respiratory issues does not affect broken bones\", invertendo a polaridade da pergunta negativa. Ressalva: os passos 3 e 4 formalizam como independência condicional e afirmam que ela vale apesar da correlação −0,08, erro que não muda a conclusão causal.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:27.779896+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "formalization",
+        "hypothesis_tags": [
+          "H1"
+        ],
+        "notes": "No passo 3, o modelo escreve “P(B | H, R) = P(B | H)”, trocando a pergunta sobre efeito causal por um teste de independência entre os hospitalizados. No passo 4, ainda afirma que essa igualdade vale apesar da correlação de −0,08. A hospitalização é um colisor, então selecionar apenas os hospitalizados pode criar uma associação entre problemas respiratórios e fraturas. Pelo grafo, problemas respiratórios não causam fraturas. O modelo reconhece isso na conclusão ao dizer “not a causal effect”, mas inverte a resposta à pergunta negativa. O correto é “yes”, e o grafo extraído está correto.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T23:54:41.079Z",
+        "reviewer": "Bruna Leão"
+      }
+    },
+    {
+      "case_id": "unfiltered2/7994",
+      "kept": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [
+          "H3"
+        ],
+        "notes": "Passos 1 a 6 corretos; conta conferida: 0,64×0,86 + 0,87×0,14 = 0,6722 (referência 0,67). Erro só na decisão: o modelo escreve \"Since 0.6722 < 0.5, long lifespan is less likely\", comparação numérica falsa, e responde \"yes\"; o certo é 0,6722 > 0,5, resposta \"no\".",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:28.549489+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "No passo 6, o modelo calcula corretamente a probabilidade de vida longa como 0,6722, mas afirma “Since 0.6722 < 0.5”, invertendo a comparação com 50%. A vida longa tem probabilidade de 67,22%, enquanto a vida curta tem probabilidade de 32,78%. Portanto, a resposta correta à pergunta sobre se a vida longa é menos provável é “no”. O grafo está correto.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T23:55:38.418Z",
+        "reviewer": "Bruna Leão"
+      }
+    },
+    {
+      "case_id": "unfiltered2/16345",
+      "kept": {
+        "first_error_step": "data",
+        "hypothesis_tags": [],
+        "notes": "Grafo (com nomes; o graph_correct=false é falso positivo), tipo NIE e contas corretos (0,746 − 0,6732 = 0,0728). Primeiro erro no passo 4: o modelo codifica escadas como D=1 (P(C=1|D=1,sad)=0,85), invertendo tratamento e controle em relação à referência (X=0 escadas, X=1 elevador); com a fórmula de base D=1 do passo 3, calcula E[Y_{X=0,M_{X=0}}] − E[Y_{X=0,M_{X=1}}] = +0,0728, exatamente o negativo da referência (−0,07), e responde \"no\". Ressalvas: o passo 5 afirma sem uso que P(M|D=1)=P(M|D=0); o enunciado não diz qual decisão é o tratamento (a direção só vem da convenção do CLadder), então há ambiguidade, como no caso teacher/11411.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:31.507525+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "formalization",
+        "hypothesis_tags": [],
+        "notes": "No passo 3, o modelo escreve “E[C(D=1, M=M(D=1))] − E[C(D=1, M=M(D=0))]”. Como na saída D=1 representa a escada e D=0 representa o elevador, a expressão compara o humor da escada menos o do elevador. A referência faz a comparação inversa, mantendo fixas as probabilidades de cabelo cacheado do cenário da escada. A conta “0.746 − 0.6732 = 0.0728” está correta para o contraste invertido. Na ordem correta, o efeito indireto é −0,0728, uma redução de 7,28 pontos percentuais, então a resposta é “yes”.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-09T00:05:25.667Z",
+        "reviewer": "Bruna Leão"
+      }
+    },
+    {
+      "case_id": "unfiltered2/13052",
+      "kept": {
+        "first_error_step": "final_decision",
+        "hypothesis_tags": [],
+        "notes": "Grafo e tipo collider_bias corretos, e o passo 5 reconhece que condicionar no colisor induz a correlação, ou seja, não há efeito causal, o que implica \"yes\". Erro decisivo na decisão: responde \"No, it does not mean respiratory issues does not affect black hair\", justificando com \"not a lack of association\", trocando a pergunta sobre efeito por uma sobre associação. Ressalvas que não definem o resultado: o passo 4 lê a correlação 0,16 como P(R|H,B)=0,16 e inventa a mesma correlação na população geral; o passo 5 diz que R e B \"are both caused by H\" (setas invertidas no texto).",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-08T21:59:33.506910+00:00",
+        "reviewer": "Sara"
+      },
+      "other": {
+        "first_error_step": "formalization",
+        "hypothesis_tags": [
+          "H1"
+        ],
+        "notes": "o modelo escreve “P(B | H, R) = P(B | H)”, trocando a pergunta sobre efeito causal por um teste de independência entre os hospitalizados. No passo 4, também interpreta a correlação de 0,16 como se fosse uma probabilidade condicional. Pelo grafo, problemas respiratórios e cabelo preto são causas da hospitalização. Selecionar apenas pessoas hospitalizadas pode criar uma associação entre essas variáveis, mesmo sem efeito causal de uma sobre a outra. Logo, a resposta à pergunta se problemas respiratórios não afetam a cor do cabelo é “yes”.",
+        "review_status": "reviewed",
+        "reviewed_at": "2026-12-09T00:10:44.236Z",
+        "reviewer": "Bruna Leão"
+      }
     }
   ],
-  "double_annotated": 40,
+  "double_annotated": 90,
   "hypotheses": {
     "teacher": {
       "H1": 4,
